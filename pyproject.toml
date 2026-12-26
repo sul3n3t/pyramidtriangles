@@ -1,30 +1,31 @@
-[tool.poetry]
+[project]
 name = "pyramidtriangles"
 version = "0.1.0"
-description = ""
-authors = []
+requires-python = ">=3.15"
+dependencies = [
+    "typing-extensions>=4.16,<5",
+    "cherrypy>=18.10,<19",
+    "osc4py3>=1.0,<2",
+    "ipython>=9.19,<10",
+    "numpy>=2.5,<3",
+    # Newer versions can stop the lights. From 1.6.4, sacn raises if the network isn't up when the program starts. From
+    # 1.9.1, it stops sending for good after one failed packet. See test_sacn_survives_network_failure before upgrading.
+    "sacn==1.6.0",
+    "jinja2>=3.1,<4",
+    "spectra>=0.1,<0.2",
+    "netifaces>=0.11,<0.12",
+    "orjson>=3.13,<4",
+]
 
-[tool.poetry.dependencies]
-python = "^3.15"
-typing-extensions = "^4.16"
-cherrypy = "^18.10"
-osc4py3 = "^1.0"
-ipython = "^9.19"
-numpy = "^2.5"
-# Newer versions can stop the lights. From 1.6.4, sacn raises if the network isn't up when the program starts. From 1.9.1,
-# it stops sending for good after one failed packet. See test_sacn_survives_network_failure before upgrading.
-sacn = "1.6.0"
-jinja2 = "^3.1"
-spectra = "^0.1"
-netifaces = "^0.11"
-orjson = "^3.13"
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "pdoc3>=0.11.6,<0.12",
+    "pytest-xdist>=3.8,<4",
+]
 
-[tool.poetry.dev-dependencies]
-pytest = "^9.2"
-pdoc3 = "^0.11.6"
-pytest-xdist = "^3.8"
-
-[build-system]
-requires = ["poetry>=0.12"]
-build-backend = "poetry.masonry.api"
-
+[tool.uv]
+# The programs run from this directory, so there is nothing to build or install.
+package = false
+# The first version that can install the final Python 3.15. build.sh upgrades uv if it is older than this.
+required-version = ">=0.13"

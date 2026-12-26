@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 
-export PATH="/home/pi/.pyenv/bin:$PATH"
-eval "$(pyenv init -)"
-eval "$(pyenv virtualenv-init -)"
-# build.sh installs Poetry in ~/.local/bin. Older versions of it used ~/.poetry.
-[ -f "/home/pi/.poetry/env" ] && source "/home/pi/.poetry/env"
-export PATH="/home/pi/.local/bin:$PATH"
+cd /opt/pyramid/triangles || exit 1
 
-cd /opt/pyramid/triangles
-pyenv local
+# This doesn't use `uv run`, which may try to download packages first. The lights must start without the internet.
+if [ ! -x .venv/bin/python ]
+then
+  echo "Python is not installed here. Connect to the internet and run ./build.sh first." >&2
+  exit 1
+fi
 
-exec poetry run python go_tri.py --bind 192.168.0.2
+exec .venv/bin/python go_tri.py --bind 192.168.0.2

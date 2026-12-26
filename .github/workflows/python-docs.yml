@@ -25,7 +25,7 @@ jobs:
       - uses: ./.github/actions/install
       - name: Generate documentation
         run: |
-          poetry run pdoc --html --skip-errors -o "$RUNNER_TEMP/site" pyramidtriangles
+          uv run pdoc --html --skip-errors -o "$RUNNER_TEMP/site" pyramidtriangles
           echo '<meta http-equiv="refresh" content="0; url=./pyramidtriangles/" />' > "$RUNNER_TEMP/site/index.html"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:

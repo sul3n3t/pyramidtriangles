@@ -1,33 +1,30 @@
 #!/bin/bash
 
-# poetry.lock can't be read by old versions of Poetry, such as the ones that previous versions of this script installed.
-MIN_POETRY=1.8
-
-poetry_is_current() {
-  local version
-  version=$(poetry --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -n 1)
-  [ -n "$version" ] && printf '%s\n%s\n' "$MIN_POETRY" "$version" | sort -V -C
+# uv refuses to run here if it is older than required-version in pyproject.toml.
+uv_is_current() {
+  uv python dir >/dev/null 2>&1
 }
 
-# The Poetry installer puts it here, which may not be in PATH yet.
-if ! poetry_is_current
+# The uv installer puts it here, which may not be in PATH yet.
+if ! uv_is_current
 then
   export PATH="$HOME/.local/bin:$PATH"
   hash -r
 fi
 
-if ! poetry_is_current
+if ! uv_is_current
 then
-  echo "Installing poetry"
-  curl -sSL https://install.python-poetry.org | python3 -
+  echo "Installing uv"
+  curl -LsSf https://github.com/astral-sh/uv/releases/latest/download/uv-installer.sh | sh
   hash -r
 fi
 
-if ! poetry_is_current
+if ! uv_is_current
 then
-  echo "Poetry $MIN_POETRY or newer is needed, but could not be installed" >&2
+  echo "uv is missing or too old, and could not be installed:" >&2
+  uv python dir >&2
   exit 1
 fi
 
-echo "Installing python dependencies with poetry"
-poetry install
+echo "Installing Python and the dependencies with uv"
+uv sync --locked
