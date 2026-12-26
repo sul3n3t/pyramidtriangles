@@ -19,7 +19,7 @@ Use [uv](https://docs.astral.sh/uv/). It installs Python 3.15 too. `sacn` is hel
 
 ```sh
 ./build.sh                                            # installs uv if needed, then Python and the dependencies
-uv run python -m pytest tests/                        # all tests, about 6 seconds, no hardware or simulator needed
+uv run python -m pytest tests/                        # all tests, about 20 seconds, no hardware or simulator needed
 uv run python -m pytest tests/ -k Warp                # one show
 uv run ruff check --fix                               # lint, and fix what can be fixed safely
 uv run ruff format                                    # format
@@ -33,7 +33,8 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 - `launch` starts the program on the Raspberry Pi. Its paths are specific to that machine. It uses `.venv` directly,
   because `uv run` may need the internet.
 - The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/public/build`, which is committed
-  because Python serves it. Rebuild and commit it when you change `js/src`.
+  because Python serves it. Rebuild and commit it when you change `js/src`. `js/README.md` describes the page, its
+  endpoints and how to build it, which needs Node 14.
 - API docs are generated from docstrings and published to the `gh-pages` branch after each merge. `docs/` holds an old
   copy. Don't edit either by hand.
 
@@ -129,6 +130,8 @@ Ruff's rules are in `pyproject.toml`, each with a comment on what it is for.
 - Tests must not need hardware or the internet, and should not sleep for long. Shows are generators, so step them.
 - Add `-n auto` to run all tests in parallel, as CI does. Tests must not share ports or files, or depend on other tests.
   Web tests get a free port from `tests/web_case.py`. For a single show, leave it out, because starting the workers is slower.
+- `tests/test_web_page.py` uses the built web page in a browser. It needs Chrome, or Playwright's Chromium
+  (`uv run playwright install chromium`). Without either it is skipped, except in CI, where it fails.
 - An `xfail` test marks a known bug. Remove the mark when you fix the bug.
 
 ## Known gaps
@@ -139,7 +142,12 @@ Confirm these before relying on them, and delete each one when it is fixed.
   panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
   `xfail` test in `tests/test_pyramid.py`.
 - The simulator ignores the brightness setting.
-- The web page's "Now Playing" panel starts from each knob's default, not the value in use. It also keeps the last
-  show's values when the next show has the same kinds of knobs.
-- A slider whose saved value is 0 shows the default when the page is reloaded (`ValueKnob.svelte`).
-- `osc_serve.py` and the web page's JavaScript have no tests.
+- Web page (`js/src`), with `xfail` tests in `tests/test_web_page.py` for all but the first and last:
+  - "Now Playing" starts from each knob's default, not the value in use.
+  - "Now Playing" keeps the last show's values when the next show has the same kinds of knobs.
+  - A slider whose saved value is 0 shows the default when the page is reloaded (`ValueKnob.svelte`).
+  - Clicking a show's name in the playlist does nothing. Only the blank part of the row works (`PlaylistItem.svelte`).
+  - After an entry is deleted from the playlist, the ones below it get the settings dialog of the entry that was in their
+    place, until the page is reloaded. Saving there stores another show's settings (`Playlist.svelte`).
+  - A higher "Speed Percentage" makes shows slower, because it multiplies the time between frames.
+- `osc_serve.py` has no tests.
