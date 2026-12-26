@@ -5,16 +5,22 @@ import time
 import pytest
 
 from pyramidtriangles import show_runner
+from pyramidtriangles.color import HSV
 from pyramidtriangles.show_runner import (
     BrightnessCmd, ClearCmd, RunShowCmd, RuntimeCmd, ShowKnobCmd, ShowRunner, SpeedCmd, speed_interpolation
 )
 from pyramidtriangles.shows import Show, ValueKnob
+from pyramidtriangles.shows.warp import Warp
+
+DEFAULT_SIZE = 1
+SAVED_SIZE = 3
+OTHER_SAVED_SIZE = 5
 
 
 class Good(Show, disable=True):
     """Runs forever."""
     def __init__(self, pyramid):
-        self.knobs.register('Size', ValueKnob(default=1, min=0, max=5, step=1))
+        self.knobs.register('Size', ValueKnob(default=DEFAULT_SIZE, min=0, max=5, step=1))
 
     def next_frame(self):
         while True:
@@ -93,6 +99,65 @@ def test_unknown_show_falls_back(runner, playlist):
     playlist.append('Missing')
     runner.next_show()
     assert runner.show.name == 'Good'
+
+
+def add_entry(playlist, show, settings):
+    entry_id = playlist.append(show)
+    playlist.set_settings(entry_id, settings)
+    return entry_id
+
+
+def test_each_playlist_entry_keeps_its_own_settings(runner, playlist):
+    add_entry(playlist, 'Good', {'Size': SAVED_SIZE})
+    add_entry(playlist, 'Good', {'Size': OTHER_SAVED_SIZE})
+    playlist.append('Good')
+
+    sizes = []
+    for _ in playlist.current_playlist():
+        runner.next_show()
+        sizes.append(runner.show.knobs['Size'])
+    assert sizes == [SAVED_SIZE, OTHER_SAVED_SIZE, DEFAULT_SIZE]
+
+
+def test_settings_apply_to_entry_picked_on_web_page(runner, playlist):
+    add_entry(playlist, 'Good', {'Size': SAVED_SIZE})
+    picked = add_entry(playlist, 'Good', {'Size': OTHER_SAVED_SIZE})
+    playlist.set_next(picked)
+    send(runner, RunShowCmd(None))
+    assert runner.show.knobs['Size'] == OTHER_SAVED_SIZE
+
+
+def test_playlist_settings_need_the_playlist(runner, playlist):
+    add_entry(playlist, 'Good', {'Size': SAVED_SIZE})
+    runner.next_show('Good')  # picked by name
+    assert runner.show.knobs['Size'] == DEFAULT_SIZE
+
+    # an entry for a show that doesn't exist, which is replaced by a random one
+    playlist.clear()
+    add_entry(playlist, 'Missing', {'Size': SAVED_SIZE})
+    runner.next_show()
+    assert (runner.show.name, runner.show.knobs['Size']) == ('Good', DEFAULT_SIZE)
+
+
+def test_saved_color_reaches_the_panels(runner, playlist):
+    runner.shows['Warp'] = Warp
+    green = HSV(120, 1.0, 1.0)
+    h, s, v = green.hsv
+    add_entry(playlist, 'Warp', {'Base Color': {'h': h, 's': s, 'v': v}})
+    runner.next_show()
+    next(runner.framegen)
+
+    model = runner.pyramid.face.model
+    colors = {model.at(addr) for cell in runner.pyramid.cells for addr in cell.addresses}
+    off = (0, 0, 0, 0)
+    assert colors == {off, green.rgbw256}
+
+
+def test_bad_settings_are_skipped(runner, playlist):
+    add_entry(playlist, 'Good', {'Gone': SAVED_SIZE, 'Size': SAVED_SIZE})
+    runner.next_show()
+    assert runner.show.knobs['Size'] == SAVED_SIZE
+    assert list(runner.show.knobs) == ['Size']
 
 
 def test_commands(runner):

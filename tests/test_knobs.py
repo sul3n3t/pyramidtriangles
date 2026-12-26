@@ -43,3 +43,31 @@ def test_json_array(knobs):
     # describing the knobs doesn't disturb their values, and can be repeated
     assert knobs['Color'].hsv == (0.5, 1.0, 1.0)
     assert knobs.json_array == [speed, color]
+
+
+def test_apply_settings(knobs):
+    settings = {'Speed': 2, 'Color': {'h': 0.25, 's': 1, 'v': 0.5}}
+    knobs.apply_settings(settings)
+    assert knobs['Speed'] == settings['Speed']
+    assert knobs['Color'].hsv == tuple(settings['Color'].values())
+
+
+def test_apply_settings_without_hue(knobs):
+    """The web page sends a null hue for black, white and grays."""
+    knobs.apply_settings({'Color': {'h': None, 's': 0, 'v': 1}})
+    assert knobs['Color'].hsv == (0, 0, 1)
+
+
+@pytest.mark.parametrize('settings', [
+    {'Missing': 1},
+    {'Speed': {'h': 0.5, 's': 1.0, 'v': 1.0}},
+    {'Speed': 'fast'},
+    {'Color': 0.5},
+    {'Color': {'h': 0.5}},
+    {'Color': {'h': 'red', 's': 1.0, 'v': 1.0}},
+    {'Color': {'h': 1.5, 's': 1.0, 'v': 1.0}},
+])
+def test_apply_settings_skips_what_does_not_fit(knobs, settings):
+    before = knobs['Speed'], knobs['Color'].hsv
+    knobs.apply_settings(settings)
+    assert (knobs['Speed'], knobs['Color'].hsv) == before

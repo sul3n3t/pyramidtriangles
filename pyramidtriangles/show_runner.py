@@ -173,7 +173,10 @@ class ShowRunner(Thread):
             1. Show passed as `name` argument
             2. Show in playlist
             3. Show from semi-random sequence generator
+
+        A show from the playlist starts with the settings saved on its entry.
         """
+        settings = {}
         show_cls: Optional[type[Show]] = None
         if name:
             if name in self.shows:
@@ -182,14 +185,17 @@ class ShowRunner(Thread):
                 logger.warning('unknown show as argument: %s', name)
 
         if not show_cls:
+            entry = None
             try:
-                name = self.playlist.next()
+                entry = self.playlist.next()
             except sqlite3.DatabaseError as e:
                 logger.error('error getting next show from playlist, skipping: %s', e)
 
-            if name:
+            if entry:
+                name = entry.show
                 if name in self.shows:
                     show_cls = self.shows[name]
+                    settings = entry.settings
                 else:
                     logger.warning('unknown show from playlist: %s', name)
 
@@ -202,6 +208,7 @@ class ShowRunner(Thread):
 
         logger.info('next show: %s', name)
         self.show = show_cls(self.pyramid)
+        self.show.knobs.apply_settings(settings)
         self.show_start_time = time.perf_counter()
         self.framegen = self.show.next_frame()
         self._send_status()

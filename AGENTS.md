@@ -68,6 +68,8 @@ Behavior to rely on:
 - A show that raises an error is logged and replaced by the next one. The lights must never stop because of one show.
 - A command that raises an error is logged and skipped. The running show carries on.
 - The next show comes from the playlist, or is random if the playlist is empty.
+- A show from the playlist starts with the settings saved on its entry. Changing them while it runs takes effect the
+  next time that entry starts.
 
 ## Writing a show
 
@@ -105,10 +107,12 @@ class Example(Show):
 
 Confirm these before relying on them, and delete each one when it is fixed.
 
-- Settings saved on a playlist entry are never applied to the show. This is unfinished feature work.
 - `go_tri.py` always uses `Pyramid.build_single`, which is one panel's data. With the full `Pyramid.build`, the bottom right
   panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
   `xfail` test in `tests/test_pyramid.py`.
 - The simulator ignores the brightness setting.
 - Reading or changing the settings of a deleted playlist entry returns an HTTP 500.
+- The web page's "Now Playing" panel starts from each knob's default, not the value in use. It also keeps the last
+  show's values when the next show has the same kinds of knobs.
+- A slider whose saved value is 0 shows the default when the page is reloaded (`ValueKnob.svelte`).
 - `osc_serve.py` and the web page's JavaScript have no tests.

@@ -71,7 +71,7 @@ class WebApiTest(helper.CPWebCase):
 
         self.request('PUT', '/playlist', {'entry_id': up_down_id})
         assert command_queue.get_nowait() == RunShowCmd(None)
-        assert Playlist().next() == 'UpDown'
+        assert Playlist().next().show == 'UpDown'
 
         self.request('DELETE', f'/playlist/entries/{warp_id}')
         assert self.request('GET', '/playlist') == {'playlist': [[up_down_id, 'UpDown']], 'playing': up_down_id}
@@ -99,5 +99,12 @@ class WebApiTest(helper.CPWebCase):
                      {'show': 'Warp', 'name': 'Base Color', 'value': {'h': 0.5, 's': 1.0, 'v': 1.0}})
         assert command_queue.get_nowait().value.hsv == (0.5, 1.0, 1.0)
 
+        # the color picker sends a null hue for black, white and grays
+        self.request('POST', '/show_knob',
+                     {'show': 'Warp', 'name': 'Base Color', 'value': {'h': None, 's': 0, 'v': 1}})
+        assert command_queue.get_nowait().value.hsv == (0, 0, 1)
+
         self.request('POST', '/show_knob', {'show': 'Warp', 'name': 'Base Color', 'value': {'h': 0.5}}, status=400)
+        self.request('POST', '/show_knob',
+                     {'show': 'Warp', 'name': 'Base Color', 'value': {'h': 1.5, 's': 1, 'v': 1}}, status=400)
         assert command_queue.empty()

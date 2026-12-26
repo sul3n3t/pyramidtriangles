@@ -16,6 +16,7 @@ from pathlib import Path
 from random import choice
 from typing import cast, Union
 
+from ..color import hsv_from_json
 from ..model import DisplayColor
 from ..grid import Pyramid
 
@@ -222,6 +223,24 @@ class Knobs(MutableMapping):
         # Values are going to be updated via web, which runs many threads.
         # All value updates are put in a queue for thread-safety.
         self.queue.put_nowait((name, value))
+
+    def apply_settings(self, settings: Mapping[str, Union[int, float, dict[str, float]]]):
+        """
+        Sets knobs from the settings saved on a playlist entry, where colors are {h, s, v} objects.
+
+        A setting that doesn't fit a knob is logged and skipped, so that a bad one can't stop the show.
+        """
+        for (name, value) in settings.items():
+            knob = self.knobs.get(name)
+            if isinstance(knob, HSVKnob) and isinstance(value, dict):
+                try:
+                    self[name] = hsv_from_json(value)
+                except ValueError as e:
+                    logger.warning("skipping setting '%s': %s", name, e)
+            elif isinstance(knob, ValueKnob) and isinstance(value, (int, float)):
+                self[name] = value
+            else:
+                logger.warning("skipping setting '%s': no knob accepts %s", name, value)
 
     def __delitem__(self, name: str):
         """Deletes a knob."""
