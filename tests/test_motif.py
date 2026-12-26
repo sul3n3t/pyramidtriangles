@@ -15,7 +15,7 @@ from pyramidtriangles.shows.impossible_triangle import ImpossibleTriangle
 from pyramidtriangles.shows.nasrid_birds import NasridBirds
 from pyramidtriangles.shows.reversible_cubes import ReversibleCubes
 from pyramidtriangles.shows.scales import Scales
-from pyramidtriangles.shows.tetractys import BAR, Tetractys
+from pyramidtriangles.shows.tetractys import BAR, SPACING, Tetractys
 from pyramidtriangles.shows.three_commas import ThreeCommas
 from pyramidtriangles.shows.tortoiseshell import Tortoiseshell, color_index
 from pyramidtriangles.shows.triple_spiral import TripleSpiral
@@ -169,20 +169,24 @@ def test_tortoiseshell_groups_that_touch_have_different_colors(pyramid):
             assert other == group or color_index(other) != color_index(group)
 
 
-def test_tetractys_rows_strike_together_at_every_bar(pyramid):
+def test_tetractys_rows_strike_on_time(pyramid):
     """Small rounding errors add up over time, and must not make some rows strike a frame late."""
     show = Tetractys(pyramid)
     triangles = Counter(middle for _, middle in show.triangles if middle)
     assert sorted(triangles.values()) == [TRIANGLE_CELLS] * (1 + 2 + 3 + 4)
 
-    frames_per_bar = round(BAR / show.frame_delay)  # at one beat a second
-    frames = show.next_frame()
-    next(frames)
-    strike = [at(show, spot) for spot in show.spots]
+    # At this speed every strike falls on a frame, but the time of a frame can't be stored exactly.
+    beats_per_minute = 50
+    show.knobs['Beats per Minute'] = beats_per_minute
+    frames_per_bar = round(BAR * 60 / beats_per_minute / show.frame_delay)
+    middles = {4 - middle.bottom // SPACING: spot for spot, middle in show.triangles if middle == spot.rows}
+    brightest = {}
     bars = 50
-    for _ in range(bars):
-        list(islice(frames, frames_per_bar))
-        assert [at(show, spot) for spot in show.spots] == strike
+    for frame, _ in enumerate(islice(show.next_frame(), frames_per_bar * bars)):
+        for row, spot in middles.items():
+            now = at(show, spot)
+            strike = brightest.setdefault(row, now)  # every row strikes in the first frame
+            assert (now == strike) == (frame % (frames_per_bar / row) == 0), f'row {row}, frame {frame}'
 
 
 def test_impossible_triangle_light_needs_two_laps(pyramid):

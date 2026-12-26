@@ -23,6 +23,7 @@ dev = [
     "pytest-xdist>=3.8,<4",
     "ruff>=0.17.8,<0.18",
     "playwright>=1.66,<2",
+    "pillow>=12,<13",
 ]
 
 [tool.uv]
