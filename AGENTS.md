@@ -14,7 +14,7 @@ sACN (DMX over ethernet), or to a simulator. A small web page picks shows, edits
 
 ## Commands
 
-Use Python 3.9 and Poetry 1.8 or newer. The locked dependencies (numpy 1.20 in particular) predate newer Python versions.
+Use Python 3.15 and Poetry 1.8 or newer. `sacn` is held at 1.6.0 on purpose. The reason is in `pyproject.toml`.
 
 ```sh
 ./build.sh                                            # installs Poetry if needed, then the dependencies
@@ -42,6 +42,9 @@ poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the 
 - In workflows, pin every GitHub Action to a full commit digest, never a tag or branch, and put the version in a comment:
   `uses: actions/checkout@<40-character digest>  # v7.0.1`. Look the digest up with `git ls-remote --tags`. If a tag has
   a second line ending in `^{}`, use that one, because it is the commit.
+- Workflows install Poetry from `.github/poetry.txt`, which pins it and its dependencies by hash. To upgrade it, change
+  the version in `.github/poetry.in` and run the command at the top of `poetry.txt`.
+- When you commit a generated file, mark it as `linguist-generated` in `.gitattributes`.
 
 ## How it fits together
 

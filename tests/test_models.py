@@ -1,4 +1,5 @@
 import socket
+import threading
 
 import pytest
 
@@ -70,6 +71,41 @@ def test_sacn_rejects_unknown_universe(sacn):
     pyramid = Pyramid.build_single(sacn)  # never activated, so there are no universes
     with pytest.raises(IndexError):
         pyramid.face.set(Coordinate(0, 0), RGB(255, 0, 0))
+
+
+def test_sacn_survives_network_failure(monkeypatch):
+    """Uses the real sender. The lights must come on once the network is up, and return after a cable is unplugged."""
+    network_down = threading.Event()
+    failed, sent = threading.Event(), threading.Event()
+    network_down.set()
+
+    class UnreliableSocket(socket.socket):
+        def bind(self, address):
+            raise OSError('Cannot assign requested address')
+
+        def sendto(self, *args):
+            if network_down.is_set():
+                failed.set()
+                raise OSError('Network is unreachable')
+            sent.set()
+
+    monkeypatch.setattr(socket, 'socket', UnreliableSocket)
+    model = sacn_model.sACN('192.168.0.2')
+    pyramid = Pyramid.build_single(model)
+    model.activate(pyramid.cells)
+    try:
+        for _ in range(2):  # not up yet when the program starts, then unplugged
+            network_down.set()
+            failed.clear()
+            pyramid.go()
+            assert failed.wait(5)
+
+            network_down.clear()
+            sent.clear()
+            pyramid.go()
+            assert sent.wait(5)
+    finally:
+        model.stop()
 
 
 def test_simulator_protocol():
