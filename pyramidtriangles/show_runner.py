@@ -127,7 +127,7 @@ class ShowRunner(Thread):
             self.clear()
             self.shutdown.wait(2.0)
         elif isinstance(msg, RunShowCmd):
-            self.next_show(msg.show)
+            self.next_show(msg.show, msg.entry_id)
         elif isinstance(msg, RuntimeCmd):
             self.max_show_time = msg.runtime
         elif isinstance(msg, BrightnessCmd):
@@ -167,12 +167,15 @@ class ShowRunner(Thread):
         """Clears all panels."""
         self.pyramid.clear()
 
-    def next_show(self, name: Optional[str] = None):
+    def next_show(self, name: Optional[str] = None, entry_id: Optional[int] = None):
         """
         Sets the next show to run, in priority of:
             1. Show passed as `name` argument
-            2. Show in playlist
-            3. Show from semi-random sequence generator
+            2. Playlist entry passed as `entry_id` argument
+            3. Next show in playlist
+            4. Show from semi-random sequence generator
+
+        If the entry `entry_id` was deleted, the running show carries on.
 
         A show from the playlist starts with the settings saved on its entry.
         """
@@ -187,9 +190,13 @@ class ShowRunner(Thread):
         if not show_cls:
             entry = None
             try:
-                entry = self.playlist.next()
+                entry = self.playlist.next() if entry_id is None else self.playlist.play(entry_id)
             except sqlite3.DatabaseError as e:
                 logger.error('error getting next show from playlist, skipping: %s', e)
+
+            if entry is None and entry_id is not None and self.show:
+                logger.warning('playlist entry %s is gone, keeping the current show', entry_id)
+                return
 
             if entry:
                 name = entry.show
@@ -323,8 +330,9 @@ class ClearCmd:
 
 @dataclass(frozen=True)
 class RunShowCmd:
-    """Run this show now."""
-    show: Optional[str]
+    """Run this show now, or this playlist entry, or the next show if neither is given."""
+    show: Optional[str] = None
+    entry_id: Optional[int] = None
 
 
 @dataclass(frozen=True)

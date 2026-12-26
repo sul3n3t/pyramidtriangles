@@ -103,7 +103,7 @@ def test_unknown_show_falls_back(runner, playlist):
 
 def add_entry(playlist, show, settings):
     entry_id = playlist.append(show)
-    playlist.set_settings(entry_id, settings)
+    playlist.update_settings(entry_id, settings)
     return entry_id
 
 
@@ -122,9 +122,35 @@ def test_each_playlist_entry_keeps_its_own_settings(runner, playlist):
 def test_settings_apply_to_entry_picked_on_web_page(runner, playlist):
     add_entry(playlist, 'Good', {'Size': SAVED_SIZE})
     picked = add_entry(playlist, 'Good', {'Size': OTHER_SAVED_SIZE})
-    playlist.set_next(picked)
-    send(runner, RunShowCmd(None))
+    send(runner, RunShowCmd(entry_id=picked))
     assert runner.show.knobs['Size'] == OTHER_SAVED_SIZE
+
+
+def test_double_click_plays_the_picked_entry(runner, playlist):
+    playlist.append('Good')
+    picked = playlist.append('Other')
+    playlist.append('Short')
+    send(runner, RunShowCmd(entry_id=picked), RunShowCmd(entry_id=picked))
+    assert (runner.show.name, playlist.current_entry()) == ('Other', picked)
+
+
+def test_picking_an_entry_as_the_show_changes(runner, playlist):
+    playlist.append('Good')
+    picked = playlist.append('Other')
+    playlist.append('Short')
+    runner.command_queue.put(RunShowCmd(entry_id=picked))
+    runner.next_show()  # the show's time ran out before the command was handled
+    runner.process_command_queue()
+    assert (runner.show.name, playlist.current_entry()) == ('Other', picked)
+
+
+def test_picking_a_deleted_entry_keeps_the_show(runner, playlist):
+    deleted = playlist.append('Other')
+    playlist.delete(deleted)
+    runner.next_show('Good')
+    show = runner.show
+    send(runner, RunShowCmd(entry_id=deleted))
+    assert runner.show is show
 
 
 def test_playlist_settings_need_the_playlist(runner, playlist):

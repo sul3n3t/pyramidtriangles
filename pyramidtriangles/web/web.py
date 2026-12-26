@@ -35,8 +35,6 @@ class Web:
     to Web to display the current status of what's running.
     """
     def __init__(self, command_queue: Queue, status_queue: Queue[Status]):
-        # In-memory DB is easier than organizing thread-safety around all operations. At least one connection must stay
-        # open. 'self.db' shouldn't be closed.
         self.db = Playlist()
 
         status = LatestStatus(status_queue)
@@ -179,15 +177,13 @@ class PlaylistWeb:
         """
         Runs the playlist entry with {entry_id} as the current show.
 
-        It works by setting {entry_id} to be the next playlist entry, then triggers the ShowRunner to play the next
-        show.
+        The command names the entry, instead of asking for the next one, so that a double click or a show which is just
+        ending can't make the ShowRunner go one entry too far.
         """
         data = cherrypy.request.json
         if 'entry_id' not in data:
             raise cherrypy.HTTPError(400, "missing parameter 'entry_id'")
-        entry_id = data['entry_id']
-        self.playlist.set_next(entry_id)
-        self.queue.put(RunShowCmd(None))
+        self.queue.put(RunShowCmd(entry_id=data['entry_id']))
 
 
 @cherrypy.expose
@@ -214,7 +210,8 @@ class Entry:
           ...
         }
         """
-        return self.playlist.get_settings(entry_id)
+        with cherrypy.HTTPError.handle(KeyError, 404, 'No such playlist entry'):
+            return self.playlist.get_settings(entry_id)
 
     def POST(self, entry_id: int) -> Settings:
         """
@@ -228,13 +225,9 @@ class Entry:
         data = cherrypy.request.json
 
         # Merges settings from request with settings from database, with minimal validation.
-        settings = self.playlist.get_settings(entry_id)
-        for (key, value) in data.items():
-            if isinstance(value, (int, float, dict)):
-                settings[key] = value
-
-        self.playlist.set_settings(entry_id, settings)
-        return self.playlist.get_settings(entry_id)
+        changes = {key: value for (key, value) in data.items() if isinstance(value, (int, float, dict))}
+        with cherrypy.HTTPError.handle(KeyError, 404, 'No such playlist entry'):
+            return self.playlist.update_settings(entry_id, changes)
 
     def DELETE(self, entry_id: int) -> None:
         """

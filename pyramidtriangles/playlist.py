@@ -12,7 +12,9 @@ process exits.
 from __future__ import annotations
 import json
 import sqlite3
-from contextlib import closing
+import threading
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import NamedTuple, Optional, Union
 
 HSVValues = dict[str, float]
@@ -28,52 +30,64 @@ class PlaylistEntry(NamedTuple):
     settings: Settings
 
 
-# At least one connection must be retained to the in-memory database or it will be cleared.
-_db_conn_keep_open: sqlite3.Connection
+# An in-memory database belongs to one connection, so every thread shares this one and takes the lock to use it.
+_connection: Optional[sqlite3.Connection] = None
+_lock = threading.Lock()
+
+
+@contextmanager
+def _transaction() -> Generator[sqlite3.Connection, None, None]:
+    """
+    Gives one thread at a time the database. Everything done inside is saved together, or not at all if it raises.
+
+    Don't call another Playlist method inside, because it would wait for the same lock forever.
+    """
+    with _lock:
+        if _connection is None:
+            raise RuntimeError('Playlist.setup_database() must be called first')
+        with _connection:
+            yield _connection
 
 
 class Playlist:
     """
     Controller to handle in-memory database lookups for playlists.
 
-    This class and methods are thread-safe. At least one connection must be kept open for the DB to stay in memory.
+    This class and methods are thread-safe. Each method is one transaction, so a change that depends on what was read
+    belongs in a single method.
     """
 
-    @staticmethod
-    def _connect() -> sqlite3.Connection:
-        return sqlite3.connect('file::memory:?cache=shared', timeout=0.5, uri=True)
-
     @classmethod
-    def setup_database(cls):
-        """Needs to be called once to set up the database."""
-        global _db_conn_keep_open
-        _db_conn_keep_open = cls._connect()
-        with _db_conn_keep_open as conn:
-            # Pragmas to increase performance from defaults
-            conn.execute("PRAGMA journal_mode = 'WAL'")
-            conn.execute('PRAGMA temp_store = 2')
-            conn.execute('PRAGMA synchronous = OFF')  # Use NORMAL if persisting DB
-            conn.execute('PRAGMA cache_size = -64000')
-            conn.execute('CREATE TABLE IF NOT EXISTS Playlist (show TEXT NOT NULL, settings TEXT)')
-            conn.execute('CREATE TABLE IF NOT EXISTS Current (playing INTEGER, FOREIGN KEY (playing) REFERENCES Playlist(ROWID))')
-            conn.execute('INSERT INTO Current VALUES (NULL)')
+    def setup_database(cls) -> None:
+        """Needs to be called once to set up the database. Calling it again starts over with an empty playlist."""
+        global _connection
+        with _lock:
+            if _connection is not None:
+                _connection.close()
+            _connection = sqlite3.connect(':memory:', check_same_thread=False)
+            with _connection:
+                # AUTOINCREMENT never reuses the id of a deleted entry. Otherwise a web page which hasn't refreshed could
+                # change the wrong entry.
+                _connection.execute('''CREATE TABLE Playlist (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, show TEXT NOT NULL, settings TEXT)''')
+                # 'playing' may be the id of a deleted entry. The playlist carries on from the entry after it.
+                _connection.execute('CREATE TABLE Current (playing INTEGER)')
+                _connection.execute('INSERT INTO Current VALUES (NULL)')
 
     def current_playlist(self) -> list[tuple[int, str]]:
         """
         Returns the current playlist of shows. [(id, show),...].
         Uses a list instead of dict to retain ordering.
         """
-        with closing(self._connect()) as conn:
-            cursor = conn.execute('SELECT rowid, show FROM Playlist ORDER BY rowid')
-            return cursor.fetchall()
+        with _transaction() as conn:
+            return conn.execute('SELECT id, show FROM Playlist ORDER BY id').fetchall()
 
     def current_entry(self) -> Optional[int]:
         """
         Returns the entry_id of the playing show, or None.
         """
-        with closing(self._connect()) as conn:
-            cursor = conn.execute('SELECT playing FROM Current LIMIT 1')
-            return cursor.fetchone()[0]
+        with _transaction() as conn:
+            return conn.execute('SELECT playing FROM Current').fetchone()[0]
 
     def next(self) -> Optional[PlaylistEntry]:
         """
@@ -83,78 +97,81 @@ class Playlist:
         If the Current show is NULL, selects the first item in the playlist.
         If the playlist is empty, returns None.
         """
-        with closing(self._connect()) as conn:  # context manager on the connection
-            # Get next show from database.
-            cursor = conn.execute('''SELECT rowid, show, settings FROM Playlist WHERE rowid >
-                IFNULL((SELECT playing FROM Current LIMIT 1),-1)
-                LIMIT 1''')
-            next_show = cursor.fetchone()
+        with _transaction() as conn:
+            row = conn.execute('''SELECT id, show, settings FROM Playlist
+                WHERE id > (SELECT IFNULL(playing, -1) FROM Current)
+                ORDER BY id LIMIT 1''').fetchone()
 
             # Handle looping to the first show if we've reached the end of the playlist.
-            if next_show is None:
-                cursor.execute('SELECT rowid, show, settings FROM Playlist ORDER BY rowid LIMIT 1')
-                next_show = cursor.fetchone()
+            if row is None:
+                row = conn.execute('SELECT id, show, settings FROM Playlist ORDER BY id LIMIT 1').fetchone()
 
-            # next_show could still be None if Playlist is also empty
-            if next_show is None:
-                return None
+            return self._play(conn, row)
 
-            (entry_id, show, settings) = next_show
-            with conn:
-                cursor.execute('UPDATE Current SET playing = (?)', (entry_id,))
-            return PlaylistEntry(show, {} if settings is None else json.loads(settings))
-
-    def set_next(self, entry_id: int) -> None:
+    def play(self, entry_id: int) -> Optional[PlaylistEntry]:
         """
-        Sets the next show in the playlist to be {entry_id}.
+        Gets the entry {entry_id} and makes it the Current show, so the playlist carries on from there.
+        If the entry was deleted, changes nothing and returns None.
         """
-        with closing(self._connect()) as conn:
-            # Get previous show from database.
-            cursor = conn.execute('SELECT MAX(rowid) FROM Playlist WHERE rowid < (?) LIMIT 1', (entry_id,))
-            prev_id = cursor.fetchone()[0]
-            with conn:
-                cursor.execute('UPDATE Current SET playing = (?)', (prev_id,))
+        with _transaction() as conn:
+            row = conn.execute('SELECT id, show, settings FROM Playlist WHERE id = (?)', (entry_id,)).fetchone()
+            return self._play(conn, row)
+
+    @staticmethod
+    def _play(conn: sqlite3.Connection, row: Optional[tuple[int, str, Optional[str]]]) -> Optional[PlaylistEntry]:
+        """Makes an (id, show, settings) row the Current show."""
+        if row is None:
+            return None
+        (entry_id, show, settings) = row
+        conn.execute('UPDATE Current SET playing = (?)', (entry_id,))
+        return PlaylistEntry(show, _load_settings(settings))
 
     def append(self, show: str) -> int:
         """
         Appends a show to the playlist and returns the new entry_id.
         """
-        with closing(self._connect()) as conn:
-            with conn:
-                cursor = conn.execute('INSERT INTO Playlist VALUES (?, NULL)', (show,))
-                return cursor.lastrowid
+        with _transaction() as conn:
+            return conn.execute('INSERT INTO Playlist (show) VALUES (?)', (show,)).lastrowid
 
     def delete(self, entry_id: int) -> None:
         """
         Deletes a show from the playlist.
         """
-        with closing(self._connect()) as conn:
-            with conn:
-                conn.execute('DELETE FROM Playlist WHERE rowid = (?)', (entry_id,))
+        with _transaction() as conn:
+            conn.execute('DELETE FROM Playlist WHERE id = (?)', (entry_id,))
 
     def clear(self) -> None:
         """
         Clears the whole playlist.
         """
-        with closing(self._connect()) as conn:
-            with conn:
-                cursor = conn.execute('DELETE FROM Playlist')
-                cursor.execute('UPDATE Current SET playing = NULL')
+        with _transaction() as conn:
+            conn.execute('DELETE FROM Playlist')
+            conn.execute('UPDATE Current SET playing = NULL')
 
     def get_settings(self, entry_id: int) -> Settings:
         """
-        Returns the settings for a playlist entry, if any.
+        Returns the settings for a playlist entry, if any. Raises KeyError if there is no such entry.
         """
-        with closing(self._connect()) as conn:
-            cursor = conn.execute('SELECT settings FROM Playlist WHERE rowid = (?)', (entry_id,))
-            data = cursor.fetchone()[0]
-            return {} if data is None else json.loads(data)
+        with _transaction() as conn:
+            return self._get_settings(conn, entry_id)
 
-    def set_settings(self, entry_id: int, settings: Settings) -> None:
+    def update_settings(self, entry_id: int, changes: Settings) -> Settings:
         """
-        Sets settings for a playlist entry.
+        Adds or replaces some settings of a playlist entry, keeps its others, and returns them all.
+        Raises KeyError if there is no such entry.
         """
-        data = json.dumps(settings)
-        with closing(self._connect()) as conn:
-            with conn:
-                conn.execute('UPDATE Playlist SET settings = (?) WHERE rowid = (?)', (data, entry_id))
+        with _transaction() as conn:
+            settings = self._get_settings(conn, entry_id) | changes
+            conn.execute('UPDATE Playlist SET settings = (?) WHERE id = (?)', (json.dumps(settings), entry_id))
+            return settings
+
+    @staticmethod
+    def _get_settings(conn: sqlite3.Connection, entry_id: int) -> Settings:
+        row = conn.execute('SELECT settings FROM Playlist WHERE id = (?)', (entry_id,)).fetchone()
+        if row is None:
+            raise KeyError(entry_id)
+        return _load_settings(row[0])
+
+
+def _load_settings(data: Optional[str]) -> Settings:
+    return {} if data is None else json.loads(data)

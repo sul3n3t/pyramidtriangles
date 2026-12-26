@@ -70,8 +70,8 @@ class WebApiTest(helper.CPWebCase):
         warp_id, up_down_id = [entry_id for entry_id, _ in data['playlist']]
 
         self.request('PUT', '/playlist', {'entry_id': up_down_id})
-        assert command_queue.get_nowait() == RunShowCmd(None)
-        assert Playlist().next().show == 'UpDown'
+        assert command_queue.get_nowait() == RunShowCmd(entry_id=up_down_id)
+        assert Playlist().play(up_down_id).show == 'UpDown'
 
         self.request('DELETE', f'/playlist/entries/{warp_id}')
         assert self.request('GET', '/playlist') == {'playlist': [[up_down_id, 'UpDown']], 'playing': up_down_id}
@@ -85,6 +85,10 @@ class WebApiTest(helper.CPWebCase):
         assert self.request('GET', url) == {}
         assert self.request('POST', url, {'Base Color': color}) == {'Base Color': color}
         assert self.request('POST', url, {'Speed': 1.5}) == {'Base Color': color, 'Speed': 1.5}
+
+        self.request('DELETE', url)
+        self.request('GET', url, status=404)
+        self.request('POST', url, {'Speed': 1.5}, status=404)
 
     def test_show_knob(self):
         (knob,) = self.request('GET', '/show_knob/Warp')
