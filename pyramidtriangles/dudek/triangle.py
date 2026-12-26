@@ -18,14 +18,14 @@ Processing file needs to be similarly adjusted
 """
 NUM_BIG_TRI = 6
 
-BIG_COORD = [
-    ((0, 0), 'L', 'L'),
-    ((1, 1), 'L', 'L'),
-    ((2, 0), 'L', 'L'),
-    ((4, 0), 'L', 'L'),
-    ((5, 1), 'L', 'L'),
-    ((6, 0), 'L', 'L'),
-]
+# fmt: off
+BIG_COORD = [((0, 0), 'L', 'L'),
+             ((1, 1), 'L', 'L'),
+             ((2, 0), 'L', 'L'),
+             ((4, 0), 'L', 'L'),
+             ((5, 1), 'L', 'L'),
+             ((6, 0), 'L', 'L')]
+# fmt: on
 
 TRI_GEN = 12  # Size of Big Triangles - Fixed at 12
 

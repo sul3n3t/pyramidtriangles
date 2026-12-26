@@ -44,7 +44,6 @@ select = [
     "B",    # likely bugs
     "BLE",  # except clauses that catch everything and hide the error
     "C4",   # clumsy comprehensions
-    "G",    # logging calls that format their message early
     "LOG",  # logging mistakes
     "PERF", # slow loops
     "PIE",  # needless code

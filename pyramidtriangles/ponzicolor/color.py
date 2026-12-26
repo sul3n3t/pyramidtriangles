@@ -167,17 +167,19 @@ class Color:
 
 
 def color(chroma: str | RGB | Lab | HCL | HSV) -> Color:
-    if isinstance(chroma, str):
-        return Color.from_hex(chroma)
-    if isinstance(chroma, HCL):
-        return Color.from_hcl(chroma)
-    if isinstance(chroma, Lab):
-        return Color.from_lab(chroma)
-    if isinstance(chroma, RGB):
-        return Color.from_rgb(chroma)
-    if isinstance(chroma, HSV):
-        return Color.from_hsv(chroma)
-    raise TypeError(f'{chroma!r} is not an RGB, Lab, HCL, or HSV color')
+    match chroma:
+        case str():
+            return Color.from_hex(chroma)
+        case HCL():
+            return Color.from_hcl(chroma)
+        case Lab():
+            return Color.from_lab(chroma)
+        case RGB():
+            return Color.from_rgb(chroma)
+        case HSV():
+            return Color.from_hsv(chroma)
+        case _:
+            raise TypeError(f'{chroma!r} is not an RGB, Lab, HCL, or HSV color')
 
 
 def white(w: float) -> Color:

@@ -36,7 +36,7 @@ def load_shows() -> list[tuple[str, type[Show]]]:
         try:
             importlib.import_module(f'pyramidtriangles.shows.{name.stem}')
         except ImportError as e:
-            logger.warning('failed to import %s: %s', name, e)
+            logger.warning(f'failed to import {name}: {e}')
 
     return sorted([(cls.__name__, cast(type[Show], cls)) for cls in registry])
 
@@ -184,7 +184,7 @@ class Knobs(MutableMapping):
             try:
                 (name, value) = self.queue.get_nowait()
                 if name not in self.values:
-                    logger.warning("%s: knob name '%s' in queue but not registered", type(self).__name__, name)
+                    logger.warning(f"{type(self).__name__}: knob name '{name}' in queue but not registered")
                     continue  # skipping
 
                 knob = self.knobs[name]

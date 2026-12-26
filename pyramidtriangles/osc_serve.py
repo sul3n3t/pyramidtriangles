@@ -54,11 +54,11 @@ def create_server(shutdown: Event, queue: Queue, host: str = '0.0.0.0', port: in
         sincelast = now - last_msg[addr]
 
         if sincelast >= THROTTLE_TIME:
-            logger.debug('OSC message received: %s [%s] %s', addr, tags, data)
+            logger.debug(f'OSC message received: {addr} [{tags}] {data}')
             last_msg[addr] = now
             queue.put((addr, data))
 
-    logger.info('Starting OSC Listener on %s:%s', host, port)
+    logger.info(f'Starting OSC Listener on {host}:{port}')
     osc.osc_startup()
     osc.osc_udp_server(host, port, 'main')
     osc.osc_method('/*', handler, argscheme=oscmethod.OSCARG_ADDRESS + oscmethod.OSCARG_DATAUNPACK)

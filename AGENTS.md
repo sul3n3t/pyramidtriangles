@@ -115,6 +115,9 @@ Ruff's rules are in `pyproject.toml`, each with a comment on what it is for.
 
 - Prefer fixing the code to silencing a rule. If a rule is wrong in one place, use `# noqa: <code> - <reason>`. If it is
   usually wrong here, add it to `ignore` with the reason.
+- When the layout of a table means something, such as one line for each row of cells, put it between `# fmt: off` and
+  `# fmt: on` so that the formatter leaves it alone.
+- Use f-strings in log messages too.
 - `--unsafe-fixes` can change what the code does. If you use it, review the result and check that shows still
   draw the same.
 
