@@ -1,19 +1,23 @@
 name: Python Docs
 
 on:
+  pull_request:
   push:
     branches: [ master ]
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  docs:
+  # Installs and runs third-party packages, so it must never have a token that can write.
+  build:
     runs-on: ubuntu-24.04  # Newer images have no Python 3.9
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -23,7 +27,7 @@ jobs:
           python-version: '3.9'
       - name: Install poetry and dependencies
         run: |
-          python -m pip install --upgrade poetry
+          python -m pip install poetry==2.2.1
           ./build.sh
       - name: Generate documentation
         env:
@@ -31,17 +35,39 @@ jobs:
           SETUPTOOLS_USE_DISTUTILS: stdlib
         run: |
           poetry run pdoc --html --skip-errors -o "$RUNNER_TEMP/site" pyramidtriangles
-          cp docs/index.html "$RUNNER_TEMP/site/"
-      # The default branch only accepts pull requests, so the docs go to a branch of their own.
+          echo '<meta http-equiv="refresh" content="0; url=./pyramidtriangles/" />' > "$RUNNER_TEMP/site/index.html"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+          if-no-files-found: error
+          retention-days: 1
+
+  # The default branch only accepts pull requests, so the docs go to the gh-pages branch.
+  # This job can write to the repository. Don't install packages or run code from the repository here.
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
       - name: Publish to the gh-pages branch
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # Keeps git's own files out of the downloaded folder, so nothing in it can change git's settings.
+          GIT_DIR: ${{ runner.temp }}/publish.git
+          GIT_WORK_TREE: ${{ runner.temp }}/site
         run: |
-          cd "$RUNNER_TEMP/site"
-          touch .nojekyll
+          touch "$GIT_WORK_TREE/.nojekyll"
           git init --quiet --initial-branch=gh-pages
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          git add .
+          git add --all "$GIT_WORK_TREE"
           git commit --quiet -m "Generated docs for $GITHUB_SHA"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
