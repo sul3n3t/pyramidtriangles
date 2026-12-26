@@ -4,34 +4,44 @@ on:
   push:
     branches: [ master ]
 
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+
 jobs:
   docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@v2
+      - uses: actions/setup-python@v7
         with:
-          python-version: 3.9
+          python-version: '3.9'
       - name: Install poetry and dependencies
         run: |
           python -m pip install --upgrade poetry
           ./build.sh
       - name: Generate documentation
+        env:
+          # The locked setuptools and jaraco.functools clash when pdoc imports distutils, so use Python's own copy.
+          SETUPTOOLS_USE_DISTUTILS: stdlib
         run: |
-          rm -r docs/pyramidtriangles
-          poetry run pdoc --html --skip-errors -o docs/ pyramidtriangles
-      - name: Commit changes
+          poetry run pdoc --html --skip-errors -o "$RUNNER_TEMP/site" pyramidtriangles
+          cp docs/index.html "$RUNNER_TEMP/site/"
+      # The default branch only accepts pull requests, so the docs go to a branch of their own.
+      - name: Publish to the gh-pages branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          echo ${{ github.ref }}
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add docs/
-          git commit -m "Generated docs" || exit 0
-      - name: Push changes
-        if: github.ref == 'refs/heads/master'
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          cd "$RUNNER_TEMP/site"
+          touch .nojekyll
+          git init --quiet --initial-branch=gh-pages
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add .
+          git commit --quiet -m "Generated docs for $GITHUB_SHA"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

@@ -30,7 +30,13 @@ poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the 
 - `launch` starts the program on the Raspberry Pi. Its paths are specific to that machine.
 - The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/public/build`, which is committed
   because Python serves it. Rebuild and commit it when you change `js/src`.
-- `docs/` is generated from docstrings by a GitHub workflow. Don't edit it by hand.
+- API docs are generated from docstrings and published to the `gh-pages` branch after each merge. `docs/` holds an old
+  copy. Don't edit either by hand.
+
+## Pull requests
+
+- The default branch only accepts pull requests, and the `test` check (`.github/workflows/python-ci.yml`) must pass.
+- The rule looks for that name. If you rename the `test` job, update the repository's ruleset too.
 
 ## How it fits together
 
