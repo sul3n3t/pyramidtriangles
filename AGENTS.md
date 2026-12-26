@@ -102,6 +102,8 @@ class Example(Show):
   records DMX values and rejects bad colors and addresses.
 - Add a test with every bug fix, and check that it fails without the fix.
 - Tests must not need hardware or the internet, and should not sleep for long. Shows are generators, so step them.
+- Add `-n auto` to run all tests in parallel, as CI does. Tests must not share ports or files, or depend on other tests.
+  Web tests get a free port from `tests/web_case.py`. For a single show, leave it out, because starting the workers is slower.
 - An `xfail` test marks a known bug. Remove the mark when you fix the bug.
 
 ## Known gaps

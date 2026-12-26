@@ -4,19 +4,18 @@ import queue
 import time
 
 import cherrypy
-from cherrypy.test import helper
 
 from pyramidtriangles.playlist import Playlist
 from pyramidtriangles.show_runner import BrightnessCmd, RunShowCmd, ShowKnobCmd, SpeedCmd, Status
 from pyramidtriangles.web import Web
 
+from . import web_case
+
 command_queue = queue.Queue()
 status_queue = queue.Queue()
 
 
-class WebApiTest(helper.CPWebCase):
-    interactive = False
-
+class WebApiTest(web_case.WebCase):
     @staticmethod
     def setup_server():
         Playlist.setup_database()

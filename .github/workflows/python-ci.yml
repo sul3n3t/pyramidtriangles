@@ -29,4 +29,4 @@ jobs:
           python -m pip install --require-hashes --only-binary :all: -r .github/poetry.txt
           ./build.sh
       - name: Test with pytest
-        run: poetry run python -m pytest tests/
+        run: poetry run python -m pytest tests/ -n auto

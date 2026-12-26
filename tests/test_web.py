@@ -1,17 +1,16 @@
 import queue
 import cherrypy
-from cherrypy.test import helper
 
 from pyramidtriangles.show_runner import RunShowCmd, RuntimeCmd
 from pyramidtriangles.web import Web
+
+from . import web_case
 
 command_queue = queue.LifoQueue()
 status_queue = queue.Queue()
 
 
-class WebTest(helper.CPWebCase):
-    interactive = False
-
+class WebTest(web_case.WebCase):
     @staticmethod
     def setup_server():
         web = Web(
