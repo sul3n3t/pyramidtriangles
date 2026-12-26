@@ -29,10 +29,9 @@ class Direction(IntEnum):
     def invert(self) -> Direction:
         if self is Direction.LEFT_TO_RIGHT:
             return Direction.RIGHT_TO_LEFT
-        elif self is Direction.RIGHT_TO_LEFT:
+        if self is Direction.RIGHT_TO_LEFT:
             return Direction.LEFT_TO_RIGHT
-        else:
-            return Direction.NATURAL
+        return Direction.NATURAL
 
 
 class Cell(NamedTuple):
@@ -53,9 +52,7 @@ class Cell(NamedTuple):
     real: bool
 
     def pixel_addresses(self, direction: Direction = Direction.LEFT_TO_RIGHT) -> Iterable[Address]:
-        return (self.addresses
-                if direction.natural_for(self.orientation)
-                else reversed(self.addresses))
+        return self.addresses if direction.natural_for(self.orientation) else reversed(self.addresses)
 
     @property
     def x(self) -> int:

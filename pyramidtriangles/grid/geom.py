@@ -16,6 +16,7 @@ Geometry(origin,rows) is a conceptual geometry that can represent either a singl
 a larger side of the pyramid. A side of the pyramid contains multiple triangles with empty space
 between them.
 """
+
 from functools import lru_cache
 from typing import NamedTuple
 
@@ -27,6 +28,7 @@ class Position(NamedTuple):
 
     Prefer to use Coordinate, which is (x, y) such that the left-most, bottom triangle is (0, 0).
     """
+
     row: int
     col: int
 
@@ -182,16 +184,14 @@ class Geometry(NamedTuple):
                 return False
             coord = Coordinate.from_pos(loc, self)
         else:
-            raise TypeError(
-                f'`{loc!r} in Geometry` is invalid (not a Coordinate or a Position)')
+            raise TypeError(f'`{loc!r} in Geometry` is invalid (not a Coordinate or a Position)')
 
         # convert to relative coordinate
         rel = Coordinate(coord.x - self.origin.x, coord.y - self.origin.y)
         rel_pos = rel.pos(self)
 
         try:
-            return (0 <= rel_pos.col < self.row_length(rel_pos.row) and
-                    0 <= rel_pos.row < self.rows)
+            return 0 <= rel_pos.col < self.row_length(rel_pos.row) and 0 <= rel_pos.row < self.rows
         except IndexError:
             return False
 
@@ -222,11 +222,10 @@ class Geometry(NamedTuple):
         """
         The <x, y> coordinate of the top of the triangle.
         """
-        return Coordinate(self.origin.x + self.midpoint(self.rows - 1),
-                          self.origin.y + (self.rows - 1))
+        return Coordinate(self.origin.x + self.midpoint(self.rows - 1), self.origin.y + (self.rows - 1))
 
     @staticmethod
     def triangular_number(n: int) -> int:
         """Returns the number of elements in an equilateral triangle of n rows."""
         # Typically the triangle number is (n(n+1))/2 but our triangle has rows of 1, 3, 5...
-        return n ** 2
+        return n**2

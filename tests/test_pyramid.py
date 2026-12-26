@@ -9,7 +9,7 @@ RED_RGBW = (255, 0, 0, 0)
 
 ROWS_PER_PANEL = 11
 # Rows have 1, 3, 5... cells from the top down, which adds up to the square of the number of rows.
-CELLS_PER_PANEL = ROWS_PER_PANEL ** 2
+CELLS_PER_PANEL = ROWS_PER_PANEL**2
 
 # The full pyramid has two large faces, and a back face with a single panel.
 PANELS_PER_FACE = [3, 3, 1]

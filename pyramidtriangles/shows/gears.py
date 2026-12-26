@@ -1,9 +1,9 @@
 from random import choice, randint
 
 from ..color import RGB
-from ..dudek.HelperFunctions import gradient_wheel, maxColor, turn_right, turn_left, randColor, randColorRange
-from ..dudek.triangle import get_ring, tri_in_direction, all_corners, all_centers
-from ..grid import Coordinate, Pyramid, Grid
+from ..dudek.HelperFunctions import gradient_wheel, maxColor, randColor, randColorRange, turn_left, turn_right
+from ..dudek.triangle import all_centers, all_corners, get_ring, tri_in_direction
+from ..grid import Coordinate, Grid, Pyramid
 from . import Show
 
 
@@ -17,7 +17,7 @@ class Gear:
         self.colorchurn = randint(0, 6)
 
     def draw_gear(self, color, clock):
-        color += (self.size * 100)
+        color += self.size * 100
         wc = gradient_wheel(color)
         if Coordinate(*self.pos) in self.grid:
             self.grid.set(Coordinate(*self.pos), RGB(*wc))  # Draw the center

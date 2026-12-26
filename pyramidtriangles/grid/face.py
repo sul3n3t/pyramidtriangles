@@ -33,8 +33,7 @@ class Panel(NamedTuple):
             row_cells = self._cells_in_row(within, y, addr)
             cells.extend(row_cells)
 
-            last_address = max(chain.from_iterable(
-                cell.addresses for cell in row_cells))
+            last_address = max(chain.from_iterable(cell.addresses for cell in row_cells))
             addr = last_address.next
 
         return cells
@@ -44,10 +43,8 @@ class Panel(NamedTuple):
 
         cells = self._up_pointed_cells_in_row(within, row, y, start)
         last_up_address = cells[-1].addresses[-1]
-        first_address_after_gap = last_up_address.range(
-            PIXELS_IN_ROW_TURNAROUND)[-1]
-        cells.extend(self._down_pointed_cells_in_row(
-            within, row, y, first_address_after_gap))
+        first_address_after_gap = last_up_address.range(PIXELS_IN_ROW_TURNAROUND)[-1]
+        cells.extend(self._down_pointed_cells_in_row(within, row, y, first_address_after_gap))
 
         return cells
 
@@ -57,12 +54,10 @@ class Panel(NamedTuple):
 
         offset = int((self.geom.width - self.geom.row_length(row)) / 2)
         for i in range(row + 1):
-            coord = Coordinate(self.geom.origin.x + offset + i * 2,
-                               self.geom.origin.y + y)
+            coord = Coordinate(self.geom.origin.x + offset + i * 2, self.geom.origin.y + y)
             addrs = addr.range(PIXELS_PER_CELL)
 
-            cells.append(Cell(coord, Orientation.POINT_UP,
-                              addrs, within, real=True))
+            cells.append(Cell(coord, Orientation.POINT_UP, addrs, within, real=True))
 
             addr = addrs[-1].next
 
@@ -78,8 +73,7 @@ class Panel(NamedTuple):
             coord = Coordinate(self.geom.origin.x + x, self.geom.origin.y + y)
             addrs = addr.range(PIXELS_PER_CELL)
 
-            cells.append(Cell(coord, Orientation.POINT_DOWN,
-                              addrs, within, real=True))
+            cells.append(Cell(coord, Orientation.POINT_DOWN, addrs, within, real=True))
 
             x -= 2
             addr = addrs[-1].next
@@ -104,11 +98,9 @@ class Face(Grid):
     geom: Geometry
 
     @classmethod
-    def build(cls,
-              model: Model,
-              spec: list[list[int]],
-              start: Address = Address(Universe(1, 1), 4),
-              rows_per_panel: int = 11) -> Face:
+    def build(
+        cls, model: Model, spec: list[list[int]], start: Address = Address(Universe(1, 1), 4), rows_per_panel: int = 11
+    ) -> Face:
         """
         Build a Face from a panel placement spec.
 
@@ -119,8 +111,7 @@ class Face(Grid):
         [[0], [], [4]]  # represents 3 rows, panel at beginning or first row and a panel at 4th spot of 3rd row.
         """
 
-        overall_geom = Geometry(origin=Coordinate(0, 0),
-                                rows=(len(spec) * rows_per_panel))
+        overall_geom = Geometry(origin=Coordinate(0, 0), rows=(len(spec) * rows_per_panel))
         panel_rows: list[list[Panel]] = [[] for _ in range(len(spec))]
         addr = start
 
@@ -148,8 +139,7 @@ class Face(Grid):
                 if i in spec[r]:
                     # if this panel is included, update the starting address
                     # of the next panel
-                    highest_universe = max(cell.highest_universe
-                                           for cell in panel.cells(overall_geom))
+                    highest_universe = max(cell.highest_universe for cell in panel.cells(overall_geom))
                     next_id = highest_universe.id + 1
                     universe = Universe(base=next_id, id=next_id)
                     addr = Address(universe, start.offset)

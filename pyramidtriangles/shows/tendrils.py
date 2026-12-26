@@ -1,10 +1,10 @@
-from logging import getLogger
 import random
+from logging import getLogger
 
-from . import Show
 from ..color import HSV
-from ..grid import Grid, Pyramid, Direction, Position, traversal
+from ..grid import Direction, Grid, Position, Pyramid, traversal
 from ..util import choose_random_hsv
+from . import Show
 
 logger = getLogger(__name__)
 
@@ -30,13 +30,13 @@ class Tendrils(Show):
                     continue  # no pixel at this spot in the triangle
                 logger.debug(addr)
                 logger.debug(xyhsv[0], xyhsv[1], col)
-#                self.grid._model.set(addr, xyhsv[2])
+                #                self.grid._model.set(addr, xyhsv[2])
                 addr(xyhsv[2])
 
         except Exception as e:
             logger.exception(e)
 
-        xyhsv[0] = xyhsv[0]+1
+        xyhsv[0] = xyhsv[0] + 1
         xyhsv[1] = xyhsv[1]
         xyhsv[2] = xyhsv[2]
         return xyhsv
@@ -44,7 +44,7 @@ class Tendrils(Show):
     def next_frame(self):
         n_rows = self.grid.row_count
         row_len = 21  # row_length(n_rows)
-        hsv = HSV(0.0, 0.9, .5)
+        hsv = HSV(0.0, 0.9, 0.5)
 
         pix_rows = 21  # n_rows *  2 -1
         pix_col = 11 * 8  # upfacing cells * 8 LEDs
@@ -53,29 +53,36 @@ class Tendrils(Show):
 
         a_ctr = 0
         for points in traversal.left_to_right(self.grid.geom):
-            for (row, col) in points:
+            for row, col in points:
                 cell = self.grid.select(Position(row=row, col=col))
-                cell_pixels = self.grid.pixels(
-                    Position(row=row, col=col), Direction.LEFT_TO_RIGHT)
+                cell_pixels = self.grid.pixels(Position(row=row, col=col), Direction.LEFT_TO_RIGHT)
                 b_ctr = 0
-                y_coord = 19-(row*2)+1
+                y_coord = 19 - (row * 2) + 1
                 if cell[0].is_down:
                     y_coord += 1
                 for pixel in cell_pixels:
                     try:
-                        pix_arr[y_coord][a_ctr+b_ctr] = pixel
+                        pix_arr[y_coord][a_ctr + b_ctr] = pixel
                     except:
-                        logger.debug("FAILING MAP")
+                        logger.debug('FAILING MAP')
                     b_ctr += 1
             a_ctr += 4
 
         self.grid.clear()
 
         while True:
-            (x1, x2, x3, x4) = (random.randint(0, 87), random.randint(
-                0, 87), random.randint(0, 87), random.randint(0, 87))
-            (hsv1, hsv2, hsv3, hsv4) = (choose_random_hsv(),
-                                        choose_random_hsv(), choose_random_hsv(), choose_random_hsv())
+            (x1, x2, x3, x4) = (
+                random.randint(0, 87),
+                random.randint(0, 87),
+                random.randint(0, 87),
+                random.randint(0, 87),
+            )
+            (hsv1, hsv2, hsv3, hsv4) = (
+                choose_random_hsv(),
+                choose_random_hsv(),
+                choose_random_hsv(),
+                choose_random_hsv(),
+            )
 
             (y1, y2, y3, y4) = (0, 0, 0, 0)
             s1 = [y1, x1, hsv1]
@@ -83,7 +90,7 @@ class Tendrils(Show):
             s3 = [y3, x3, hsv3]
             s4 = [y4, x4, hsv4]
 
-            for ccol in range(0, n_rows*2-1):
+            for ccol in range(n_rows * 2 - 1):
                 logger.debug(ccol)
                 s1 = self.set_pix(s1, ccol, pix_arr)
                 s2 = self.set_pix(s2, ccol, pix_arr)

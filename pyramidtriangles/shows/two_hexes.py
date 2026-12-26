@@ -1,7 +1,7 @@
-from . import Show
 from ..color import HSV
-from ..grid import hexagon, Pyramid
+from ..grid import Pyramid, hexagon
 from ..grid.cell import Position
+from . import Show
 
 
 class TwoHexes(Show):
@@ -20,18 +20,17 @@ class TwoHexes(Show):
             self.grid.clear()
 
             h1_c = 0
-            h2_c = self.grid.geom.row_length(10)-1
+            h2_c = self.grid.geom.row_length(10) - 1
 
             for i in range(1, 12):
                 self.grid.clear()
-                h1 = hexagon(Position(row=10,col=h1_c))
-                h2 = hexagon(Position(row=10,col=h2_c))
-                #self.grid.set(h1, hsv1)
+                h1 = hexagon(Position(row=10, col=h1_c))
+                h2 = hexagon(Position(row=10, col=h2_c))
+                # self.grid.set(h1, hsv1)
                 self.grid.set(h2, hsv2)
                 self.grid.go()
                 yield 5.0
                 h1_c += 1
                 h2_c -= 1
-
 
             yield self.frame_delay

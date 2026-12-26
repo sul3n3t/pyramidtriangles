@@ -1,8 +1,8 @@
-from random import randint, choice
+from random import choice, randint
 
 from ..color import HSV, RGB
-from ..dudek.HelperFunctions import randColorRange, oneIn, upORdown, gradient_wheel
-from ..dudek.triangle import tri_nextdoor, min_max_row, min_max_column, TRI_GEN
+from ..dudek.HelperFunctions import gradient_wheel, oneIn, randColorRange, upORdown
+from ..dudek.triangle import TRI_GEN, min_max_column, min_max_row, tri_nextdoor
 from ..grid import Coordinate, Pyramid, every
 from . import Show
 
@@ -13,11 +13,11 @@ class RainDrop:
         self.coord = coord
         self.color = randColorRange(1000, 100)  # First number = hue blue
 
-#       from IPython import embed; embed()
+    #       from IPython import embed; embed()
 
     def draw(self):
         if Coordinate(*self.coord) in self.tri:
-            color = HSV(.8, 1.0, 1.0)
+            color = HSV(0.8, 1.0, 1.0)
             self.tri.set(Coordinate(*self.coord), color)
 
     def move(self, dir):

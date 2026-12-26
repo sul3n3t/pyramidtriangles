@@ -1,6 +1,6 @@
 from ..color import RGB
-from .HelperFunctions import gradient_wheel
 from ..grid.cell import Coordinate
+from .HelperFunctions import gradient_wheel
 
 
 #
@@ -81,8 +81,38 @@ class Bricks:
         self.bounce = bounce
         self.brick_array: list[Brick] = []
 
-    def add_brick(self, color, life, pos, length, pitch, length_x, length_y, dx, dy, accel_x=0, accel_y=0, use_faders=False, change=0.25):
-        new_brick = Brick(self.triangle, color, life, pos, length, pitch, length_x, length_y, dx, dy, accel_x, accel_y, use_faders, change)
+    def add_brick(
+        self,
+        color,
+        life,
+        pos,
+        length,
+        pitch,
+        length_x,
+        length_y,
+        dx,
+        dy,
+        accel_x=0,
+        accel_y=0,
+        use_faders=False,
+        change=0.25,
+    ):
+        new_brick = Brick(
+            self.triangle,
+            color,
+            life,
+            pos,
+            length,
+            pitch,
+            length_x,
+            length_y,
+            dx,
+            dy,
+            accel_x,
+            accel_y,
+            use_faders,
+            change,
+        )
         self.brick_array.append(new_brick)
 
     def move_bricks(self, refresh=True):
@@ -128,8 +158,23 @@ class Bricks:
 
 
 class Brick:
-    def __init__(self, triangle, color, life, pos, length, pitch, length_x, length_y, dx, dy, accel_x=0, accel_y=0,
-                 use_faders=False, change=0.25):
+    def __init__(
+        self,
+        triangle,
+        color,
+        life,
+        pos,
+        length,
+        pitch,
+        length_x,
+        length_y,
+        dx,
+        dy,
+        accel_x=0,
+        accel_y=0,
+        use_faders=False,
+        change=0.25,
+    ):
         self.triangle = triangle
         self.color = color
         self.life = life
@@ -148,8 +193,10 @@ class Brick:
 
     def draw_brick(self):
         for i in range(int(round(self.length / self.pitch)) + 1):
-            pos = (round(self.pos[0] + (i * self.pitch * self.length_x)),
-                   round(self.pos[1] + (i * self.pitch * self.length_y)))
+            pos = (
+                round(self.pos[0] + (i * self.pitch * self.length_x)),
+                round(self.pos[1] + (i * self.pitch * self.length_y)),
+            )
             if self.use_faders:
                 self.faders.add_fader(self.color, pos, intense=1.0, growing=False, change=self.change)
             else:

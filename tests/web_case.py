@@ -1,4 +1,5 @@
 """Base class for tests that send requests to the web server."""
+
 import socket
 
 from cherrypy.test import helper

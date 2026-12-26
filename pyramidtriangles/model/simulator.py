@@ -1,13 +1,14 @@
 """
 Model to communicate with a Processing simulator over a TCP socket.
 """
-from collections.abc import Iterable
-from logging import getLogger
+
 import queue
 import socket
+from collections.abc import Iterable
+from logging import getLogger
 
-from . import DisplayColor
 from ..grid import Cell
+from . import DisplayColor
 
 SIM_DEFAULT = (188, 210, 229)  # BCD2E5, "off" color for simulator
 logger = getLogger(__name__)
@@ -22,7 +23,7 @@ class SimulatorModel:
         try:
             self.sock = socket.create_connection((self.hostname, self.port), 2.0)  # 2 second timeout
         except ConnectionError as e:
-            e.filename = f"{self.hostname}:{self.port}"
+            e.filename = f'{self.hostname}:{self.port}'
             raise
 
         # queue of 'dirty' messages to send: "id r,g,b"
@@ -33,7 +34,7 @@ class SimulatorModel:
 
     def set(self, cell: Cell, addr, color: DisplayColor):
         # Enqueue a message to simulator, sets address
-        msg = f"{cell.id} {','.join(map(str, color.rgb256))}\n"
+        msg = f'{cell.id} {",".join(map(str, color.rgb256))}\n'
         self.message_queue.put(msg)
 
     def go(self):
@@ -44,7 +45,6 @@ class SimulatorModel:
 
     def activate(self, cells: Iterable[Cell]):
         """No activation needed for simulator."""
-        pass
 
     def stop(self):
         # may be called more than once, or when the connection failed

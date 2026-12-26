@@ -1,13 +1,20 @@
+import time
 from queue import Queue
 from threading import Event
-import time
 
 import pytest
 
 from pyramidtriangles import show_runner
 from pyramidtriangles.color import HSV
 from pyramidtriangles.show_runner import (
-    BrightnessCmd, ClearCmd, RunShowCmd, RuntimeCmd, ShowKnobCmd, ShowRunner, SpeedCmd, speed_interpolation
+    BrightnessCmd,
+    ClearCmd,
+    RunShowCmd,
+    RuntimeCmd,
+    ShowKnobCmd,
+    ShowRunner,
+    SpeedCmd,
+    speed_interpolation,
 )
 from pyramidtriangles.shows import Show, ValueKnob
 from pyramidtriangles.shows.warp import Warp
@@ -19,6 +26,7 @@ OTHER_SAVED_SIZE = 5
 
 class Good(Show, disable=True):
     """Runs forever."""
+
     def __init__(self, pyramid):
         self.knobs.register('Size', ValueKnob(default=DEFAULT_SIZE, min=0, max=5, step=1))
 
@@ -33,6 +41,7 @@ class Other(Good, disable=True):
 
 class Short(Good, disable=True):
     """Runs out of frames right away."""
+
     def next_frame(self):
         yield 0.001
 

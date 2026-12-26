@@ -61,29 +61,35 @@ def test_apply_settings_without_hue(knobs):
     assert knobs['Color'].hsv == (0, 0, 1)
 
 
-@pytest.mark.parametrize('settings', [
-    {'Missing': 1},
-    {'Speed': {'h': 0.5, 's': 1.0, 'v': 1.0}},
-    {'Speed': 'fast'},
-    {'Color': 0.5},
-    {'Color': {'h': 0.5}},
-    {'Color': {'h': 'red', 's': 1.0, 'v': 1.0}},
-    {'Color': {'h': 1.5, 's': 1.0, 'v': 1.0}},
-])
+@pytest.mark.parametrize(
+    'settings',
+    [
+        {'Missing': 1},
+        {'Speed': {'h': 0.5, 's': 1.0, 'v': 1.0}},
+        {'Speed': 'fast'},
+        {'Color': 0.5},
+        {'Color': {'h': 0.5}},
+        {'Color': {'h': 'red', 's': 1.0, 'v': 1.0}},
+        {'Color': {'h': 1.5, 's': 1.0, 'v': 1.0}},
+    ],
+)
 def test_apply_settings_skips_what_does_not_fit(knobs, settings):
     before = knobs['Speed'], knobs['Color'].hsv
     knobs.apply_settings(settings)
     assert (knobs['Speed'], knobs['Color'].hsv) == before
 
 
-@pytest.mark.parametrize('step, value, expected', [
-    (1, MAX_SIZE * 1000, MAX_SIZE),
-    (1, MIN_SIZE - 1, MIN_SIZE),
-    (1, float(MAX_SIZE), MAX_SIZE),
-    (1, MIN_SIZE + 0.9, MIN_SIZE + 1),
-    (0.5, MIN_SIZE + 0.5, MIN_SIZE + 0.5),
-    (0.5, MAX_SIZE + 0.5, MAX_SIZE),
-])
+@pytest.mark.parametrize(
+    'step, value, expected',
+    [
+        (1, MAX_SIZE * 1000, MAX_SIZE),
+        (1, MIN_SIZE - 1, MIN_SIZE),
+        (1, float(MAX_SIZE), MAX_SIZE),
+        (1, MIN_SIZE + 0.9, MIN_SIZE + 1),
+        (0.5, MIN_SIZE + 0.5, MIN_SIZE + 0.5),
+        (0.5, MAX_SIZE + 0.5, MAX_SIZE),
+    ],
+)
 def test_values_are_fitted_to_the_knob(step, value, expected):
     knobs = Knobs()
     knobs.register('Size', ValueKnob(default=MIN_SIZE, min=MIN_SIZE, max=MAX_SIZE, step=step))

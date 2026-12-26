@@ -2,20 +2,20 @@
 ShowRunner is the primary thread. It maintains a status of what show(s) is running, when to change
 shows, and display frames. The show runner can also modulate overall brightness and speed.
 """
+
+import sqlite3
+import time
 from collections.abc import Generator, Iterable, Mapping
 from dataclasses import dataclass
 from logging import getLogger
-from queue import Queue, Empty
-import sqlite3
-import time
+from queue import Empty, Queue
 from threading import Event, Thread
 from typing import Any
 
-
 from . import util
 from .grid import Pyramid
-from .shows import load_shows, random_shows, Show, KnobValue
 from .playlist import Playlist
+from .shows import KnobValue, Show, load_shows, random_shows
 
 logger = getLogger(__name__)
 
@@ -37,10 +37,10 @@ def make_interpolator():
         """
         if val == 0.5:
             return 1.0
-        elif val < 0.5:
+        if val < 0.5:
             return low_interp(val)
-        else:
-            return hi_interp(val)
+        return hi_interp(val)
+
     return interpolation
 
 
@@ -48,12 +48,7 @@ speed_interpolation = make_interpolator()
 
 
 class ShowRunner(Thread):
-    def __init__(self,
-                 pyramid: Pyramid,
-                 command_queue: Queue,
-                 status_queue: Queue,
-                 shutdown: Event,
-                 max_showtime: int):
+    def __init__(self, pyramid: Pyramid, command_queue: Queue, status_queue: Queue, shutdown: Event, max_showtime: int):
         # Set thread name
         super().__init__(name=type(self).__name__)
 
@@ -105,7 +100,8 @@ class ShowRunner(Thread):
             knobs=knobs_json,
             max_show_time=self.max_show_time,
             brightness_scale=self.brightness_scale,
-            speed_scale=self.speed_scale)
+            speed_scale=self.speed_scale,
+        )
 
     def process_command_queue(self):
         msgs = []
@@ -205,7 +201,7 @@ class ShowRunner(Thread):
                     logger.warning('unknown show from playlist: %s', name)
 
         if not show_cls:
-            logger.info("choosing random show")
+            logger.info('choosing random show')
             (name, show_cls) = next(self.random_show_sequence)
 
         self.clear()
@@ -264,10 +260,10 @@ class ShowRunner(Thread):
                     now = time.perf_counter()
                     elapsed = now - self.show_start_time
                     if elapsed > self.max_show_time:
-                        logger.info("max show time elapsed, changing shows")
+                        logger.info('max show time elapsed, changing shows')
                         self.next_show()
                 else:
-                    logger.info("show is out of frames, waiting...")
+                    logger.info('show is out of frames, waiting...')
                     self.shutdown.wait(2)
                     self.next_show()
             except Exception:
@@ -310,6 +306,7 @@ class ShowRunner(Thread):
 @dataclass
 class Status:
     """Represents current status of ShowRunner"""
+
     show: str
     show_start_time: float
     max_show_time: int
@@ -323,12 +320,12 @@ class Status:
 @dataclass(frozen=True)
 class ClearCmd:
     """Clears panels and waits a couple seconds."""
-    pass
 
 
 @dataclass(frozen=True)
 class RunShowCmd:
     """Run this show now, or this playlist entry, or the next show if neither is given."""
+
     show: str | None = None
     entry_id: int | None = None
 
@@ -336,12 +333,14 @@ class RunShowCmd:
 @dataclass(frozen=True)
 class RuntimeCmd:
     """Change show running time."""
+
     runtime: int
 
 
 @dataclass(frozen=True)
 class BrightnessCmd:
     """Change brightness scale in [0, 1]."""
+
     brightness: float
 
 

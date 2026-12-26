@@ -16,14 +16,15 @@ first_face = pyramid.faces[0]
 # Then access the first actual triangle panel on the first face, again with no data mirrored
 first_panel = first_face.panels[0]
 """
+
 from collections.abc import Iterable, Iterator
 
 from ..color import HSV
-from ..model import Model, DisplayColor
+from ..model import DisplayColor, Model
 from .cell import Cell, Direction
+from .face import FULL_FACE_SPEC, Face
 from .geom import Address, Coordinate, Geometry, Universe
 from .grid import Grid, Pixel, Selector
-from .face import Face, FULL_FACE_SPEC
 
 
 class Pyramid:
@@ -54,17 +55,13 @@ class Pyramid:
     face: Grid
 
     @classmethod
-    def build_single(cls,
-                     model: Model,
-                     start: Address = Address(Universe(1, 1), 4)) -> Pyramid:
+    def build_single(cls, model: Model, start: Address = Address(Universe(1, 1), 4)) -> Pyramid:
         """Builds Pyramid with a single, repeated panel."""
         face = Face.build(model, [[0]], start)
         return cls([face])
 
     @classmethod
-    def build(cls,
-              model: Model,
-              start: Address = Address(Universe(1, 1), 4)) -> Pyramid:
+    def build(cls, model: Model, start: Address = Address(Universe(1, 1), 4)) -> Pyramid:
         """Builds Pyramid for the art car."""
         left_face = Face.build(model, FULL_FACE_SPEC, start)
         right_face = Face.build(model, FULL_FACE_SPEC, left_face.next_address)
@@ -147,21 +144,16 @@ class PanelReplicator(Grid):
 
         # TODO(lyra): assumes each face has a panel at <0, 0>
         self._exemplar_face = self.faces[0]
-        self._exemplar_panel_geom = min(self._exemplar_face.panels,
-                                        key=lambda panel: panel.geom.origin).geom
+        self._exemplar_panel_geom = min(self._exemplar_face.panels, key=lambda panel: panel.geom.origin).geom
         if self._exemplar_panel_geom.origin != Coordinate(0, 0):
-            raise ValueError(
-                'Each face must have a panel whose origin is <0, 0>')
+            raise ValueError('Each face must have a panel whose origin is <0, 0>')
 
         self.model = self._exemplar_face.model
-        self.geom = Geometry(origin=Coordinate(0, 0),
-                             rows=self._exemplar_panel_geom.rows)
+        self.geom = Geometry(origin=Coordinate(0, 0), rows=self._exemplar_panel_geom.rows)
 
     @property
     def cells(self) -> list[Cell]:
-        return [cell
-                for cell in self._exemplar_face.cells
-                if cell.coordinate in self._exemplar_panel_geom]
+        return [cell for cell in self._exemplar_face.cells if cell.coordinate in self._exemplar_panel_geom]
 
     def _cell(self, coordinate: Coordinate) -> Cell | None:
         if coordinate not in self.geom:
@@ -192,8 +184,7 @@ class FaceReplicator(Grid):
         face_list = list(faces)
 
         if len({face.geom.rows for face in face_list}) != 1:
-            raise ValueError(
-                'each replicated Face must have the same geometry')
+            raise ValueError('each replicated Face must have the same geometry')
 
         self.primary = face_list[0]
         self.replicas = face_list[1:]

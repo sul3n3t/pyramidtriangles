@@ -25,11 +25,10 @@ class Scale:
 
     def __call__(self, t: float) -> Color:
         if t < 0.0 or t > 1.0:
-            raise ValueError(f"Scale must be called with 0 ≤ t ≤ 1, not {t}.")
+            raise ValueError(f'Scale must be called with 0 ≤ t ≤ 1, not {t}.')
 
         for (c1, p1), (c2, p2) in pairwise(self.points):
             if p1 <= t <= p2:
                 bias = (t - p1) / (p2 - p1)
                 return c1.blend(c2, bias).clamp()
-        else:
-            return self.points[-1][0]
+        return self.points[-1][0]

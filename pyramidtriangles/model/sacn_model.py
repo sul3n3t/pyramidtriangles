@@ -4,8 +4,9 @@ Model to communicate with Devices listening for sACN DMX data
 Pixels are representations of the addressable unit in your object. Cells can have multiple pixels in this model only
 have one LED each.
 """
-from logging import getLogger
+
 from collections.abc import Iterable, Mapping
+from logging import getLogger
 
 import sacn
 
@@ -28,11 +29,13 @@ class sACN:
     def activate(self, cells: Iterable[Cell]):
         """Called after Pyramid initialization."""
         self.sender.start()
- 
+
         # dictionary which will hold an array of 512 ints for each universe, universes are keys to the arrays.
         self.universes = allocate_universes(cells)
         for universe_index in sorted(self.universes):
-            logger.debug('Activating sACN universe %d (%d channels)', universe_index, len(self.universes[universe_index]))
+            logger.debug(
+                'Activating sACN universe %d (%d channels)', universe_index, len(self.universes[universe_index])
+            )
             self.sender.activate_output(universe_index)
             self.sender[universe_index].multicast = True
 
@@ -55,12 +58,13 @@ class sACN:
         # our Color tuples have their channels in the same order as sACN
         for i, c in enumerate(color.rgbw256):
             if not 0 <= c < 256:
-                raise ValueError(f"bad RGBW value {c}")
+                raise ValueError(f'bad RGBW value {c}')
             try:
                 channels[addr.offset + i] = c
             except IndexError:
                 raise IndexError(
-                    f'internal error in sACN model; failed to assign to universe {addr.universe.id}, address {addr.offset}')
+                    f'internal error in sACN model; failed to assign to universe {addr.universe.id}, address {addr.offset}'
+                )
 
     def go(self):
         """

@@ -1,6 +1,6 @@
-from . import Show
 from ..color import RGB
 from ..grid import every
+from . import Show
 
 
 class Strobe(Show):

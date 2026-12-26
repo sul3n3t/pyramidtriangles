@@ -1,4 +1,4 @@
-from pyramidtriangles.grid import Face, Position, Geometry, Address, Coordinate, Universe
+from pyramidtriangles.grid import Address, Coordinate, Face, Geometry, Position, Universe
 from pyramidtriangles.grid.face import Panel
 from pyramidtriangles.model.null import NullModel
 
@@ -22,7 +22,7 @@ def test_coordinate_symmetry():
         ((2, 4), (4, 0)),
     )
 
-    for ((row, col), (x, y)) in values:
+    for (row, col), (x, y) in values:
         pos = Position(row, col)
         coord = Coordinate(x, y)
         assert Coordinate.from_pos(pos, geom) == coord
@@ -31,9 +31,7 @@ def test_coordinate_symmetry():
 
 def test_cell_attributes():
     geom = Geometry(origin=Coordinate(0, 0), rows=3)
-    triangle = Face(NullModel(),
-                    geom,
-                    [Panel(geom, Address(Universe(1, 1), 4))])
+    triangle = Face(NullModel(), geom, [Panel(geom, Address(Universe(1, 1), 4))])
 
     assert len(triangle.cells) == 9
 

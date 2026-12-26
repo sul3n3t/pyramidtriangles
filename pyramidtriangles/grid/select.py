@@ -2,7 +2,7 @@ from collections.abc import Iterable
 from typing import NamedTuple
 
 from .cell import Cell, Orientation
-from .grid import Grid, Query, Location
+from .grid import Grid, Location, Query
 
 
 def query(grid: Grid, q: Query) -> Iterable[Cell]:
@@ -59,8 +59,7 @@ def inset(distance: int) -> Query:
 
             return False
 
-        return [cell for cell in grid.cells
-                if at_distance(cell, grid.geom.row_length(cell.row))]
+        return [cell for cell in grid.cells if at_distance(cell, grid.geom.row_length(cell.row))]
 
     return query
 
@@ -103,9 +102,7 @@ def edge_neighbors(loc: Location) -> Query:
         pos = cell.position
 
         left = grid.get(pos.adjust(0, -1))
-        middle = (grid.get(pos.adjust(1, 1))
-                  if cell.is_up
-                  else grid.get(pos.adjust(-1, -1)))
+        middle = grid.get(pos.adjust(1, 1)) if cell.is_up else grid.get(pos.adjust(-1, -1))
         right = grid.get(pos.adjust(0, 1))
 
         return Neighbors(left, middle, right)
@@ -160,6 +157,7 @@ def hexagon(base_loc: Location) -> Query:
      666 1 222
       6 111 2
     """
+
     def hexagon_query(grid: Grid) -> list[Cell]:
         # Helper function that returns edge neighbors (sharing a wall with) of a given cell.
         # A cell that is off the grid has no neighbors.

@@ -1,4 +1,5 @@
 import queue
+
 import cherrypy
 
 from pyramidtriangles.show_runner import RunShowCmd, RuntimeCmd

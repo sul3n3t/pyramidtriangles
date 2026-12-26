@@ -1,7 +1,7 @@
 from random import choices, randint
 
 from ..dudek.HelperClasses import Faders
-from ..dudek.HelperFunctions import randColor, oneIn, randColorRange
+from ..dudek.HelperFunctions import oneIn, randColor, randColorRange
 from . import Show
 
 
@@ -31,8 +31,10 @@ class Sparkles(Show):
 
     def add_new_sparkle(self):
         cell = choices(self.grid.cells)
-        self.faders.add_fader(color=randColorRange(self.color, 30),
-                              pos=(cell[0].coordinate.x, cell[0].coordinate.y),
-                              change=1.0 / randint(3, 10),
-                              intense=0,
-                              growing=True)
+        self.faders.add_fader(
+            color=randColorRange(self.color, 30),
+            pos=(cell[0].coordinate.x, cell[0].coordinate.y),
+            change=1.0 / randint(3, 10),
+            intense=0,
+            growing=True,
+        )
