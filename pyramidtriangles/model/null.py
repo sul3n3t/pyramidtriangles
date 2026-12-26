@@ -1,6 +1,6 @@
 from collections.abc import Iterable
 
-from . import DisplayColor
+from . import DisplayColor, Run
 lazy from ..grid import Address, Cell  # lazy, because grid imports this package
 
 
@@ -17,6 +17,8 @@ class NullModel:
         return type(self).__name__
 
     def set(self, cell: Cell, addr: Address, color: DisplayColor) -> None: ...
+
+    def fill(self, runs: Iterable[Run], color: DisplayColor) -> None: ...
 
     def go(self) -> None: ...
 

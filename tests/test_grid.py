@@ -1,3 +1,4 @@
+import pytest
 from pytest import raises
 
 from pyramidtriangles.color import HSV
@@ -10,6 +11,7 @@ from pyramidtriangles.grid import (
     Universe,
     bottom_edge,
     edge_neighbors,
+    inset,
     left_edge,
     right_edge,
     vertex_neighbors,
@@ -53,6 +55,34 @@ def test_cells_out_of_bounds():
 
     with raises(TypeError):
         triangle[1]
+
+
+def test_contains_only_the_triangle():
+    rows = 3
+    origin = Coordinate(4, 2)
+    inside = {Coordinate(origin.x + x, origin.y + y) for y in range(rows) for x in range(y, 2 * rows - 1 - y)}
+    geom = Geometry(origin, rows)
+    nearby = {Coordinate(x, y) for x in range(-1, 12) for y in range(-1, 8)}
+    assert {coordinate for coordinate in nearby if coordinate in geom} == inside
+
+    triangle = single_panel_grid(rows)
+    assert {coordinate for coordinate in nearby if coordinate in triangle} == set(triangle)
+    assert Position(0, 0) in triangle
+    assert Position(0, 1) not in triangle
+
+
+@pytest.mark.parametrize('selector', ['every', None, 1.5])
+def test_select_rejects_an_invalid_selector(selector):
+    with raises(TypeError, match='invalid Cell selector'):
+        single_panel_grid(2).select(selector)
+
+
+def test_changing_an_inset_does_not_change_the_next():
+    triangle = single_panel_grid(5)
+    ring = triangle.select(inset(0))
+    expected = list(ring)
+    ring.clear()
+    assert triangle.select(inset(0)) == expected
 
 
 def test_cell_neighbors():

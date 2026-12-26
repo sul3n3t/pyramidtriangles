@@ -1,7 +1,7 @@
 from collections.abc import Iterable
 
 from ..grid.cell import Address, Cell
-from . import DisplayColor, Model
+from . import DisplayColor, Model, Run
 
 
 class MirrorModel:
@@ -28,6 +28,11 @@ class MirrorModel:
     def set(self, cell: Cell, addr: Address, color: DisplayColor):
         for m in self.models:
             m.set(cell, addr, color)
+
+    def fill(self, runs: Iterable[Run], color: DisplayColor):
+        runs = list(runs)  # each model goes through them
+        for m in self.models:
+            m.fill(runs, color)
 
     def go(self):
         for m in self.models:

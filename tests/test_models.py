@@ -3,11 +3,15 @@ import threading
 
 import pytest
 
-from pyramidtriangles.color import RGB
-from pyramidtriangles.grid import Coordinate, Pyramid
-from pyramidtriangles.model import Model, sacn_model
+from pyramidtriangles.color import HSV, RGB
+from pyramidtriangles.grid import Address, Coordinate, Pyramid, Universe
+from pyramidtriangles.grid.geom import CHANNELS_PER_PIXEL
+from pyramidtriangles.model import Model, Run, sacn_model
+from pyramidtriangles.model.mirror import MirrorModel
 from pyramidtriangles.model.null import NullModel
 from pyramidtriangles.model.simulator import SimulatorModel
+
+from .conftest import RecordingModel
 
 
 class FakeOutput:
@@ -75,6 +79,51 @@ def test_sacn_rejects_unknown_universe(sacn):
         pyramid.face.set(Coordinate(0, 0), RGB(255, 0, 0))
 
 
+@pytest.mark.parametrize('build', [Pyramid.build_single, Pyramid.build])
+def test_sacn_fills_the_same_channels_as_setting_each_pixel(sacn, build):
+    pyramid = build(sacn)
+    sacn.activate(pyramid.cells)
+    blank = {universe: bytes(channels) for universe, channels in sacn.universes.items()}
+    sacn.brightness = 0.5
+    color = HSV(0.6, 0.7, 0.8)
+
+    for grid in (pyramid.panel, pyramid.face, *pyramid.faces):
+        # A cell can continue in the next universe, so check every one.
+        for cell in grid.cells:
+            for pixel in grid.pixels(cell):
+                pixel.set(color)
+            expected = {universe: bytes(channels) for universe, channels in sacn.universes.items()}
+            assert expected != blank
+
+            grid.clear()
+            assert sacn.universes == blank
+            grid.set(cell, color)
+            assert sacn.universes == expected
+            grid.clear()
+
+
+def test_sacn_rejects_pixels_past_the_end(sacn):
+    pyramid = Pyramid.build_single(sacn)
+    sacn.activate(pyramid.cells)
+    universe = Universe(1, 1)
+    last_pixel = Address(universe, universe.size - CHANNELS_PER_PIXEL)
+    cell = pyramid.face[Coordinate(0, 0)]
+
+    sacn.fill([Run(cell, last_pixel, 1)], RGB(255, 0, 0))
+    with pytest.raises(IndexError):
+        sacn.fill([Run(cell, last_pixel, 2)], RGB(255, 0, 0))
+    assert len(sacn.universes[universe.id]) == universe.size
+
+
+def test_mirror_model_fills_every_model():
+    models = [RecordingModel(), RecordingModel()]
+    pyramid = Pyramid.build_single(MirrorModel(*models))
+    pyramid.face.model.activate(pyramid.cells)
+    pyramid.face.set(Coordinate(0, 0), RGB(255, 0, 0))
+    assert models[0].lit_by_universe()
+    assert models[0].universes == models[1].universes
+
+
 def test_sacn_survives_network_failure(monkeypatch):
     """Uses the real sender. The lights must come on once the network is up, and return after a cable is unplugged."""
     network_down = threading.Event()
@@ -122,7 +171,7 @@ def test_simulator_protocol():
             pyramid.face.set(Coordinate(10, 10), RGB(1, 2, 3))  # apex, which is cell 0
             pyramid.go()
             model.stop()
-            assert lines.readlines() == ['0 1,2,3\n'] * 8  # once per pixel
+            assert lines.readlines() == ['0 1,2,3\n']  # once, not for each of the cell's pixels
 
 
 def test_null_model():

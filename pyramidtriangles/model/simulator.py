@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from logging import getLogger
 
 from ..grid import Cell
-from . import DisplayColor
+from . import DisplayColor, Run
 
 SIM_DEFAULT = (188, 210, 229)  # BCD2E5, "off" color for simulator
 logger = getLogger(__name__)
@@ -36,6 +36,11 @@ class SimulatorModel:
         # Enqueue a message to simulator, sets address
         msg = f'{cell.id} {",".join(map(str, color.rgb256))}\n'
         self.message_queue.put(msg)
+
+    def fill(self, runs: Iterable[Run], color: DisplayColor):
+        # The simulator draws whole cells, so one message is enough for all the pixels of a run.
+        for run in runs:
+            self.set(run.cell, run.address, color)
 
     def go(self):
         while not self.message_queue.empty() and self.sock is not None:
