@@ -67,7 +67,7 @@ class TriangleServer:
 
     def stop(self):
         # safe to call multiple times
-        self.shutdown.set()
+        self.runner.stop()
         self.model.stop()
 
     def go_headless(self):
