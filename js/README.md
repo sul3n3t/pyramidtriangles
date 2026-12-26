@@ -44,14 +44,14 @@ These endpoints are in `pyramidtriangles/web/web.py`. Requests and responses are
 | `GET /status` | `{show, seconds_remaining, knobs, ...}`, or `null` before the first show |
 | `GET`, `POST /brightness` `{value}` | 0 to 100 |
 | `GET`, `POST /cycle_time` `{value}` | Seconds for each show |
-| `GET`, `POST /speed` `{value}` | Multiplies the time between frames, so 2 is half as fast. The slider shows 200 |
+| `GET`, `POST /speed` `{value}` | 2 is twice as fast. The slider shows 200 |
 | `GET /playlist` | `{playlist: [[entry_id, show]], playing: entry_id}` |
 | `POST /playlist` `{show}` | Adds a show, and returns the new playlist |
 | `PUT /playlist` `{entry_id}` | Runs an entry now |
 | `DELETE /playlist` | Removes all entries |
 | `GET`, `POST /playlist/entries/<id>` `{knob: value}` | The settings saved for an entry. `POST` changes only those it names |
 | `DELETE /playlist/entries/<id>` | Removes an entry |
-| `GET /show_knob/<show>` | The settings that a show has: `[{name, type, value: {default, min, max, step}}]` |
+| `GET /show_knob/<show>` | The settings that a show has: `[{name, type, value: {default, min, max, step}}]`. In `/status`, `setting` has the value in use, if it was changed |
 | `POST /show_knob` `{show, name, value}` | Changes the running show. Ignored if another show is running by then |
 
 Things to know about settings:
@@ -65,8 +65,6 @@ Things to know about settings:
   the next time that the entry starts.
 - Some shows pick a random default color each time. The color in the gear's dialog is then only an example, until you
   choose one.
-
-The page's known bugs are in [AGENTS.md](../AGENTS.md#known-gaps).
 
 ## Changing it
 

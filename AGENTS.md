@@ -8,9 +8,7 @@ sACN (DMX over ethernet), or to a simulator. A small web page picks shows, edits
 - The project is being stabilized. Tests and documentation come before new features.
 - It began as a fork of another LED art project (the BAAAHS panel controller) and kept much of its structure and many of
   its quirks. Those are history, not requirements. Don't preserve or copy an odd pattern because it is already here.
-- The web page is the real control surface. TouchOSC was never really used to control this project, so
-  `osc_serve.py`, the tuple messages in `ShowRunner._process_command` and the `.touchosc` files are leftovers. Don't
-  build on them.
+- The web page is the only way to control the lights while the program runs.
 
 ## Commands
 
@@ -59,13 +57,12 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 
 ## How it fits together
 
-`go_tri.py` starts three things that communicate through queues:
+`go_tri.py` starts two things that communicate through queues:
 
 1. `ShowRunner` (`show_runner.py`), a thread that owns the running show. Each loop, it handles queued commands, asks the
    show for a frame, sends it, and waits for the delay that the show yielded.
 2. `Web` (`web/web.py`), a CherryPy server. It puts command objects such as `RunShowCmd` on `command_queue`, and reads
    `Status` objects from `status_queue`. It never touches the show directly.
-3. The leftover OSC listener.
 
 | Path (in `pyramidtriangles/`) | Purpose |
 | --- | --- |
@@ -143,11 +140,4 @@ Confirm these before relying on them, and delete each one when it is fixed.
   panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
   `xfail` test in `tests/test_pyramid.py`.
 - The simulator ignores the brightness setting.
-- Web page (`js/src`), with `xfail` tests in `tests/test_web_page.py` for all but the first and last:
-  - "Now Playing" starts from each knob's default, not the value in use.
-  - "Now Playing" keeps the last show's values when the next show has the same kinds of knobs.
-  - A slider whose saved value is 0 shows the default when the page is reloaded (`ValueKnob.svelte`).
-  - After an entry is deleted from the playlist, the ones below it get the settings dialog of the entry that was in their
-    place, until the page is reloaded. Saving there stores another show's settings (`Playlist.svelte`).
-  - A higher "Speed Percentage" makes shows slower, because it multiplies the time between frames.
-- `osc_serve.py` has no tests.
+- `FuckYourBurn` has its own `Speed` knob, which is the time between frames, so a higher value is slower.

@@ -19,7 +19,7 @@
   onMount(async () => {
     const showKnobs = await request('GET', `show_knob/${show}`);
     const settings = await request('GET', `playlist/entries/${entryId}`);
-    knobs = showKnobs.map((knob) => ({ ...knob, value: { ...knob.value, setting: settings[knob.name] } }));
+    knobs = showKnobs.map((knob) => ({ ...knob, setting: settings[knob.name] }));
   });
 
   const saveSetting = (name, value) => request('POST', `playlist/entries/${entryId}`, { [name]: value });

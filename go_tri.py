@@ -7,7 +7,7 @@ import threading
 import cherrypy
 import netifaces
 
-from pyramidtriangles import osc_serve, shows
+from pyramidtriangles import shows
 from pyramidtriangles.grid import Pyramid
 from pyramidtriangles.model import Model
 from pyramidtriangles.model.sacn_model import sACN
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 # The main thread parses commandline arguments and creates a TriangleServer. A threading.Event is created to signal a
 # shutdown to any other threads, allowing them to shutdown gracefully.
 #
-# TriangleServer.start() starts threads for the ShowRunner and the OSC listener.
+# TriangleServer.start() starts a thread for the ShowRunner.
 # Then TriangleServer may startup with a web server or run headless:
 # 1. TriangleServer.go_web() launches and joins cherrypy, which is multi-threaded itself.
 # 2. TriangleServer.go_headless() joins to the shutdown event and has nothing more to do.
@@ -52,8 +52,6 @@ class TriangleServer:
             max_showtime=args.max_time,
         )
 
-        self.osc_listener = threading.Thread(target=osc_serve.create_server, args=(self.shutdown, self.command_queue))
-
         self.running = False
 
         if args.shows:
@@ -64,7 +62,6 @@ class TriangleServer:
         if self.runner.is_alive():
             logger.warning('start() called, but tri_grid is already running!')
             return
-        self.osc_listener.start()
         self.runner.start()
         self.running = True
 

@@ -5,7 +5,6 @@ requires-python = ">=3.15"
 dependencies = [
     "typing-extensions>=4.16,<5",
     "cherrypy>=18.10,<19",
-    "osc4py3>=1.0,<2",
     "ipython>=9.19,<10",
     "numpy>=2.5,<3",
     # Newer versions can stop the lights. From 1.6.4, sacn raises if the network isn't up when the program starts. From

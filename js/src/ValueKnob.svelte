@@ -3,7 +3,7 @@
 
   import Slider from './Slider.svelte';
 
-  let { name, value, onchange } = $props();
+  let { name, value, setting, onchange } = $props();
 
   // A knob that goes from 0 to 1 is shown as a percentage.
   const scale = $derived(value.min === 0 && value.max === 1 ? 100 : 1);
@@ -11,7 +11,7 @@
   const toShown = (number) => Number((number * scale).toFixed(6));
 
   // Only the first value matters. After that, the person moves the slider.
-  let shown = $state(untrack(() => toShown(value.setting || value.default)));
+  let shown = $state(untrack(() => toShown(setting ?? value.default)));
 </script>
 
 <Slider

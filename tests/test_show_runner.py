@@ -14,7 +14,6 @@ from pyramidtriangles.show_runner import (
     ShowKnobCmd,
     ShowRunner,
     SpeedCmd,
-    speed_interpolation,
 )
 from pyramidtriangles.shows import Show, ValueKnob
 from pyramidtriangles.shows.warp import Warp
@@ -22,6 +21,7 @@ from pyramidtriangles.shows.warp import Warp
 DEFAULT_SIZE = 1
 SAVED_SIZE = 3
 OTHER_SAVED_SIZE = 5
+FRAME_DELAY = 0.001  # seconds
 
 
 class Good(Show, disable=True):
@@ -32,7 +32,7 @@ class Good(Show, disable=True):
 
     def next_frame(self):
         while True:
-            yield 0.001
+            yield FRAME_DELAY
 
 
 class Other(Good, disable=True):
@@ -212,7 +212,7 @@ def test_settings_are_clamped(runner):
 
 def test_clear_command(runner):
     runner.shutdown.set()  # skips the pause after clearing
-    runner.pyramid.clear(show_runner.util.choose_random_hsv())
+    runner.pyramid.clear(HSV(0.5, 1.0, 1.0))
     send(runner, ClearCmd())
     assert not runner.pyramid.face.model.lit_by_universe()
 
@@ -290,6 +290,34 @@ def test_shutdown_stops_thread(runner):
     assert not runner.is_alive()
 
 
-@pytest.mark.parametrize(('value', 'expected'), [(0.0, 2.0), (0.25, 1.5), (0.5, 1.0), (1.0, 0.5)])
-def test_speed_interpolation(value, expected):
-    assert speed_interpolation(value) == pytest.approx(expected)
+@pytest.mark.parametrize('speed', [0.5, 1.0, 2.0])
+def test_higher_speed_shortens_the_time_between_frames(runner, monkeypatch, speed):
+    waits = []
+
+    def wait(seconds):
+        waits.append(seconds)
+        runner.shutdown.set()  # stop after one frame
+
+    monkeypatch.setattr(runner.shutdown, 'wait', wait)
+    send(runner, SpeedCmd(speed))
+    runner.run()
+    assert waits == [pytest.approx(FRAME_DELAY / speed)]
+
+
+def test_status_has_the_values_in_use(runner, playlist):
+    def latest_sizes():
+        (knob,) = runner.status.knobs
+        return knob['value'].default, knob.get('setting')
+
+    runner.next_show('Good')
+    assert latest_sizes() == (DEFAULT_SIZE, None)
+
+    add_entry(playlist, 'Good', {'Size': SAVED_SIZE})
+    runner.next_show()
+    assert latest_sizes() == (DEFAULT_SIZE, SAVED_SIZE)
+
+    while not runner.status_queue.empty():
+        runner.status_queue.get_nowait()
+    send(runner, ShowKnobCmd(show='Good', name='Size', value=OTHER_SAVED_SIZE))
+    (knob,) = runner.status_queue.get_nowait().knobs  # the page hears about it right away
+    assert knob['setting'] == OTHER_SAVED_SIZE

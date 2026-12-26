@@ -28,7 +28,6 @@ from pyramidtriangles.web import Web
 STATUS_POLL = 2000  # milliseconds between the page's requests for /status, from js/src/state.svelte.js
 PLAYLIST_POLL = 1000  # the same for /playlist
 REQUEST_TIMEOUT = 5  # seconds
-REDRAW_TIMEOUT = 1000  # milliseconds, for a change that needs no request. Keeps the known bugs from slowing the tests
 
 RED, BLUE = '#ff0000', '#0000ff'
 BLUE_HSV = {'h': 240 / 360, 's': 1, 'v': 1}
@@ -158,8 +157,8 @@ class App:
         return parent.get_by_role('slider', name=label, exact=True)
 
     @staticmethod
-    def expect_slider(slider, value, timeout=None):
-        expect(slider).to_have_value(str(value), timeout=timeout)
+    def expect_slider(slider, value):
+        expect(slider).to_have_value(str(value))
 
 
 @pytest.fixture
@@ -349,16 +348,14 @@ def test_settings_button_needs_knobs(app):
     expect(app.settings_button(app.playlist_rows.nth(0))).to_have_count(0)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='the page shows the default, because 0 is falsy')
 def test_playlist_setting_of_zero_is_shown_again(app):
     entry_id = Playlist().append(NUMBER_SHOW)
     Playlist().update_settings(entry_id, {FRACTION_KNOB: 0})
     app.open()
     app.page.clock.fast_forward(PLAYLIST_POLL)
-    app.expect_slider(app.slider(app.open_settings(app.playlist_rows.first), FRACTION_KNOB), 0, timeout=REDRAW_TIMEOUT)
+    app.expect_slider(app.slider(app.open_settings(app.playlist_rows.first), FRACTION_KNOB), 0)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='rows keep the knobs of the entry that was there before')
 def test_settings_stay_with_their_entry_when_another_is_deleted(app):
     Playlist().append(COLOR_SHOW)
     Playlist().append(NO_KNOB_SHOW)
@@ -367,7 +364,7 @@ def test_settings_stay_with_their_entry_when_another_is_deleted(app):
     expect(app.settings_button(app.playlist_rows.first)).to_be_visible()
     app.delete_button(app.playlist_rows.first).click()
     app.expect_playlist([NO_KNOB_SHOW])
-    expect(app.settings_button(app.playlist_rows.first)).to_have_count(0, timeout=REDRAW_TIMEOUT)
+    expect(app.settings_button(app.playlist_rows.first)).to_have_count(0)
 
 
 def test_now_playing_changes_the_running_show(app):
@@ -416,8 +413,8 @@ def test_now_playing_hides_for_a_show_without_knobs(app):
     expect(app.now_playing).to_have_count(0)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='the page keeps the value of the show before')
-def test_now_playing_starts_over_for_the_next_show(app):
+@pytest.mark.parametrize('second_show', ['Second', 'First'])  # an entry can be followed by another of the same show
+def test_now_playing_starts_over_for_the_next_show(app, second_show):
     def knobs(default):
         return make_knobs(Count=ValueKnob(default=default, min=1, max=8, step=1))
 
@@ -425,6 +422,34 @@ def test_now_playing_starts_over_for_the_next_show(app):
     app.open()
     app.runs('First', knobs(first_default))
     app.expect_slider(app.slider(app.now_playing, 'Count'), first_default)
-    app.runs('Second', knobs(second_default))
-    expect(app.now_playing).to_contain_text('Second')
-    app.expect_slider(app.slider(app.now_playing, 'Count'), second_default, timeout=REDRAW_TIMEOUT)
+    app.runs(second_show, knobs(second_default))
+    expect(app.now_playing).to_contain_text(second_show)
+    app.expect_slider(app.slider(app.now_playing, 'Count'), second_default)
+
+
+def test_now_playing_shows_the_values_in_use(app):
+    default, setting = 3, 6
+    knobs = make_knobs(
+        Count=ValueKnob(default=default, min=0, max=8, step=1),
+        Zero=ValueKnob(default=default, min=0, max=8, step=1),
+        Color=HSVKnob(default=HSV(0.0, 1.0, 1.0)),
+    )
+    knobs.apply_settings({'Count': setting, 'Zero': 0, 'Color': BLUE_HSV})
+    app.open()
+    app.runs('Example', knobs)
+    app.expect_slider(app.slider(app.now_playing, 'Count'), setting)
+    app.expect_slider(app.slider(app.now_playing, 'Zero'), 0)
+    expect(app.now_playing.get_by_label('Color')).to_have_value(BLUE)
+
+
+def test_now_playing_keeps_a_change_when_the_status_is_updated(app):
+    count = 3
+    knobs = make_knobs(Count=ValueKnob(default=count, min=0, max=8, step=1))
+    app.open()
+    app.runs('Example', knobs)
+    slider = app.slider(app.now_playing, 'Count')
+    slider.press('ArrowRight')
+    app.next_command()
+    with app.page.expect_response('**/status'):
+        app.page.clock.fast_forward(STATUS_POLL)
+    app.expect_slider(slider, count + 1)

@@ -7,6 +7,7 @@ const COUNTDOWN_INTERVAL = 500;
 // The running show, updated by polling the server.
 class Status {
   show = $state();
+  started = $state(); // when it started. Tells apart two runs of the same show
   knobs = $state.raw([]);
 
   // The countdown goes on between updates.
@@ -19,6 +20,7 @@ class Status {
     const status = await request('GET', 'status');
     if (!status) return; // no show has started yet
     this.show = status.show;
+    this.started = status.show_start_time;
     this.knobs = status.knobs;
     this.#seconds = status.seconds_remaining;
     this.#updated = this.#now = Date.now();

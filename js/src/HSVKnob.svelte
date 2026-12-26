@@ -2,12 +2,12 @@
   import chroma from 'chroma-js';
   import { untrack } from 'svelte';
 
-  let { name, value, onchange } = $props();
+  let { name, value, setting, onchange } = $props();
 
   // The color picker uses RGB, and the server uses HSV with a hue from 0 to 1. Only the first value matters.
   let color = $state(
     untrack(() => {
-      const { h, s, v } = value.setting || value.default;
+      const { h, s, v } = setting ?? value.default;
       return chroma.hsv(h * 360, s, v).hex('rgb');
     }),
   );
