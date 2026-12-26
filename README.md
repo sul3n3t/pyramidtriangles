@@ -6,7 +6,7 @@ Codebase to drive pyramid triangle art.
 
 ## Requirements
 
-* Python 3.9. The locked dependencies are too old for newer versions.
+* Python 3.15
 * [Poetry](https://python-poetry.org) 1.8 or newer
 * [Processing 2.2.1+](https://www.processing.org) (for simulator only)
 
@@ -16,20 +16,29 @@ First, check out the repository:
 
     git clone git@github.com:sul3n3t/pyramidtriangles.git
 
-Homebrew and many Linux releases no longer offer Python 3.9. [uv](https://docs.astral.sh/uv/) can install it, and
+If your system doesn't have Python 3.15, a current version of [uv](https://docs.astral.sh/uv/) can install it, and
 Poetry too. From the repository's directory:
 
 ```sh
-uv python install 3.9
+uv python install 3.15
 uv tool install poetry
 export PATH="$HOME/.local/bin:$PATH"  # where uv puts Poetry
-poetry env use "$(uv python find 3.9)"
+poetry env use "$(uv python find 3.15)"
 ```
 
 Then install the dependencies. Poetry puts them in a virtualenv:
 
 ```sh
 ./build.sh
+```
+
+On a Raspberry Pi, use a 64-bit system with glibc 2.39 or newer (`ldd --version` shows it). Otherwise Poetry has to compile
+numpy (on 32-bit systems) or orjson (with an older glibc, and it needs Rust). The `launch` script gets Python from pyenv,
+so install 3.15 there and select it before running `./build.sh`:
+
+```sh
+pyenv install 3.15
+pyenv local 3.15
 ```
 
 The simulator lives in the `Simulators/TriangleSimulator/` directory.  Open the file `TriangleSimulator.pde` in
@@ -78,7 +87,7 @@ pass it with `--bind`:
 ## Generate python documentation
 
 ```sh
-SETUPTOOLS_USE_DISTUTILS=stdlib poetry run pdoc --html --skip-errors --force --output-dir /tmp/docs pyramidtriangles
+poetry run pdoc --html --skip-errors --force --output-dir /tmp/docs pyramidtriangles
 ```
 
 ## History

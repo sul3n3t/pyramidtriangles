@@ -14,7 +14,7 @@ sACN (DMX over ethernet), or to a simulator. A small web page picks shows, edits
 
 ## Commands
 
-Use Python 3.9 and Poetry 1.8 or newer. The locked dependencies (numpy 1.20 in particular) predate newer Python versions.
+Use Python 3.15 and Poetry 1.8 or newer. `sacn` is held at 1.6.0 on purpose. The reason is in `pyproject.toml`.
 
 ```sh
 ./build.sh                                            # installs Poetry if needed, then the dependencies
