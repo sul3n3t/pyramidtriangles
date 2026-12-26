@@ -158,9 +158,19 @@ def test_only_broken_shows_keeps_thread_alive(runner, playlist):
     assert runner.is_alive()
 
     # and it recovers when a working show is available
-    playlist.delete(entry)
     playlist.append('Other')
+    playlist.delete(entry)
     wait_for_show(runner, 'Other')
+
+
+def test_commands_work_while_every_show_fails(runner, playlist):
+    playlist.append('CrashesInInit')
+    runner.start()
+    time.sleep(0.05)
+    runner.command_queue.put(BrightnessCmd(0.5))
+    runner.command_queue.put(RunShowCmd('Other'))
+    wait_for_show(runner, 'Other')
+    assert runner.brightness_scale == 0.5
 
 
 def test_changes_show_after_max_time(runner, playlist):

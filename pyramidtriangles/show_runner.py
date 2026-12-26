@@ -216,8 +216,14 @@ class ShowRunner(Thread):
     def _recover(self):
         """
         Starts another show after a failure, retrying until one starts or shutdown is triggered.
+
+        Commands are still handled in between, so that a working show can be picked from the web page.
         """
+        failed_show = self.show
         while not self.shutdown.wait(FAILURE_PAUSE):
+            self.process_command_queue()
+            if self.show is not failed_show:
+                return  # a command started another show
             try:
                 self.next_show()
                 return

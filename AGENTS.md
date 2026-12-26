@@ -14,7 +14,7 @@ sACN (DMX over ethernet), or to a simulator. A small web page picks shows, edits
 
 ## Commands
 
-Use Python 3.9. The locked dependencies (numpy 1.20 in particular) predate newer versions.
+Use Python 3.9 and Poetry 1.8 or newer. The locked dependencies (numpy 1.20 in particular) predate newer Python versions.
 
 ```sh
 ./build.sh                                            # installs Poetry if needed, then the dependencies
