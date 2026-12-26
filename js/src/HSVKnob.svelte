@@ -1,20 +1,24 @@
 <script>
   import chroma from 'chroma-js';
+  import { untrack } from 'svelte';
 
-  // props
-  export let name, value = {}, onChange;
+  let { name, value, onchange } = $props();
 
-  // input type="color" uses RGB values, so convert to/from HSV
-  let hsv = value.setting || value.default;
-  let colorValue = chroma({h: hsv.h*360, s: hsv.s, v: hsv.v}).hex('rgb');
+  // The color picker uses RGB, and the server uses HSV with a hue from 0 to 1. Only the first value matters.
+  let color = $state(
+    untrack(() => {
+      const { h, s, v } = value.setting || value.default;
+      return chroma.hsv(h * 360, s, v).hex('rgb');
+    }),
+  );
 
-  const onChangeRGB = () => {
-    const [h,s,v] = chroma(colorValue).hsv();
-    onChange({h:h/360, s:s, v:v})
-  }
+  const change = () => {
+    const [h, s, v] = chroma(color).hsv();
+    onchange({ h: h / 360, s, v }); // the hue of a gray is NaN, which JSON turns into null
+  };
 </script>
 
-<label class="flex flex-col m-1 text-white">
+<label class="m-1 flex flex-col">
   {name}
-  <input class="my-2" type="color" bind:value={colorValue} on:change={onChangeRGB} />
+  <input class="my-2 h-7 w-12 cursor-pointer" type="color" bind:value={color} onchange={change} />
 </label>

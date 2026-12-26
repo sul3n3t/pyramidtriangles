@@ -30,9 +30,9 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 - Without `--simulator`, `go_tri.py` sends to real panels. It needs an address on `192.168.0.*`, or `--bind`.
 - `launch` starts the program on the Raspberry Pi. Its paths are specific to that machine. It uses `.venv` directly,
   because `uv run` may need the internet.
-- The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/public/build`, which is committed
+- The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/build`, which is committed
   because Python serves it. Rebuild and commit it when you change `js/src`. `js/README.md` describes the page, its
-  endpoints and how to build it, which needs Node 14.
+  endpoints and how to build it, which needs Node 22.12 or newer.
 - API docs are generated from docstrings and published to the `gh-pages` branch after each merge. `docs/` holds an old
   copy. Don't edit either by hand.
 
@@ -51,6 +51,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 - That action pins uv by version and checksum. Change both together.
 - After you change the dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. The build fails if they
   don't match.
+- The `web-page` job rebuilds `js/build` and fails if it differs from what is committed. The ruleset doesn't require it.
 - When you commit a generated file, mark it as `linguist-generated` in `.gitattributes`.
 
 ## How it fits together
@@ -131,7 +132,6 @@ Confirm these before relying on them, and delete each one when it is fixed.
   - "Now Playing" starts from each knob's default, not the value in use.
   - "Now Playing" keeps the last show's values when the next show has the same kinds of knobs.
   - A slider whose saved value is 0 shows the default when the page is reloaded (`ValueKnob.svelte`).
-  - Clicking a show's name in the playlist does nothing. Only the blank part of the row works (`PlaylistItem.svelte`).
   - After an entry is deleted from the playlist, the ones below it get the settings dialog of the entry that was in their
     place, until the page is reloaded. Saving there stores another show's settings (`Playlist.svelte`).
   - A higher "Speed Percentage" makes shows slower, because it multiplies the time between frames.

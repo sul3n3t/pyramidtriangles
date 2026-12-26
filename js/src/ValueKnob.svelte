@@ -1,22 +1,24 @@
 <script>
-  import Slider from '@smui/slider';
+  import { untrack } from 'svelte';
 
-  // props
-  export let name, value = {}, onChange;
+  import Slider from './Slider.svelte';
 
-  // MDCSlider has an annoying bug with floats < 1, so use percentages by multiplying by 100.
-  let multiplier = (value.min === 0 && value.max === 1) ? 100 : 1;
-  let min = value.min;
-  let max = value.max * multiplier;
-  let step = value.step * multiplier;
-  let sliderValue = (value.setting || value.default) * multiplier;
+  let { name, value, onchange } = $props();
 
-  const submitChange = async () => {
-    await onChange(sliderValue / multiplier);
-  };
+  // A knob that goes from 0 to 1 is shown as a percentage.
+  const scale = $derived(value.min === 0 && value.max === 1 ? 100 : 1);
+  // Rounding hides floating point errors, such as 0.55 * 100 = 55.00000000000001.
+  const toShown = (number) => Number((number * scale).toFixed(6));
+
+  // Only the first value matters. After that, the person moves the slider.
+  let shown = $state(untrack(() => toShown(value.setting || value.default)));
 </script>
 
-<div class="flex flex-col m-1 text-white">
-  {name}
-  <Slider min={min} max={max} step={step} discrete bind:value={sliderValue} on:MDCSlider:change={submitChange} />
-</div>
+<Slider
+  label={name}
+  min={toShown(value.min)}
+  max={toShown(value.max)}
+  step={toShown(value.step)}
+  bind:value={shown}
+  onchange={() => onchange(shown / scale)}
+/>

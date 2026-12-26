@@ -1,22 +1,17 @@
 <script>
-  import {playlist} from './stores';
+  import Panel from './Panel.svelte';
   import PlaylistItem from './PlaylistItem.svelte';
+  import { playlist } from './state.svelte.js';
 </script>
 
-<div class="bg-gray-800 rounded-md p-2 mt-1">
-  <div class="flex justify-between items-center">
-    <h5 class="text-lg text-white my-2">Playlist</h5>
-    <div>
-      <button class="bg-black p-1 rounded-md text-white" on:click={playlist.clear}>
-        Reset
-      </button>
-    </div>
-
-  </div>
+<Panel title="Playlist">
+  {#snippet actions()}
+    <button class="cursor-pointer rounded-md bg-black p-1" onclick={() => playlist.clear()}>Reset</button>
+  {/snippet}
 
   <ul class="divide-y divide-gray-700">
-    {#each $playlist.playlist as [entryId, show]}
-      <PlaylistItem entryId={entryId} show={show} />
+    {#each playlist.entries as [entryId, show]}
+      <PlaylistItem {entryId} {show} />
     {/each}
   </ul>
-</div>
+</Panel>

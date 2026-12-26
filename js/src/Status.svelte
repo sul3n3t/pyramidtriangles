@@ -1,9 +1,9 @@
 <script>
-  import {status, seconds_remaining} from './stores';
+  import { status } from './state.svelte.js';
 </script>
 
-{#if $status.show}
-  <span>running <strong>{$status.show}</strong> : {$seconds_remaining} seconds remaining</span>
+{#if status.show}
+  <span>running <strong>{status.show}</strong> : {status.secondsRemaining} seconds remaining</span>
 {:else}
-  <span><em>...loading</em></span>
+  <em>...loading</em>
 {/if}

@@ -1,7 +1,7 @@
 """
 Tests the web page in a real browser, as a person would use it.
 
-These load the built page from js/public, which is what Python serves, so rebuild it after changing js/src. The server
+These load the built page from js/build, which is what Python serves, so rebuild it after changing js/src. The server
 has the real endpoints, but no show is running: a test puts a Status on the queue to say what is playing, and looks at
 the commands that the page's requests put on the other queue.
 
@@ -24,7 +24,7 @@ from pyramidtriangles.show_runner import BrightnessCmd, RunShowCmd, RuntimeCmd, 
 from pyramidtriangles.shows import HSVKnob, Knobs, ValueKnob, load_shows
 from pyramidtriangles.web import Web
 
-STATUS_POLL = 2000  # milliseconds between the page's requests for /status, from js/src/stores.js
+STATUS_POLL = 2000  # milliseconds between the page's requests for /status, from js/src/state.svelte.js
 PLAYLIST_POLL = 1000  # the same for /playlist
 REQUEST_TIMEOUT = 5  # seconds
 REDRAW_TIMEOUT = 1000  # milliseconds, for a change that needs no request. Keeps the known bugs from slowing the tests
@@ -81,45 +81,49 @@ class App:
         self.statuses.put(make_status(show, knobs, **changes))
         self.page.clock.fast_forward(STATUS_POLL)
 
-    def next_command(self, timeout=REQUEST_TIMEOUT):
+    def next_command(self):
         """The next command that the page caused, waiting for its request to arrive."""
-        self.wait_until(lambda: not self.commands.empty(), timeout)
+        self.wait_until(lambda: not self.commands.empty())
         return self.commands.get_nowait()
 
-    def wait_until(self, condition, timeout=REQUEST_TIMEOUT):
+    def wait_until(self, condition):
         """Waits for something on the server. Gives up quietly, so check the result."""
-        deadline = time.monotonic() + timeout
+        deadline = time.monotonic() + REQUEST_TIMEOUT
         while not condition() and time.monotonic() < deadline:
             self.page.wait_for_timeout(10)  # unlike time.sleep, this lets Playwright handle events
 
     def panel(self, title):
         """One of the gray boxes, by its heading."""
-        return self.page.locator('.bg-gray-800').filter(has=self.page.get_by_role('heading', name=title))
+        return self.page.locator('section').filter(has=self.page.get_by_role('heading', name=title))
 
     @property
     def now_playing(self):
         return self.panel('Now Playing')
 
     def show_row(self, name):
-        return self.panel('Show Selector').locator('li').filter(has=self.page.get_by_text(name, exact=True))
+        return self.panel('Show Selector').get_by_role('listitem').filter(has=self.page.get_by_text(name, exact=True))
 
     def play_button(self, name):
-        return self.show_row(name).locator('svg').first
+        return self.show_row(name).get_by_role('button', name=f'Play {name}', exact=True)
 
     def add_button(self, name):
-        return self.show_row(name).locator('svg').last
+        return self.show_row(name).get_by_role('button', name=f'Add {name} to playlist', exact=True)
 
     @property
     def playlist_rows(self):
-        return self.panel('Playlist').locator('ul > div > .justify-between')
+        return self.panel('Playlist').get_by_role('listitem')
 
-    def settings_button(self, row):
-        """The gear, which is only there if the show has knobs. It comes just before the delete button."""
-        return row.locator('.m-1:nth-last-child(2) svg')
+    def expect_playlist(self, names):
+        expect(self.playlist_rows.locator('> button:first-child')).to_have_text(names)
+
+    @staticmethod
+    def settings_button(row):
+        """The gear, which is only there if the show has knobs."""
+        return row.get_by_role('button', name='settings')
 
     @staticmethod
     def playing_mark(row):
-        return row.locator('.w-4 svg')
+        return row.get_by_label('Playing')
 
     @staticmethod
     def click_playlist_row(row):
@@ -128,25 +132,26 @@ class App:
 
     @staticmethod
     def click_playlist_name(row):
-        row.locator('.flex').first.click()
+        name_offset = {'x': 30, 'y': 20}  # pixels, just after the space for the playing mark
+        row.get_by_role('button').first.click(position=name_offset)
 
     @staticmethod
     def delete_button(row):
-        return row.locator('svg').last
+        return row.get_by_role('button', name='Remove')
 
     def open_settings(self, row):
         self.settings_button(row).click()
-        dialog = self.page.get_by_role('alertdialog')
+        dialog = self.page.get_by_role('dialog')
         expect(dialog).to_be_visible()
         return dialog
 
     @staticmethod
     def slider(parent, label):
-        return parent.locator(f'xpath=.//*[text()[normalize-space()="{label}"]]//*[@role="slider"]')
+        return parent.get_by_role('slider', name=label, exact=True)
 
     @staticmethod
     def expect_slider(slider, value, timeout=None):
-        expect(slider).to_have_attribute('aria-valuenow', str(value), timeout=timeout)
+        expect(slider).to_have_value(str(value), timeout=timeout)
 
 
 @pytest.fixture
@@ -245,10 +250,10 @@ def test_add_to_playlist_delete_and_reset(app):
     for count, name in enumerate([COLOR_SHOW, NO_KNOB_SHOW, NUMBER_SHOW], start=1):
         app.add_button(name).click()
         expect(app.playlist_rows).to_have_count(count)  # or the requests could arrive in another order
-    expect(app.playlist_rows).to_have_text([COLOR_SHOW, NO_KNOB_SHOW, NUMBER_SHOW])
+    app.expect_playlist([COLOR_SHOW, NO_KNOB_SHOW, NUMBER_SHOW])
 
     app.delete_button(app.playlist_rows.nth(1)).click()
-    expect(app.playlist_rows).to_have_text([COLOR_SHOW, NUMBER_SHOW])
+    app.expect_playlist([COLOR_SHOW, NUMBER_SHOW])
     assert [show for _, show in Playlist().current_playlist()] == [COLOR_SHOW, NUMBER_SHOW]
 
     app.panel('Playlist').get_by_role('button', name='Reset').click()
@@ -268,13 +273,12 @@ def test_clicking_a_playlist_row_plays_it(app):
     expect(app.playing_mark(app.playlist_rows.nth(0))).to_have_count(0)
 
 
-@pytest.mark.xfail(strict=True, raises=queue.Empty, reason='only the blank part of the row reacts')
 def test_clicking_a_show_name_in_the_playlist_plays_it(app):
     entry_id = Playlist().append(NO_KNOB_SHOW)
     app.open()
     app.page.clock.fast_forward(PLAYLIST_POLL)
     app.click_playlist_name(app.playlist_rows.first)
-    assert app.next_command(timeout=1) == RunShowCmd(entry_id=entry_id)
+    assert app.next_command() == RunShowCmd(entry_id=entry_id)
 
 
 def test_playlist_settings_are_saved_and_shown_again(app):
@@ -307,6 +311,23 @@ def test_playlist_settings_are_saved_and_shown_again(app):
     expect(dialog.get_by_label(COLOR_KNOB)).to_have_value(BLUE)
 
 
+def test_settings_dialog_closes_from_outside_but_not_by_dragging_out(app):
+    Playlist().append(COLOR_SHOW)
+    app.open()
+    app.page.clock.fast_forward(PLAYLIST_POLL)
+    dialog = app.open_settings(app.playlist_rows.first)
+    mouse, outside, title = app.page.mouse, (1, 1), dialog.get_by_role('heading').bounding_box()
+
+    mouse.move(title['x'], title['y'])
+    mouse.down()
+    mouse.move(*outside)
+    mouse.up()
+    expect(dialog).to_be_visible()
+
+    mouse.click(*outside)
+    expect(dialog).to_be_hidden()
+
+
 def test_settings_button_needs_knobs(app):
     Playlist().append(NO_KNOB_SHOW)
     Playlist().append(COLOR_SHOW)
@@ -333,7 +354,7 @@ def test_settings_stay_with_their_entry_when_another_is_deleted(app):
     app.page.clock.fast_forward(PLAYLIST_POLL)
     expect(app.settings_button(app.playlist_rows.first)).to_be_visible()
     app.delete_button(app.playlist_rows.first).click()
-    expect(app.playlist_rows).to_have_text([NO_KNOB_SHOW])
+    app.expect_playlist([NO_KNOB_SHOW])
     expect(app.settings_button(app.playlist_rows.first)).to_have_count(0, timeout=REDRAW_TIMEOUT)
 
 
@@ -362,6 +383,13 @@ def test_now_playing_changes_the_running_show(app):
     command = app.next_command()
     assert (command.show, command.name) == ('Example', 'Color')
     assert command.value.hsv == pytest.approx(tuple(BLUE_HSV.values()))
+
+
+def test_percentage_is_shown_without_floating_point_error(app):
+    level = 0.55  # times 100 is 55.00000000000001
+    app.open()
+    app.runs('Example', make_knobs(Level=ValueKnob(default=level, min=0.0, max=1.0, step=0.05)))
+    expect(app.now_playing.get_by_role('status')).to_have_text('55')
 
 
 def test_now_playing_hides_for_a_show_without_knobs(app):
