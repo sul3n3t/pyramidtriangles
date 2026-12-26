@@ -24,7 +24,7 @@ def server_test():
     osc.osc_udp_server('0.0.0.0', 5700, "main")
 
     def printing_handler(addr, tags, stuff, source):
-        msg_string = "%s [%s] %s" % (addr, tags, str(stuff))
+        msg_string = f"{addr} [{tags}] {stuff}"
         logger.info("OSCServer Got: '%s' from %s", msg_string, source)
 
         # send a reply to the client.

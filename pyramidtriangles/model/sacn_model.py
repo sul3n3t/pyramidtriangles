@@ -4,13 +4,13 @@ Model to communicate with Devices listening for sACN DMX data
 Pixels are representations of the addressable unit in your object. Cells can have multiple pixels in this model only
 have one LED each.
 """
-from __future__ import annotations
 from logging import getLogger
 from collections.abc import Iterable, Mapping
 
 import sacn
 
 from . import DisplayColor
+lazy from ..grid import Address, Cell  # lazy, because grid imports this package
 
 logger = getLogger(__name__)
 
@@ -25,7 +25,7 @@ class sACN:
         # dict of DMX universe to a list of DMX channels
         self.universes = {}
 
-    def activate(self, cells: Iterable['Cell']):
+    def activate(self, cells: Iterable[Cell]):
         """Called after Pyramid initialization."""
         self.sender.start()
  
@@ -45,12 +45,12 @@ class sACN:
         """Model will stop if it is garbage collected."""
         self.stop()
 
-    def set(self, cell, addr: 'Address', color: DisplayColor):
+    def set(self, cell, addr: Address, color: DisplayColor):
         color = color.scale(self.brightness)
         try:
             channels = self.universes[addr.universe.id]
         except KeyError:
-            raise IndexError(f'attempt to set channel in undefined universe {addr.universe.id}')
+            raise IndexError(f'attempt to set channel in undefined universe {addr.universe.id}') from None
 
         # our Color tuples have their channels in the same order as sACN
         for i, c in enumerate(color.rgbw256):
@@ -72,7 +72,7 @@ class sACN:
             self.sender[universe_id].dmx_data = channels
 
 
-def allocate_universes(cells: Iterable['Cell']) -> Mapping[int, list[int]]:
+def allocate_universes(cells: Iterable[Cell]) -> Mapping[int, list[int]]:
     """
     Returns a dict from DMX universe_id -> [[0], [0], [0]] for the size of the universe
     """

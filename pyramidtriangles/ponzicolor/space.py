@@ -1,4 +1,3 @@
-from __future__ import annotations
 import colorsys
 from collections.abc import Callable
 from dataclasses import dataclass

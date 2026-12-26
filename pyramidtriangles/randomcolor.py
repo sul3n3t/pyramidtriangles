@@ -26,10 +26,10 @@ Luminosity can be: 'bright', 'light', 'dark', 'random'
 """
 
 
-from collections import namedtuple
 from logging import getLogger
 from numbers import Number
-import itertools
+from typing import NamedTuple
+from itertools import pairwise
 import random
 
 from .color import HSV
@@ -43,7 +43,11 @@ def random_within(_min, _max):
     "Return a random number within two values, inclusive of those values"
     return random.randrange(int(_min), int(_max) + 1)
 
-ColorDef = namedtuple('ColorDef', ['hue_range', 'lower_bounds', 'saturation_range', 'brightness_range'])
+class ColorDef(NamedTuple):
+    hue_range: list[int] | None
+    lower_bounds: list[list[int]]
+    saturation_range: tuple[int, int]
+    brightness_range: tuple[int, int]
 
 def define_color(hue_range, lower_bounds):
     s_min = lower_bounds[0][0]
@@ -88,7 +92,7 @@ def get_color_info(hue):
         if color.hue_range and hue >= color.hue_range[0] and hue <= color.hue_range[1]:
             return color
 
-    raise Exception("No color found for hue=%d" % hue)
+    raise Exception(f"No color found for hue={hue}")
 
 def get_saturation_range(hue):
     # takes a hue int[0-360]
@@ -112,12 +116,6 @@ def get_hue_range(cin):
             return COLOR_DICT[cin].hue_range
 
     return (0, 360)
-
-def pairwise(iterable): # from the itertools documentation
-    "s -> (s0,s1), (s1,s2), (s2, s3), ..."
-    a, b = itertools.tee(iterable)
-    next(b, None)
-    return zip(a, b)
 
 def get_minimum_brightness(h, s):
     # h is int[0,360]

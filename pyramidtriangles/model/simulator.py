@@ -1,7 +1,6 @@
 """
 Model to communicate with a Processing simulator over a TCP socket.
 """
-from __future__ import annotations
 from collections.abc import Iterable
 from logging import getLogger
 import queue

@@ -1,7 +1,6 @@
-from __future__ import annotations
 from collections.abc import Iterable
 from enum import IntEnum
-from typing import Optional, NamedTuple
+from typing import NamedTuple
 
 from .geom import Address, Coordinate, Geometry, Position, Universe
 
@@ -86,19 +85,19 @@ class Cell(NamedTuple):
     # TODO(lyra): use Coordinate below instead of Position
 
     @property
-    def above(self) -> Optional[Position]:
+    def above(self) -> Position | None:
         return self.position.adjust(row=-1, col=-1) if self.row > 0 else None
 
     @property
-    def below(self) -> Optional[Position]:
+    def below(self) -> Position | None:
         return self.position.adjust(row=1, col=1) if self.row + 1 < self.geom.rows else None
 
     @property
-    def left(self) -> Optional[Position]:
+    def left(self) -> Position | None:
         return self.position.adjust(col=-1) if self.col > 0 else None
 
     @property
-    def right(self) -> Optional[Position]:
+    def right(self) -> Position | None:
         return self.position.adjust(col=1) if self.col + 1 < self.geom.row_length(self.row) else None
 
     @property
