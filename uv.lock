@@ -410,12 +410,6 @@ wheels = [
 ]
 
 [[package]]
-name = "osc4py3"
-version = "1.0.8"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b3/e7/fd3fcd09b4c7d904ffcaf83d7110620d09a52a6ae614f6099c8d3f5d7d57/osc4py3-1.0.8.tar.gz", hash = "sha256:f45364b793270dfec860b399af6b5b361e54d440f14bf43d33b83a0b615a714c", size = 79268, upload-time = "2018-08-03T06:38:22.365Z" }
-
-[[package]]
 name = "packaging"
 version = "26.4"
 source = { registry = "https://pypi.org/simple" }
@@ -620,7 +614,6 @@ dependencies = [
     { name = "netifaces" },
     { name = "numpy" },
     { name = "orjson" },
-    { name = "osc4py3" },
     { name = "sacn" },
     { name = "spectra" },
     { name = "typing-extensions" },
@@ -643,7 +636,6 @@ requires-dist = [
     { name = "netifaces", specifier = ">=0.11,<0.12" },
     { name = "numpy", specifier = ">=2.5,<3" },
     { name = "orjson", specifier = ">=3.13,<4" },
-    { name = "osc4py3", specifier = ">=1.0,<2" },
     { name = "sacn", specifier = "==1.6.0" },
     { name = "spectra", specifier = ">=0.1,<0.2" },
     { name = "typing-extensions", specifier = ">=4.16,<5" },

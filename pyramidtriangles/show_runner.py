@@ -12,7 +12,6 @@ from queue import Empty, Queue
 from threading import Event, Thread
 from typing import Any
 
-from . import util
 from .grid import Pyramid
 from .playlist import Playlist
 from .shows import KnobValue, Show, load_shows, random_shows
@@ -21,30 +20,6 @@ logger = getLogger(__name__)
 
 # Pause before starting another show after a failure, so a broken show can't spin the loop.
 FAILURE_PAUSE = 1.0  # seconds
-
-
-def make_interpolator():
-    low_interp = util.make_interpolator(0.0, 0.5, 0.5, 1.0)
-    hi_interp = util.make_interpolator(0.5, 1.0, 1.0, 2.0)
-
-    def interpolation(val):
-        """
-        Interpolation function to map OSC input into ShowRunner speed_x
-        Values range from 0.0 to 1.0
-        input 0.5 => 1.0
-        input < 0.5 ranges from 0.5 to 1.0
-        input > 0.5 ranges from 1.0 to 2.0
-        """
-        if val == 0.5:
-            return 1.0
-        if val < 0.5:
-            return low_interp(val)
-        return hi_interp(val)
-
-    return interpolation
-
-
-speed_interpolation = make_interpolator()
 
 
 class ShowRunner(Thread):
@@ -70,7 +45,6 @@ class ShowRunner(Thread):
 
         # show state variables
         self.show: Show | None = None
-        self.prev_show: Show | None = None
         self.framegen: Generator[float] = (_ for _ in ())
 
     def _send_status(self):
@@ -138,23 +112,6 @@ class ShowRunner(Thread):
                 if self.show.knobs:
                     self.show.knobs[name] = value
                     self._send_status()  # so that the web page shows the new value
-            case tuple((addr, val)):
-                logger.debug('OSC: %s', msg)
-
-                addr = addr.split('/z')[0]
-                val = val[0]
-                assert addr[0] == '/'
-                (ns, cmd) = addr[1:].split('/')
-                if ns == '1':
-                    # control command
-                    if cmd == 'next':
-                        self.next_show()
-                    elif cmd == 'previous':
-                        if self.prev_show:
-                            self.next_show(self.prev_show.name)
-                    elif cmd == 'speed':
-                        self.speed_scale = speed_interpolation(val)
-                        logger.info('setting speed_x to: %f', self.speed_scale)
             case _:
                 logger.warning('ignoring unknown msg: %s', msg)
 
@@ -206,7 +163,6 @@ class ShowRunner(Thread):
             (name, show_cls) = next(self.random_show_sequence)
 
         self.clear()
-        self.prev_show = self.show
 
         logger.info('next show: %s', name)
         self.show = show_cls(self.pyramid)

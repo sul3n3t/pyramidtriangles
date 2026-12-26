@@ -14,7 +14,6 @@ from pyramidtriangles.show_runner import (
     ShowKnobCmd,
     ShowRunner,
     SpeedCmd,
-    speed_interpolation,
 )
 from pyramidtriangles.shows import Show, ValueKnob
 from pyramidtriangles.shows.warp import Warp
@@ -213,7 +212,7 @@ def test_settings_are_clamped(runner):
 
 def test_clear_command(runner):
     runner.shutdown.set()  # skips the pause after clearing
-    runner.pyramid.clear(show_runner.util.choose_random_hsv())
+    runner.pyramid.clear(HSV(0.5, 1.0, 1.0))
     send(runner, ClearCmd())
     assert not runner.pyramid.face.model.lit_by_universe()
 
@@ -289,11 +288,6 @@ def test_shutdown_stops_thread(runner):
     runner.shutdown.set()
     runner.join(5)
     assert not runner.is_alive()
-
-
-@pytest.mark.parametrize(('value', 'expected'), [(0.0, 0.5), (0.25, 0.75), (0.5, 1.0), (1.0, 2.0)])
-def test_speed_interpolation(value, expected):
-    assert speed_interpolation(value) == pytest.approx(expected)
 
 
 @pytest.mark.parametrize('speed', [0.5, 1.0, 2.0])
