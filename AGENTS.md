@@ -74,6 +74,8 @@ Behavior to rely on:
 - A show that raises an error is logged and replaced by the next one. The lights must never stop because of one show.
 - A command that raises an error is logged and skipped. The running show carries on.
 - The next show comes from the playlist, or is random if the playlist is empty.
+- Every thread shares one SQLite connection behind a lock, and each `Playlist` method is one transaction. To change
+  something based on what you read, add a method that does both, rather than calling two.
 - A show from the playlist starts with the settings saved on its entry. Changing them while it runs takes effect the
   next time that entry starts.
 
@@ -119,10 +121,7 @@ Confirm these before relying on them, and delete each one when it is fixed.
   panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
   `xfail` test in `tests/test_pyramid.py`.
 - The simulator ignores the brightness setting.
-- Reading or changing the settings of a deleted playlist entry returns an HTTP 500.
 - The web page's "Now Playing" panel starts from each knob's default, not the value in use. It also keeps the last
   show's values when the next show has the same kinds of knobs.
 - A slider whose saved value is 0 shows the default when the page is reloaded (`ValueKnob.svelte`).
-- When the web page and the show runner use the playlist at the same moment, SQLite can report a locked table. The
-  runner then plays a random show, and a web request returns an HTTP 500.
 - `osc_serve.py` and the web page's JavaScript have no tests.
