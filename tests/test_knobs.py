@@ -3,6 +3,9 @@ import pytest
 from pyramidtriangles.color import HSV
 from pyramidtriangles.shows import HSVKnob, Knobs, ValueKnob
 
+MIN_SIZE = 1
+MAX_SIZE = 8
+
 
 @pytest.fixture
 def knobs():
@@ -71,3 +74,20 @@ def test_apply_settings_skips_what_does_not_fit(knobs, settings):
     before = knobs['Speed'], knobs['Color'].hsv
     knobs.apply_settings(settings)
     assert (knobs['Speed'], knobs['Color'].hsv) == before
+
+
+@pytest.mark.parametrize('step, value, expected', [
+    (1, MAX_SIZE * 1000, MAX_SIZE),
+    (1, MIN_SIZE - 1, MIN_SIZE),
+    (1, float(MAX_SIZE), MAX_SIZE),
+    (1, MIN_SIZE + 0.9, MIN_SIZE + 1),
+    (0.5, MIN_SIZE + 0.5, MIN_SIZE + 0.5),
+    (0.5, MAX_SIZE + 0.5, MAX_SIZE),
+])
+def test_values_are_fitted_to_the_knob(step, value, expected):
+    knobs = Knobs()
+    knobs.register('Size', ValueKnob(default=MIN_SIZE, min=MIN_SIZE, max=MAX_SIZE, step=step))
+    knobs['Size'] = value
+    assert knobs['Size'] == expected
+    if isinstance(step, int):
+        assert isinstance(knobs['Size'], int)  # shows use these in range()

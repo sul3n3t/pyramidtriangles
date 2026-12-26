@@ -145,6 +145,11 @@ class ValueKnob:
     max: V
     step: V
 
+    def fit(self, value: V) -> V:
+        """Limits a value to [min, max], and to a whole number if the knob moves in whole steps."""
+        value = min(max(value, self.min), self.max)
+        return round(value) if isinstance(self.step, int) else value
+
 
 @dataclass
 class HSVKnob:
@@ -181,6 +186,11 @@ class Knobs(MutableMapping):
                 if name not in self.values.keys():
                     logger.warning(f"{type(self).__name__}: knob name '{name}' in queue but not registered")
                     continue  # skipping
+
+                knob = self.knobs[name]
+                if isinstance(knob, ValueKnob) and isinstance(value, (int, float)):
+                    # Values can come from outside the web page. One out of range could crash or hang a show.
+                    value = knob.fit(value)
 
                 if isinstance(value, (int, float, DisplayColor)):
                     self.values[name] = value

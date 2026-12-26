@@ -118,4 +118,6 @@ Confirm these before relying on them, and delete each one when it is fixed.
 - The web page's "Now Playing" panel starts from each knob's default, not the value in use. It also keeps the last
   show's values when the next show has the same kinds of knobs.
 - A slider whose saved value is 0 shows the default when the page is reloaded (`ValueKnob.svelte`).
+- When the web page and the show runner use the playlist at the same moment, SQLite can report a locked table. The
+  runner then plays a random show, and a web request returns an HTTP 500.
 - `osc_serve.py` and the web page's JavaScript have no tests.
