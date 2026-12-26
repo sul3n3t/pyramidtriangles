@@ -16,6 +16,7 @@ from pathlib import Path
 from random import choice
 from typing import cast, Union
 
+from ..color import hsv_from_json
 from ..model import DisplayColor
 from ..grid import Pyramid
 
@@ -144,6 +145,11 @@ class ValueKnob:
     max: V
     step: V
 
+    def fit(self, value: V) -> V:
+        """Limits a value to [min, max], and to a whole number if the knob moves in whole steps."""
+        value = min(max(value, self.min), self.max)
+        return round(value) if isinstance(self.step, int) else value
+
 
 @dataclass
 class HSVKnob:
@@ -180,6 +186,11 @@ class Knobs(MutableMapping):
                 if name not in self.values.keys():
                     logger.warning(f"{type(self).__name__}: knob name '{name}' in queue but not registered")
                     continue  # skipping
+
+                knob = self.knobs[name]
+                if isinstance(knob, ValueKnob) and isinstance(value, (int, float)):
+                    # Values can come from outside the web page. One out of range could crash or hang a show.
+                    value = knob.fit(value)
 
                 if isinstance(value, (int, float, DisplayColor)):
                     self.values[name] = value
@@ -222,6 +233,24 @@ class Knobs(MutableMapping):
         # Values are going to be updated via web, which runs many threads.
         # All value updates are put in a queue for thread-safety.
         self.queue.put_nowait((name, value))
+
+    def apply_settings(self, settings: Mapping[str, Union[int, float, dict[str, float]]]):
+        """
+        Sets knobs from the settings saved on a playlist entry, where colors are {h, s, v} objects.
+
+        A setting that doesn't fit a knob is logged and skipped, so that a bad one can't stop the show.
+        """
+        for (name, value) in settings.items():
+            knob = self.knobs.get(name)
+            if isinstance(knob, HSVKnob) and isinstance(value, dict):
+                try:
+                    self[name] = hsv_from_json(value)
+                except ValueError as e:
+                    logger.warning("skipping setting '%s': %s", name, e)
+            elif isinstance(knob, ValueKnob) and isinstance(value, (int, float)):
+                self[name] = value
+            else:
+                logger.warning("skipping setting '%s': no knob accepts %s", name, value)
 
     def __delitem__(self, name: str):
         """Deletes a knob."""

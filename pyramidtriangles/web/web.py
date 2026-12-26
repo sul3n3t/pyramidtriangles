@@ -9,7 +9,7 @@ import cherrypy
 from typing import Optional
 import orjson
 
-from ..color import HSV
+from ..color import hsv_from_json
 from ..show_runner import BrightnessCmd, Playlist, RuntimeCmd, RunShowCmd, ShowKnobCmd, SpeedCmd
 from ..playlist import Settings
 from ..grid import Pyramid
@@ -331,13 +331,10 @@ class ShowKnob:
         value = data['value']
 
         if isinstance(value, dict):
-            if any([c not in value.keys() for c in 'hsv']):
-                raise cherrypy.HTTPError(400, 'missing HSV parameter')
-
             try:
-                value = HSV(*[value[c] for c in 'hsv'])
-            except TypeError as e:
-                raise cherrypy.HTTPError(400, e)
+                value = hsv_from_json(value)
+            except ValueError as e:
+                raise cherrypy.HTTPError(400, str(e))
 
         self.queue.put_nowait(ShowKnobCmd(show=data['show'], name=data['name'], value=value))
 

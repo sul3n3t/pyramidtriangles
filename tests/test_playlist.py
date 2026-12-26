@@ -30,7 +30,7 @@ def test_controller_looping(playlist):
     playlist.delete(playlist.current_playlist()[1][0])
     assert list(map(second, playlist.current_playlist())) == ['Show 1', 'Show 3', 'Show 4']
 
-    assert [playlist.next(), playlist.next(), playlist.next(), playlist.next(), playlist.next()] == \
+    assert [playlist.next().show for _ in range(5)] == \
            ['Show 1', 'Show 3', 'Show 4', 'Show 1', 'Show 3']
 
 
@@ -59,7 +59,16 @@ def test_controller_set_next(playlist):
     for (i, show) in enumerate(['Show 1', 'Show 2', 'Show 3']):
         index = playlist.current_playlist()[i][0]
         playlist.set_next(index)
-        assert playlist.next() == show
+        assert playlist.next().show == show
+
+
+def test_next_includes_settings(playlist):
+    settings = {'Speed': 0.5}
+    playlist.set_settings(playlist.append('Show 1'), settings)
+    playlist.append('Show 2')
+    assert playlist.next() == ('Show 1', settings)
+    assert playlist.next() == ('Show 2', {})
+    assert playlist.next() == ('Show 1', settings)  # also after looping
 
 
 def test_controller_settings(playlist):

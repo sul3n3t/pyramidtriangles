@@ -13,13 +13,20 @@ from __future__ import annotations
 import json
 import sqlite3
 from contextlib import closing
-from typing import Optional, Union
+from typing import NamedTuple, Optional, Union
 
 HSVValues = dict[str, float]
 # setting_value can be int, float, or an HSV triple
 Value = Union[int, float, HSVValues]
 # setting_name -> setting_value
 Settings = dict[str, Value]
+
+
+class PlaylistEntry(NamedTuple):
+    """A show on the playlist, and the settings saved for that entry."""
+    show: str
+    settings: Settings
+
 
 # At least one connection must be retained to the in-memory database or it will be cleared.
 _db_conn_keep_open: sqlite3.Connection
@@ -68,9 +75,9 @@ class Playlist:
             cursor = conn.execute('SELECT playing FROM Current LIMIT 1')
             return cursor.fetchone()[0]
 
-    def next(self) -> Optional[str]:
+    def next(self) -> Optional[PlaylistEntry]:
         """
-        Gets the next show from the playlist.
+        Gets the next entry from the playlist.
 
         Uses the 'Current' table to determine the next show on the playlist, and advances the Current show.
         If the Current show is NULL, selects the first item in the playlist.
@@ -78,24 +85,24 @@ class Playlist:
         """
         with closing(self._connect()) as conn:  # context manager on the connection
             # Get next show from database.
-            cursor = conn.execute('''SELECT rowid, show FROM Playlist WHERE rowid >
+            cursor = conn.execute('''SELECT rowid, show, settings FROM Playlist WHERE rowid >
                 IFNULL((SELECT playing FROM Current LIMIT 1),-1)
                 LIMIT 1''')
             next_show = cursor.fetchone()
 
             # Handle looping to the first show if we've reached the end of the playlist.
             if next_show is None:
-                cursor.execute('SELECT rowid, show FROM Playlist ORDER BY rowid LIMIT 1')
+                cursor.execute('SELECT rowid, show, settings FROM Playlist ORDER BY rowid LIMIT 1')
                 next_show = cursor.fetchone()
 
             # next_show could still be None if Playlist is also empty
             if next_show is None:
                 return None
 
-            (entry_id, show) = next_show
+            (entry_id, show, settings) = next_show
             with conn:
                 cursor.execute('UPDATE Current SET playing = (?)', (entry_id,))
-            return show
+            return PlaylistEntry(show, {} if settings is None else json.loads(settings))
 
     def set_next(self, entry_id: int) -> None:
         """

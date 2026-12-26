@@ -421,6 +421,21 @@ def HSV(hue: Union[int, float], saturation: float, value: float) -> Color:
     return Color((hue, saturation, value))
 
 
+def hsv_from_json(value: dict) -> Color:
+    """
+    Create a color from the {h, s, v} object that the web page sends, each in range [0, 1].
+
+    The hue is null for black, white and grays, which have none.
+    Raises ValueError if it isn't a valid color.
+    """
+    try:
+        hue, saturation, brightness = value['h'], value['s'], value['v']
+        # JSON doesn't tell 1 from 1.0, but HSV() reads an int hue as degrees.
+        return HSV(0.0 if hue is None else float(hue), float(saturation), float(brightness))
+    except (KeyError, TypeError) as e:
+        raise ValueError(f'invalid HSV value {value}') from e
+
+
 def HSL(hue: Union[int, float], saturation: float, lightness: float) -> Color:
     """
     Create new HSL color
