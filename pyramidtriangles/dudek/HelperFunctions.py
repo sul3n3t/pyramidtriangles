@@ -104,7 +104,7 @@ def gradient_wheel(color, intense=1.0):
     Picks a color in which one rgb channel is off and the other two channels revolve around a color wheel.
     """
     color %= maxColor  # just in case color is out of bounds
-    channel = color / 256
+    channel = color // 256
     value = color % 256
 
     if channel == 0:
@@ -138,8 +138,8 @@ def white_wheel(color, intense):
     """
     Picks a color in which one rgb channel is ON and the other two channels revolve around a color wheel.
     """
-    color &= maxColor  # just in case color is out of bounds
-    channel = color / 256
+    color %= maxColor  # just in case color is out of bounds
+    channel = color // 256
     value = color % 256
 
     if channel == 0:
