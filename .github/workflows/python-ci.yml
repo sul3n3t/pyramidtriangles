@@ -24,3 +24,10 @@ jobs:
       - uses: ./.github/actions/install
       - name: Test with pytest
         run: uv run python -m pytest tests/ -n auto
+      # These are in this job so that the ruleset covers them too. They run even if a test fails.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: uv run ruff check --output-format=github
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: uv run ruff format --check --output-format=github

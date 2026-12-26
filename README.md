@@ -51,9 +51,13 @@ You can also choose which show is running through the web interface:
 
 See [AGENTS.md](AGENTS.md#writing-a-show) and the existing shows in `pyramidtriangles/shows/`.
 
-## Running the tests
+## Running the tests and linter
 
     uv run python -m pytest tests/
+    uv run ruff check --fix
+    uv run ruff format
+
+Pull requests must pass all three.
 
 ## Hardware Support
 

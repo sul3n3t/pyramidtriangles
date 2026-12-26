@@ -21,6 +21,8 @@ Use [uv](https://docs.astral.sh/uv/). It installs Python 3.15 too. `sacn` is hel
 ./build.sh                                            # installs uv if needed, then Python and the dependencies
 uv run python -m pytest tests/                        # all tests, about 6 seconds, no hardware or simulator needed
 uv run python -m pytest tests/ -k Warp                # one show
+uv run ruff check --fix                               # lint, and fix what can be fixed safely
+uv run ruff format                                    # format
 uv run python go_tri.py --list                        # list the shows
 uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the simulator to be running already
 ```
@@ -38,6 +40,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 ## Pull requests
 
 - The default branch only accepts pull requests, and the `test` check (`.github/workflows/python-ci.yml`) must pass.
+- That check also runs Ruff's linter and formatter, and fails if either finds something. Run both before you push.
 - The rule looks for that name. If you rename the `test` job, update the repository's ruleset too.
 - A workflow job that installs packages or runs this repository's code gets a read-only token. Do anything that needs to
   write in a separate job, as `python-docs.yml` does.
@@ -105,6 +108,15 @@ class Example(Show):
 - `Coordinate(x, y)` counts from the bottom left. `Position(row, col)` counts from the top.
 - In `HSV`, a float hue is 0.0 to 1.0, but an int hue is in degrees. `HSV(1, 1, 1)` is one degree, not a full turn.
 - `Color` is mutable. Use `.copy()` before changing one that is shared, such as a knob value.
+
+## Style
+
+Ruff's rules are in `pyproject.toml`, each with a comment on what it is for.
+
+- Prefer fixing the code to silencing a rule. If a rule is wrong in one place, use `# noqa: <code> - <reason>`. If it is
+  usually wrong here, add it to `ignore` with the reason.
+- `--unsafe-fixes` can change what the code does. If you use it, review the result and check that shows still
+  draw the same.
 
 ## Tests
 
