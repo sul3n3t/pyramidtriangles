@@ -141,7 +141,7 @@ class ShowRunner(Thread):
                     return
                 if self.show.knobs:
                     self.show.knobs[name] = value
-            case (addr, val):
+            case tuple((addr, val)):
                 logger.debug('OSC: %s', msg)
 
                 addr = addr.split('/z')[0]
