@@ -162,8 +162,12 @@ class Grid(Mapping[Location, Cell]):
             pixel.set(color)
 
     def clear(self, color: DisplayColor = BLACK):
+        """
+        Set every cell to one color, black by default.
+
+        Nothing is sent until `go()` or the end of the frame. Sending here would flash black before the show draws.
+        """
         self.set(self.cells, color)
-        self.go()
 
     def go(self):
         """

@@ -120,8 +120,10 @@ class Pyramid:
         self._model.go()
 
     def clear(self, color: DisplayColor = BLACK):
+        """Set every cell of every face to one color, black by default, and send it."""
         for face in self.faces:
             face.clear(color)
+        self.go()
 
 
 class PanelReplicator(Grid):

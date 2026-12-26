@@ -103,6 +103,8 @@ class Example(Show):
 - Put it in a new file in `shows/`. Subclassing `Show` registers it, and the tests then run it automatically.
 - `Show, disable=True` hides a show. `Show, debug=True` keeps it out of the random rotation.
 - `next_frame` must yield a delay above zero. Zero or `None` means that the show is finished. Never call `time.sleep`.
+- A frame is sent when the show yields. `grid.clear()` only draws, so clear and redraw freely. Calling `grid.go()` before
+  the frame is finished shows a half-drawn picture.
 - `pyramid.panel` repeats on every panel. `pyramid.face` covers one side and is mirrored to the other.
 - `Coordinate(x, y)` counts from the bottom left. `Position(row, col)` counts from the top.
 - In `HSV`, a float hue is 0.0 to 1.0, but an int hue is in degrees. `HSV(1, 1, 1)` is one degree, not a full turn.
