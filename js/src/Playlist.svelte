@@ -10,7 +10,7 @@
   {/snippet}
 
   <ul class="divide-y divide-gray-700">
-    {#each playlist.entries as [entryId, show]}
+    {#each playlist.entries as [entryId, show] (entryId)}
       <PlaylistItem {entryId} {show} />
     {/each}
   </ul>

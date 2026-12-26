@@ -143,11 +143,5 @@ Confirm these before relying on them, and delete each one when it is fixed.
   panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
   `xfail` test in `tests/test_pyramid.py`.
 - The simulator ignores the brightness setting.
-- Web page (`js/src`), with `xfail` tests in `tests/test_web_page.py` for all but the first and last:
-  - "Now Playing" starts from each knob's default, not the value in use.
-  - "Now Playing" keeps the last show's values when the next show has the same kinds of knobs.
-  - A slider whose saved value is 0 shows the default when the page is reloaded (`ValueKnob.svelte`).
-  - After an entry is deleted from the playlist, the ones below it get the settings dialog of the entry that was in their
-    place, until the page is reloaded. Saving there stores another show's settings (`Playlist.svelte`).
-  - A higher "Speed Percentage" makes shows slower, because it multiplies the time between frames.
+- `FuckYourBurn` has its own `Speed` knob, which is the time between frames, so a higher value is slower.
 - `osc_serve.py` has no tests.

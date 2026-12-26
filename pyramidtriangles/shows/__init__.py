@@ -174,6 +174,8 @@ class Knobs(MutableMapping):
         self.knobs: dict[str, KnobType] = {}
         # Holds name -> current knob values, which gets updated
         self.values = {}
+        # Holds name -> values that were set, as JSON. A separate copy, because shows may change a color in `values`.
+        self.settings: dict[str, int | float | dict[str, float]] = {}
 
     def _process_queue(self):
         """
@@ -194,6 +196,7 @@ class Knobs(MutableMapping):
 
                 if isinstance(value, (int, float, DisplayColor)):
                     self.values[name] = value
+                    self.settings[name] = _to_json(value)
                 else:
                     raise TypeError(f'Unexpected knob value type {type(value)}')
             except queue.Empty:
@@ -256,6 +259,7 @@ class Knobs(MutableMapping):
         """Deletes a knob."""
         del self.knobs[name]
         del self.values[name]
+        self.settings.pop(name, None)
 
     def __len__(self):
         """Enables len(knobs)"""
@@ -268,7 +272,7 @@ class Knobs(MutableMapping):
     @property
     def json_array(self) -> Iterable[Mapping[str, str | dict[str, float]]]:
         """
-        Creates a JSON array of configured knobs and default values.
+        Creates a JSON array of configured knobs, their default values, and the values they were set to, if any.
 
         For example:
 
@@ -282,17 +286,32 @@ class Knobs(MutableMapping):
             },
           },
           type: 'HSVKnob',
+          setting: {
+            h: 0.5,
+            s: 1.0,
+            v: 1.0,
+          },
         },
         ...]
 
         Actual JSON encoding is left to cherrypy as part of a larger message.
         """
+        self._process_queue()
         ret = []
         for name, knob in self.knobs.items():
             knob_type = type(knob).__name__
             if isinstance(knob.default, DisplayColor):
-                hsv = knob.default.hsv
-                # JSON encoder doesn't know how to serialize an HSV type
-                knob.default = {'h': hsv[0], 's': hsv[1], 'v': hsv[2]}
-            ret.append({'name': name, 'value': knob, 'type': knob_type})
+                knob.default = _to_json(knob.default)
+            item = {'name': name, 'value': knob, 'type': knob_type}
+            if name in self.settings:
+                item['setting'] = self.settings[name]
+            ret.append(item)
         return ret
+
+
+def _to_json(value: KnobValue) -> int | float | dict[str, float]:
+    """The JSON encoder doesn't know how to serialize a color, so this makes it an {h, s, v} object."""
+    if isinstance(value, DisplayColor):
+        h, s, v = value.hsv
+        return {'h': h, 's': s, 'v': v}
+    return value

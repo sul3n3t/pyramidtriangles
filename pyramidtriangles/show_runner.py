@@ -24,16 +24,16 @@ FAILURE_PAUSE = 1.0  # seconds
 
 
 def make_interpolator():
-    low_interp = util.make_interpolator(0.0, 0.5, 2.0, 1.0)
-    hi_interp = util.make_interpolator(0.5, 1.0, 1.0, 0.5)
+    low_interp = util.make_interpolator(0.0, 0.5, 0.5, 1.0)
+    hi_interp = util.make_interpolator(0.5, 1.0, 1.0, 2.0)
 
     def interpolation(val):
         """
         Interpolation function to map OSC input into ShowRunner speed_x
         Values range from 0.0 to 1.0
         input 0.5 => 1.0
-        input < 0.5 ranges from 2.0 to 1.0
-        input > 0.5 ranges from 1.0 to 0.5
+        input < 0.5 ranges from 0.5 to 1.0
+        input > 0.5 ranges from 1.0 to 2.0
         """
         if val == 0.5:
             return 1.0
@@ -137,6 +137,7 @@ class ShowRunner(Thread):
                     return
                 if self.show.knobs:
                     self.show.knobs[name] = value
+                    self._send_status()  # so that the web page shows the new value
             case tuple((addr, val)):
                 logger.debug('OSC: %s', msg)
 
@@ -254,7 +255,7 @@ class ShowRunner(Thread):
                 delay = self.get_next_frame()
                 self.pyramid.go()
                 if delay:
-                    real_delay = delay * self.speed_scale
+                    real_delay = delay / self.speed_scale
                     self.shutdown.wait(real_delay)  # shutdown.wait() is like time.sleep() but can be interrupted
 
                     now = time.perf_counter()
@@ -298,7 +299,7 @@ class ShowRunner(Thread):
 
     @speed_scale.setter
     def speed_scale(self, speed: float):
-        """Sets show speed multiplier in [0.5, 2.0], 1.0 is normal, lower is faster, higher is slower."""
+        """Sets show speed multiplier in [0.5, 2.0], 1.0 is normal, lower is slower, higher is faster."""
         self.__speed_scale = min(max(0.5, speed), 2.0)
         self._send_status()
 

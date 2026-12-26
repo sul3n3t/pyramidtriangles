@@ -48,6 +48,17 @@ def test_json_array(knobs):
     assert knobs.json_array == [speed, color]
 
 
+def test_json_array_has_settings(knobs):
+    default, setting = {'h': 0.5, 's': 1.0, 'v': 1.0}, {'h': 0.25, 's': 1.0, 'v': 1.0}
+    knobs.apply_settings({'Color': setting})
+    speed, color = knobs.json_array
+    assert 'setting' not in speed
+    assert (color['value'].default, color['setting']) == (default, setting)
+
+    knobs['Color'].s = 0.5  # some shows change the color as they run, which isn't what the person chose
+    assert knobs.json_array == [speed, color]
+
+
 def test_apply_settings(knobs):
     settings = {'Speed': 2, 'Color': {'h': 0.25, 's': 1, 'v': 0.5}}
     knobs.apply_settings(settings)
