@@ -1,10 +1,6 @@
-from logging import getLogger
-
 from ..color import HSV
 from ..grid import Grid, Pyramid, left_to_right
 from . import Show
-
-logger = getLogger(__name__)
 
 
 class LeftToRight(Show):
@@ -32,7 +28,6 @@ class LeftToRight(Show):
         while True:
             for i in pix_arr:
                 for ii in i:
-                    logger.debug(ii)
                     ii(hsv)
                 yield 0.2
 
