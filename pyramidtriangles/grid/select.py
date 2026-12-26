@@ -163,7 +163,10 @@ def hexagon(base_loc: Location) -> Query:
     """
     def hexagon_query(grid: Grid) -> list[Cell]:
         # Helper function that returns edge neighbors (sharing a wall with) of a given cell.
-        def neighbors(cell) -> Neighbors:
+        # A cell that is off the grid has no neighbors.
+        def neighbors(cell: Optional[Cell]) -> Neighbors:
+            if cell is None:
+                return Neighbors(None, None, None)
             return Neighbors(*query(grid, edge_neighbors(cell.coordinate)))
 
         btm_cell = grid[base_loc]

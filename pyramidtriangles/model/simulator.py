@@ -19,6 +19,7 @@ class SimulatorModel:
         self.hostname = hostname
         self.port = port
 
+        self.sock = None
         try:
             self.sock = socket.create_connection((self.hostname, self.port), 2.0)  # 2 second timeout
         except ConnectionError as e:
@@ -40,15 +41,17 @@ class SimulatorModel:
         while not self.message_queue.empty() and self.sock is not None:
             msg = self.message_queue.get()
             logger.debug(msg)
-            self.sock.send(msg.encode())
+            self.sock.sendall(msg.encode())
 
     def activate(self, cells: Iterable[Cell]):
         """No activation needed for simulator."""
         pass
 
     def stop(self):
-        self.sock.close()
-        self.sock = None
+        # may be called more than once, or when the connection failed
+        if self.sock is not None:
+            self.sock.close()
+            self.sock = None
 
     def __del__(self):
         """Model will stop if it is garbage collected."""

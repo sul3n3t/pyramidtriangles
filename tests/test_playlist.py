@@ -1,18 +1,5 @@
-import pytest
-
-from pyramidtriangles.playlist import Playlist
-
-
 def second(items):
     return items[1]
-
-
-@pytest.fixture
-def playlist():
-    Playlist.setup_database()
-    p = Playlist()
-    p.clear()
-    return p
 
 
 def test_controller(playlist):

@@ -26,6 +26,8 @@ class Tendrils(Show):
                 pixs = [pixs]
 
             for addr in pixs:
+                if addr is None:
+                    continue  # no pixel at this spot in the triangle
                 logger.debug(addr)
                 logger.debug(xyhsv[0], xyhsv[1], col)
 #                self.grid._model.set(addr, xyhsv[2])

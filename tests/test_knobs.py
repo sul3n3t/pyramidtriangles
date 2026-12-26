@@ -1,0 +1,45 @@
+import pytest
+
+from pyramidtriangles.color import HSV
+from pyramidtriangles.shows import HSVKnob, Knobs, ValueKnob
+
+
+@pytest.fixture
+def knobs():
+    k = Knobs()
+    k.register('Speed', ValueKnob(default=1.0, min=0.5, max=2.0, step=0.5))
+    k.register('Color', HSVKnob(default=HSV(0.5, 1.0, 1.0)))
+    return k
+
+
+def test_defaults_then_updates(knobs):
+    assert knobs['Speed'] == 1.0
+    knobs['Speed'] = 2.0
+    assert knobs['Speed'] == 2.0
+
+    knobs['Color'] = HSV(0.25, 1.0, 1.0)
+    assert knobs['Color'].hsv == (0.25, 1.0, 1.0)
+
+
+def test_unknown_knob_update_is_ignored(knobs):
+    knobs['Missing'] = 1.0
+    assert knobs['Speed'] == 1.0
+    assert 'Missing' not in list(knobs)
+
+
+def test_invalid_registration(knobs):
+    with pytest.raises(ValueError):
+        knobs.register('Speed', ValueKnob(default=1, min=0, max=2, step=1))
+    with pytest.raises(ValueError):
+        knobs.register('', ValueKnob(default=1, min=0, max=2, step=1))
+
+
+def test_json_array(knobs):
+    speed, color = knobs.json_array
+    assert (speed['name'], speed['type'], speed['value'].default) == ('Speed', 'ValueKnob', 1.0)
+    assert (color['name'], color['type']) == ('Color', 'HSVKnob')
+    assert color['value'].default == {'h': 0.5, 's': 1.0, 'v': 1.0}
+
+    # describing the knobs doesn't disturb their values, and can be repeated
+    assert knobs['Color'].hsv == (0.5, 1.0, 1.0)
+    assert knobs.json_array == [speed, color]
