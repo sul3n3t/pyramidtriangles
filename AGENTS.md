@@ -103,6 +103,8 @@ class Example(Show):
 
 - Put it in a new file in `shows/`. Subclassing `Show` registers it, and the tests then run it automatically.
 - `Show, disable=True` hides a show. `Show, debug=True` keeps it out of the random rotation.
+- To draw every cell from the time alone, subclass `MotifShow` in `shows/_motif.py` and write `draw(time)`. It finds how
+  far each cell is from the three edges, and adds a speed knob. A file whose name starts with `_` isn't loaded as a show.
 - `next_frame` must yield a delay above zero. Zero or `None` means that the show is finished. Never call `time.sleep`.
 - A frame is sent when the show yields. `grid.clear()` only draws, so clear and redraw freely. Calling `grid.go()` before
   the frame is finished shows a half-drawn picture.
