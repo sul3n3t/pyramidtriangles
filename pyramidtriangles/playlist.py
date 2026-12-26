@@ -9,19 +9,18 @@ again in purple at a higher speed.
 The database used for playlists is in-memory and automatically created. It is destroyed when the
 process exits.
 """
-from __future__ import annotations
 import json
 import sqlite3
 import threading
 from collections.abc import Generator
 from contextlib import contextmanager
-from typing import NamedTuple, Optional, Union
+from typing import NamedTuple
 
-HSVValues = dict[str, float]
+type HSVValues = dict[str, float]
 # setting_value can be int, float, or an HSV triple
-Value = Union[int, float, HSVValues]
+type Value = int | float | HSVValues
 # setting_name -> setting_value
-Settings = dict[str, Value]
+type Settings = dict[str, Value]
 
 
 class PlaylistEntry(NamedTuple):
@@ -31,12 +30,12 @@ class PlaylistEntry(NamedTuple):
 
 
 # An in-memory database belongs to one connection, so every thread shares this one and takes the lock to use it.
-_connection: Optional[sqlite3.Connection] = None
+_connection: sqlite3.Connection | None = None
 _lock = threading.Lock()
 
 
 @contextmanager
-def _transaction() -> Generator[sqlite3.Connection, None, None]:
+def _transaction() -> Generator[sqlite3.Connection]:
     """
     Gives one thread at a time the database. Everything done inside is saved together, or not at all if it raises.
 
@@ -82,14 +81,14 @@ class Playlist:
         with _transaction() as conn:
             return conn.execute('SELECT id, show FROM Playlist ORDER BY id').fetchall()
 
-    def current_entry(self) -> Optional[int]:
+    def current_entry(self) -> int | None:
         """
         Returns the entry_id of the playing show, or None.
         """
         with _transaction() as conn:
             return conn.execute('SELECT playing FROM Current').fetchone()[0]
 
-    def next(self) -> Optional[PlaylistEntry]:
+    def next(self) -> PlaylistEntry | None:
         """
         Gets the next entry from the playlist.
 
@@ -108,7 +107,7 @@ class Playlist:
 
             return self._play(conn, row)
 
-    def play(self, entry_id: int) -> Optional[PlaylistEntry]:
+    def play(self, entry_id: int) -> PlaylistEntry | None:
         """
         Gets the entry {entry_id} and makes it the Current show, so the playlist carries on from there.
         If the entry was deleted, changes nothing and returns None.
@@ -118,7 +117,7 @@ class Playlist:
             return self._play(conn, row)
 
     @staticmethod
-    def _play(conn: sqlite3.Connection, row: Optional[tuple[int, str, Optional[str]]]) -> Optional[PlaylistEntry]:
+    def _play(conn: sqlite3.Connection, row: tuple[int, str, str | None] | None) -> PlaylistEntry | None:
         """Makes an (id, show, settings) row the Current show."""
         if row is None:
             return None
@@ -173,5 +172,5 @@ class Playlist:
         return _load_settings(row[0])
 
 
-def _load_settings(data: Optional[str]) -> Settings:
+def _load_settings(data: str | None) -> Settings:
     return {} if data is None else json.loads(data)

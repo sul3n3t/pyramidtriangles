@@ -1,10 +1,9 @@
-from __future__ import annotations
 from abc import abstractmethod
 from collections.abc import Callable, Iterator, Iterable, Mapping
 from functools import cached_property
 from itertools import chain
 from logging import getLogger
-from typing import NamedTuple, Optional, Union
+from typing import NamedTuple
 
 from ..color import HSV
 from ..model import DisplayColor, Model
@@ -13,10 +12,9 @@ from .geom import Address, Coordinate, Geometry, Position
 
 logger = getLogger(__name__)
 
-# Types
-Location = Union[Coordinate, Position]
-Query = Callable[..., Iterable[Cell]]
-Selector = Union[Location, Cell, Iterable[Cell], Query]
+type Location = Coordinate | Position
+type Query = Callable[..., Iterable[Cell]]
+type Selector = Location | Cell | Iterable[Cell] | Query
 
 
 class Pixel(NamedTuple):
@@ -119,7 +117,7 @@ class Grid(Mapping[Location, Cell]):
         raise NotImplementedError
 
     @abstractmethod
-    def _cell(self, coordinate: Coordinate) -> Optional[Cell]:
+    def _cell(self, coordinate: Coordinate) -> Cell | None:
         raise NotImplementedError
 
     def select(self, sel: Selector) -> Iterable[Cell]:
