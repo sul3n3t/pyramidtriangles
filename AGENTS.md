@@ -1,0 +1,104 @@
+# AGENTS.md
+
+Python software that runs light shows on triangular RGBW LED panels. It draws frames and sends them to the panels over
+sACN (DMX over ethernet), or to a simulator. A small web page picks shows, edits the playlist, and changes settings.
+
+## Status and direction
+
+- The project is being stabilized. Tests and documentation come before new features.
+- It began as a fork of another LED art project (the BAAAHS panel controller) and kept much of its structure and many of
+  its quirks. Those are history, not requirements. Don't preserve or copy an odd pattern because it is already here.
+- The web page is the real control surface. TouchOSC was never really used to control this project, so
+  `osc_serve.py`, the tuple messages in `ShowRunner._process_command` and the `.touchosc` files are leftovers. Don't
+  build on them.
+
+## Commands
+
+Use Python 3.9. The locked dependencies (numpy 1.20 in particular) predate newer versions.
+
+```sh
+./build.sh                                            # installs Poetry if needed, then the dependencies
+poetry run python -m pytest tests/                    # all tests, about 10 seconds, no hardware or simulator needed
+poetry run python -m pytest tests/ -k Warp            # one show
+poetry run python go_tri.py --list                    # list the shows
+poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the simulator to be running already
+```
+
+- The simulator is a [Processing](https://processing.org) sketch, `Simulators/TriangleSimulator/TriangleSimulator.pde`.
+  It listens on port 4444. The web page is at http://localhost:9990.
+- Without `--simulator`, `go_tri.py` sends to real panels. It needs an address on `192.168.0.*`, or `--bind`.
+- `launch` starts the program on the Raspberry Pi. Its paths are specific to that machine.
+- The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/public/build`, which is committed
+  because Python serves it. Rebuild and commit it when you change `js/src`.
+- `docs/` is generated from docstrings by a GitHub workflow. Don't edit it by hand.
+
+## How it fits together
+
+`go_tri.py` starts three things that communicate through queues:
+
+1. `ShowRunner` (`show_runner.py`), a thread that owns the running show. Each loop, it handles queued commands, asks the
+   show for a frame, sends it, and waits for the delay that the show yielded.
+2. `Web` (`web/web.py`), a CherryPy server. It puts command objects such as `RunShowCmd` on `command_queue`, and reads
+   `Status` objects from `status_queue`. It never touches the show directly.
+3. The leftover OSC listener.
+
+| Path (in `pyramidtriangles/`) | Purpose |
+| --- | --- |
+| `shows/` | One file per show. `shows/__init__.py` has the `Show` base class, the registry and the knobs |
+| `grid/` | Cells, panels, faces, coordinates, and selectors such as `inset` and `hexagon` |
+| `model/` | Outputs: `sacn_model.py` (hardware), `simulator.py`, `null.py` (nothing) |
+| `playlist.py` | Playlist in an in-memory SQLite database, which is lost on exit |
+| `color.py` | The main color type. `HSV(...)` and `RGB(...)` create a `Color` |
+| `ponzicolor/`, `randomcolor.py` | A second color library, and a random color generator. Few shows use them |
+| `dudek/` | Older geometry and color helpers, still used by several shows. Prefer `grid/` in new code |
+
+Behavior to rely on:
+
+- A show that raises an error is logged and replaced by the next one. The lights must never stop because of one show.
+- A command that raises an error is logged and skipped. The running show carries on.
+- The next show comes from the playlist, or is random if the playlist is empty.
+
+## Writing a show
+
+```python
+class Example(Show):
+    def __init__(self, pyramid: Pyramid):
+        self.grid = pyramid.panel
+        self.knobs.register('Color', HSVKnob(default=HSV(0.5, 1.0, 1.0)))
+
+    def next_frame(self):
+        while True:
+            for distance in range(4):
+                self.grid.clear()
+                self.grid.set(inset(distance), self.knobs['Color'])
+                yield 0.2  # seconds until the next frame
+```
+
+- Put it in a new file in `shows/`. Subclassing `Show` registers it, and the tests then run it automatically.
+- `Show, disable=True` hides a show. `Show, debug=True` keeps it out of the random rotation.
+- `next_frame` must yield a delay above zero. Zero or `None` means that the show is finished. Never call `time.sleep`.
+- `pyramid.panel` repeats on every panel. `pyramid.face` covers one side and is mirrored to the other.
+- `Coordinate(x, y)` counts from the bottom left. `Position(row, col)` counts from the top.
+- In `HSV`, a float hue is 0.0 to 1.0, but an int hue is in degrees. `HSV(1, 1, 1)` is one degree, not a full turn.
+- `Color` is mutable. Use `.copy()` before changing one that is shared, such as a knob value.
+
+## Tests
+
+- Fixtures are in `tests/conftest.py`. `pyramid` is one panel and `full_pyramid` is all seven. Both use a model that
+  records DMX values and rejects bad colors and addresses.
+- Add a test with every bug fix, and check that it fails without the fix.
+- Tests must not need hardware or the internet, and should not sleep for long. Shows are generators, so step them.
+- An `xfail` test marks a known bug. Remove the mark when you fix the bug.
+
+## Known gaps
+
+Confirm these before relying on them, and delete each one when it is fixed.
+
+- Settings saved on a playlist entry are never applied to the show. This is unfinished feature work.
+- `go_tri.py` always uses `Pyramid.build_single`, which is one panel's data. With the full `Pyramid.build`, the bottom right
+  panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
+  `xfail` test in `tests/test_pyramid.py`.
+- The simulator ignores the brightness setting.
+- Reading or changing the settings of a deleted playlist entry returns an HTTP 500.
+- `model/ola_model.py` and `investigate.py` import code that no longer exists, and can't run.
+- `osc_serve.py` and the web page's JavaScript have no tests.
