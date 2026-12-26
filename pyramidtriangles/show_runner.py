@@ -2,7 +2,6 @@
 ShowRunner is the primary thread. It maintains a status of what show(s) is running, when to change
 shows, and display frames. The show runner can also modulate overall brightness and speed.
 """
-from __future__ import annotations
 from collections.abc import Generator, Iterable, Mapping
 from dataclasses import dataclass
 from logging import getLogger
@@ -10,7 +9,7 @@ from queue import Queue, Empty
 import sqlite3
 import time
 from threading import Event, Thread
-from typing import Optional, Any
+from typing import Any
 
 
 from . import util
@@ -56,7 +55,7 @@ class ShowRunner(Thread):
                  shutdown: Event,
                  max_showtime: int):
         # Set thread name
-        super(ShowRunner, self).__init__(name=type(self).__name__)
+        super().__init__(name=type(self).__name__)
 
         self.pyramid = pyramid
         self.command_queue = command_queue
@@ -75,9 +74,9 @@ class ShowRunner(Thread):
         self.playlist = Playlist()
 
         # show state variables
-        self.show: Optional[Show] = None
-        self.prev_show: Optional[Show] = None
-        self.framegen: Generator[float, None, None] = (_ for _ in ())
+        self.show: Show | None = None
+        self.prev_show: Show | None = None
+        self.framegen: Generator[float] = (_ for _ in ())
 
     def _send_status(self):
         """
@@ -123,51 +122,50 @@ class ShowRunner(Thread):
                 logger.exception('failed to process command: %s', cmd)
 
     def _process_command(self, msg):
-        if isinstance(msg, ClearCmd):
-            self.clear()
-            self.shutdown.wait(2.0)
-        elif isinstance(msg, RunShowCmd):
-            self.next_show(msg.show, msg.entry_id)
-        elif isinstance(msg, RuntimeCmd):
-            self.max_show_time = msg.runtime
-        elif isinstance(msg, BrightnessCmd):
-            self.brightness_scale = msg.brightness
-        elif isinstance(msg, SpeedCmd):
-            self.speed_scale = msg.speed
-        elif isinstance(msg, ShowKnobCmd):
-            curr_show_name = self.show.name if self.show else ''
-            if curr_show_name != msg.show:
-                logger.info('Received knob value for show %s but show %s running', msg.show, curr_show_name)
-                return
-            if self.show.knobs:
-                self.show.knobs[msg.name] = msg.value
-        elif isinstance(msg, tuple):
-            logger.debug('OSC: %s', msg)
+        match msg:
+            case ClearCmd():
+                self.clear()
+                self.shutdown.wait(2.0)
+            case RunShowCmd(show, entry_id):
+                self.next_show(show, entry_id)
+            case RuntimeCmd(runtime):
+                self.max_show_time = runtime
+            case BrightnessCmd(brightness):
+                self.brightness_scale = brightness
+            case SpeedCmd(speed):
+                self.speed_scale = speed
+            case ShowKnobCmd(show, name, value):
+                curr_show_name = self.show.name if self.show else ''
+                if curr_show_name != show:
+                    logger.info('Received knob value for show %s but show %s running', show, curr_show_name)
+                    return
+                if self.show.knobs:
+                    self.show.knobs[name] = value
+            case (addr, val):
+                logger.debug('OSC: %s', msg)
 
-            (addr, val) = msg
-            addr = addr.split('/z')[0]
-            val = val[0]
-            assert addr[0] == '/'
-            (ns, cmd) = addr[1:].split('/')
-            if ns == '1':
-                # control command
-                if cmd == 'next':
-                    self.next_show()
-                elif cmd == 'previous':
-                    if self.prev_show:
-                        self.next_show(self.prev_show.name)
-                elif cmd == 'speed':
-                    self.speed_scale = speed_interpolation(val)
-                    logger.info('setting speed_x to: %f', self.speed_scale)
-
-        else:
-            logger.warning('ignoring unknown msg: %s', msg)
+                addr = addr.split('/z')[0]
+                val = val[0]
+                assert addr[0] == '/'
+                (ns, cmd) = addr[1:].split('/')
+                if ns == '1':
+                    # control command
+                    if cmd == 'next':
+                        self.next_show()
+                    elif cmd == 'previous':
+                        if self.prev_show:
+                            self.next_show(self.prev_show.name)
+                    elif cmd == 'speed':
+                        self.speed_scale = speed_interpolation(val)
+                        logger.info('setting speed_x to: %f', self.speed_scale)
+            case _:
+                logger.warning('ignoring unknown msg: %s', msg)
 
     def clear(self):
         """Clears all panels."""
         self.pyramid.clear()
 
-    def next_show(self, name: Optional[str] = None, entry_id: Optional[int] = None):
+    def next_show(self, name: str | None = None, entry_id: int | None = None):
         """
         Sets the next show to run, in priority of:
             1. Show passed as `name` argument
@@ -180,7 +178,7 @@ class ShowRunner(Thread):
         A show from the playlist starts with the settings saved on its entry.
         """
         settings = {}
-        show_cls: Optional[type[Show]] = None
+        show_cls: type[Show] | None = None
         if name:
             if name in self.shows:
                 show_cls = self.shows[name]
@@ -284,7 +282,7 @@ class ShowRunner(Thread):
     @max_show_time.setter
     def max_show_time(self, show_time: int):
         """Sets show_time, at least 5 seconds."""
-        self.__max_show_time = show_time if show_time >= 5 else 5
+        self.__max_show_time = max(5, show_time)
         self._send_status()
 
     @property
@@ -331,8 +329,8 @@ class ClearCmd:
 @dataclass(frozen=True)
 class RunShowCmd:
     """Run this show now, or this playlist entry, or the next show if neither is given."""
-    show: Optional[str] = None
-    entry_id: Optional[int] = None
+    show: str | None = None
+    entry_id: int | None = None
 
 
 @dataclass(frozen=True)

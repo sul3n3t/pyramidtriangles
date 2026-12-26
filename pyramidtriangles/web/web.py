@@ -1,4 +1,3 @@
-from __future__ import annotations
 import logging
 import time
 from collections import defaultdict
@@ -6,11 +5,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from queue import Queue, Empty
 import cherrypy
-from typing import Optional
 import orjson
 
 from ..color import hsv_from_json
 from ..show_runner import BrightnessCmd, Playlist, RuntimeCmd, RunShowCmd, ShowKnobCmd, SpeedCmd
+from ..show_runner import Status as ShowRunnerStatus
 from ..playlist import Settings
 from ..grid import Pyramid
 from ..model.null import NullModel
@@ -34,7 +33,7 @@ class Web:
     the ShowRunner, which changes the behavior of running shows. The status_queue passes information from the ShowRunner
     to Web to display the current status of what's running.
     """
-    def __init__(self, command_queue: Queue, status_queue: Queue[Status]):
+    def __init__(self, command_queue: Queue, status_queue: Queue[ShowRunnerStatus]):
         self.db = Playlist()
 
         status = LatestStatus(status_queue)
@@ -49,7 +48,7 @@ class Web:
         self.status = Status(status)
 
     @staticmethod
-    def build_config(config: Optional[dict] = None) -> dict:
+    def build_config(config: dict | None = None) -> dict:
         """
         Builds a cherrypy config by merging some default settings into the `config` argument.
         Exposed so tests can reuse this config.
@@ -253,7 +252,7 @@ class Shows:
     def __init__(self, queue: Queue):
         self.queue = queue
         self.shows = [Show(name=name, description=cls.description()) for (name, cls) in load_shows()]
-        self.show_names = list(map(lambda x: x.name, self.shows))
+        self.show_names = [show.name for show in self.shows]
 
     def GET(self) -> dict:
         """Returns listing of show names"""
@@ -318,7 +317,7 @@ class ShowKnob:
         """
         data = cherrypy.request.json
         for p in ['show', 'name', 'value']:
-            if p not in data.keys():
+            if p not in data:
                 raise cherrypy.HTTPError(400, f"missing parameter '{p}'")
 
         value = data['value']
@@ -377,11 +376,11 @@ class LatestStatus:
     """
     Wraps a Queue of Status updates to supply the most recent status.
     """
-    def __init__(self, queue: Queue[Status]):
+    def __init__(self, queue: Queue[ShowRunnerStatus]):
         self.queue = queue
-        self.status: Optional[Status] = None
+        self.status: ShowRunnerStatus | None = None
 
-    def latest(self) -> Optional[Status]:
+    def latest(self) -> ShowRunnerStatus | None:
         while True:
             try:
                 self.status = self.queue.get_nowait()

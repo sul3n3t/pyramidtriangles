@@ -80,16 +80,14 @@ RGBW
 To get the (r,g,b,w) tuples back from a Color object, simply call Color.rgbw and you will return the (r,g,b,w) tuple.
 
 """
-from __future__ import annotations
 import colorsys
 from copy import deepcopy
 from math import fmod, cos, radians
-from typing import Union
 
 __all__ = ['Color', 'Hex', 'HSI', 'HSL', 'HSV', 'RGB', 'RGBW']
 
 # Generic type of int or float
-V = Union[int, float]
+type V = int | float
 
 
 def clamp(val: V, min_value: V, max_value: V) -> V:
@@ -353,7 +351,7 @@ def hsl_to_hsv(hue: float, sat_hsl: float, lightness: float) -> tuple[float, flo
     return hue, sat_hsv, value
 
 
-def HSI(hue: Union[int, float], saturation: float, intensity: float) -> Color:
+def HSI(hue: int | float, saturation: float, intensity: float) -> Color:
     """
     Create new HSI color.
 
@@ -396,7 +394,7 @@ def RGBW(r, g, b, w) -> Color:
     return Color(rgbw_to_hsv(r, g, b, w))
 
 
-def HSV(hue: Union[int, float], saturation: float, value: float) -> Color:
+def HSV(hue: int | float, saturation: float, value: float) -> Color:
     """
     Create a new HSV color
 
@@ -436,7 +434,7 @@ def hsv_from_json(value: dict) -> Color:
         raise ValueError(f'invalid HSV value {value}') from e
 
 
-def HSL(hue: Union[int, float], saturation: float, lightness: float) -> Color:
+def HSL(hue: int | float, saturation: float, lightness: float) -> Color:
     """
     Create new HSL color
 
@@ -479,7 +477,7 @@ class Color:
         self._set_hsv(hsv)
 
     def __repr__(self) -> str:
-        return "rgb=%s hsv=%s" % (self.rgb, self.hsv)
+        return f"rgb={self.rgb} hsv={self.hsv}"
 
     def copy(self) -> Color:
         return deepcopy(self)

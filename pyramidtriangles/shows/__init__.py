@@ -4,17 +4,16 @@ All shows are contained in this directory/package.
 All shows should inherit from Show (below), which automatically registers
 shows and provides some default functionality.
 """
-from __future__ import annotations
 import importlib
 from logging import getLogger
 import queue
 from abc import ABC, abstractmethod
 from collections.abc import Iterator, Generator, MutableMapping, Iterable, Mapping
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from random import choice
-from typing import cast, Union
+from typing import cast
 
 from ..color import hsv_from_json
 from ..model import DisplayColor
@@ -30,7 +29,7 @@ debug_registry = set()
 
 # This function, like the original version, dynamically imports all files in
 # this directory so individual show files don't need to be imported.
-@lru_cache(maxsize=None)
+@cache
 def load_shows() -> list[tuple[str, type[Show]]]:
     """Return a sorted list of (name, class) tuples of all Show subclasses."""
     for name in Path(__file__).parent.glob('[!_]*.py'):
@@ -121,7 +120,7 @@ class Show(ABC):
 
     # next_frame returns a generator of floats, so the function should `yield` float values.
     @abstractmethod
-    def next_frame(self) -> Generator[float, None, None]:
+    def next_frame(self) -> Generator[float]:
         """
         Draw the next step of the animation.  This is the main loop of the show.  Set some pixels and then 'yield' a
         number to indicate how long you'd like to wait before drawing the next frame.  Delay numbers are in seconds.
@@ -129,10 +128,10 @@ class Show(ABC):
         ...
 
 
-KnobType = Union['ValueKnob', 'HSVKnob']
-KnobValue = Union[int, float, DisplayColor]
+type KnobType = ValueKnob | HSVKnob
+type KnobValue = int | float | DisplayColor
 # Generic type of int or float
-V = Union[int, float]
+type V = int | float
 
 
 @dataclass
@@ -171,9 +170,9 @@ class Knobs(MutableMapping):
     def __init__(self):
         self.queue = queue.Queue()
         # Holds name -> default knob values
-        self.knobs: dict[str, KnobType] = dict()
+        self.knobs: dict[str, KnobType] = {}
         # Holds name -> current knob values, which gets updated
-        self.values = dict()
+        self.values = {}
 
     def _process_queue(self):
         """
@@ -183,7 +182,7 @@ class Knobs(MutableMapping):
         while True:
             try:
                 (name, value) = self.queue.get_nowait()
-                if name not in self.values.keys():
+                if name not in self.values:
                     logger.warning(f"{type(self).__name__}: knob name '{name}' in queue but not registered")
                     continue  # skipping
 
@@ -199,7 +198,7 @@ class Knobs(MutableMapping):
             except queue.Empty:
                 break
 
-    def register(self, name: str, knob: Union[ValueKnob, HSVKnob]):
+    def register(self, name: str, knob: KnobType):
         """
         Register a knob. Each show automatically has a Knobs as `self.knobs`.
 
@@ -234,7 +233,7 @@ class Knobs(MutableMapping):
         # All value updates are put in a queue for thread-safety.
         self.queue.put_nowait((name, value))
 
-    def apply_settings(self, settings: Mapping[str, Union[int, float, dict[str, float]]]):
+    def apply_settings(self, settings: Mapping[str, int | float | dict[str, float]]):
         """
         Sets knobs from the settings saved on a playlist entry, where colors are {h, s, v} objects.
 
@@ -266,7 +265,7 @@ class Knobs(MutableMapping):
         return iter(self.values)
 
     @property
-    def json_array(self) -> Iterable[Mapping[str, Union[str, dict[str, float]]]]:
+    def json_array(self) -> Iterable[Mapping[str, str | dict[str, float]]]:
         """
         Creates a JSON array of configured knobs and default values.
 
