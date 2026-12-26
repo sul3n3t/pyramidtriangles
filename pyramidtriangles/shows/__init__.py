@@ -130,7 +130,6 @@ class Show(ABC):
 
 type KnobType = ValueKnob | HSVKnob
 type KnobValue = int | float | DisplayColor
-# Generic type of int or float
 type V = int | float
 
 

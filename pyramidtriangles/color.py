@@ -86,7 +86,6 @@ from math import fmod, cos, radians
 
 __all__ = ['Color', 'Hex', 'HSI', 'HSL', 'HSV', 'RGB', 'RGBW']
 
-# Generic type of int or float
 type V = int | float
 
 

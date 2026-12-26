@@ -12,7 +12,6 @@ from .geom import Address, Coordinate, Geometry, Position
 
 logger = getLogger(__name__)
 
-# Types
 type Location = Coordinate | Position
 type Query = Callable[..., Iterable[Cell]]
 type Selector = Location | Cell | Iterable[Cell] | Query
