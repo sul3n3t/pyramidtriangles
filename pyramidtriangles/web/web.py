@@ -66,7 +66,7 @@ class Web:
                     'tools.json_out.handler': orjson_handler,
                     'tools.gzip.on': True,
                     'tools.staticdir.on': True,
-                    'tools.staticdir.dir': Path(__file__).parent / '../../js/public',
+                    'tools.staticdir.dir': Path(__file__).parent / '../../js/build',
                     'tools.staticdir.index': 'index.html',
                 }
             }

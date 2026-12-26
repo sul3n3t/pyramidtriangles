@@ -1,94 +1,67 @@
 <script>
-  import {onMount} from 'svelte';
-  import {playlist} from './stores';
-
+  import { onMount } from 'svelte';
   import Icon from 'svelte-awesome';
-  import {chevronRight, cog, trash} from "svelte-awesome/icons";
+  import chevronRight from 'svelte-awesome/icons/chevronRight';
+  import cog from 'svelte-awesome/icons/cog';
+  import trash from 'svelte-awesome/icons/trash';
 
-  import Dialog, {Content, Title} from '@smui/dialog';
-  import HSVKnob from './HSVKnob.svelte';
-  import ValueKnob from './ValueKnob.svelte';
+  import IconButton from './IconButton.svelte';
+  import KnobList from './KnobList.svelte';
+  import { request } from './api.js';
+  import { playlist } from './state.svelte.js';
 
-  // props
-  export let entryId, show;
+  let { entryId, show } = $props();
 
-  let settingsDialog;
-  let showKnobs = [];
+  let dialog;
+  let knobs = $state.raw([]);
 
-  // load the available knobs and any settings for the show
+  // Loads the knobs that the show has, and the settings saved for this entry.
   onMount(async () => {
-    let resp = await fetch(`show_knob/${show}`);
-    if (!resp.ok) {
-      throw new Error(`get show_knob/${show} failed`);
-    }
-    const showKnobData = await resp.json();
-
-    resp = await fetch(`playlist/entries/${entryId}`);
-    if (!resp.ok) {
-      throw new Error('failed getting settings for playlist entry');
-    }
-    const settings = await resp.json();
-    showKnobData.forEach((knob) => {
-      knob.value.setting = settings[knob.name];
-    });
-
-    showKnobs = showKnobData;
+    const showKnobs = await request('GET', `show_knob/${show}`);
+    const settings = await request('GET', `playlist/entries/${entryId}`);
+    knobs = showKnobs.map((knob) => ({ ...knob, value: { ...knob.value, setting: settings[knob.name] } }));
   });
 
-  // returns a function to change the setting
-  const changeSettingCallback = (name) => {
-    return async (value) => {
-      const resp = await fetch(`playlist/entries/${entryId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ [name]: value }),
-      });
-      if (!resp.ok) {
-        throw new Error(`failed to POST setting to playlist/entries/${entryId}`);
-      }
-    };
+  const saveSetting = (name, value) => request('POST', `playlist/entries/${entryId}`, { [name]: value });
+
+  // The dialog's contents fill it, so an event on the dialog itself is on the backdrop around it.
+  const onBackdrop = (event) => event.target === dialog;
+  // Dragging from inside the dialog to the backdrop also counts as a click there, but shouldn't close it.
+  let pressedBackdrop = false;
+  const closeOnBackdrop = (event) => {
+    if (pressedBackdrop && onBackdrop(event)) dialog.close();
   };
 </script>
 
-<div>
-  <Dialog bind:this={settingsDialog}>
-    <Title>{show} Settings</Title>
-    <Content>
-      <ul>
-        {#each showKnobs as knob}
-          <li>
-            {#if knob.type === 'HSVKnob'}
-            <HSVKnob {...knob} onChange={changeSettingCallback(knob.name)} />
-            {:else if knob.type === 'ValueKnob'}
-            <ValueKnob {...knob} onChange={changeSettingCallback(knob.name)} />
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    </Content>
-  </Dialog>
-
-  <div class="rounded-md flex justify-between items-center p-1 ripple-bg-gray-800 text-white"
-   on:click|self={() => playlist.setNext(entryId)}>
-    <div class="flex"> <!-- Icon and show name to the left -->
-      <div class="w-4">
-        {#if $playlist.playing === entryId}
-        <Icon data={chevronRight}/>
-        {/if}
-      </div>
-      {show}
-    </div>
-    <div class="flex"> <!-- Icon buttons to the right -->
-      {#if showKnobs.length}
-      <div class="m-1" on:click={settingsDialog.open}>
-        <Icon data={cog} scale="2"/>
-      </div>
+<li class="flex items-center justify-between p-1">
+  <button
+    class="flex grow cursor-pointer items-center rounded-md py-2 text-left active:bg-gray-700"
+    onclick={() => playlist.play(entryId)}
+  >
+    <span class="w-4">
+      {#if playlist.playing === entryId}
+        <Icon data={chevronRight} label="Playing" />
       {/if}
-      <div class="m-1" on:click={() => playlist.deleteItem(entryId)}>
-        <Icon data={trash} scale="2"/>
-      </div>
+    </span>
+    {show}
+  </button>
+  {#if knobs.length}
+    <IconButton icon={cog} label="{show} settings" onclick={() => dialog.showModal()} />
+  {/if}
+  <IconButton icon={trash} label="Remove {show}" onclick={() => playlist.remove(entryId)} />
+
+  <!-- Escape closes it too, so the keyboard doesn't need the click handler. -->
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+  <dialog
+    bind:this={dialog}
+    class="m-auto w-80 max-w-full rounded-md bg-gray-800 text-white backdrop:bg-black/60"
+    aria-label="{show} Settings"
+    onpointerdown={(event) => (pressedBackdrop = onBackdrop(event))}
+    onclick={closeOnBackdrop}
+  >
+    <div class="p-6">
+      <h2 class="mb-4 text-xl">{show} Settings</h2>
+      <KnobList {knobs} onchange={saveSetting} />
     </div>
-  </div>
-</div>
+  </dialog>
+</li>

@@ -3,33 +3,35 @@
 The page that controls the lights: it runs shows, edits the playlist and changes settings. Python serves it at
 http://localhost:9990. It has no login, so anyone on the same network can use it.
 
-It is a [Svelte](https://svelte.dev) 3 app, bundled by Rollup and styled with [Tailwind CSS](https://tailwindcss.com) 2.
-The sliders and the settings dialog are from [Svelte Material UI](https://sveltematerialui.com), which gets its colors
-from `src/theme/_smui-theme.scss`.
+It is a [Svelte](https://svelte.dev) 5 app, built by [Vite](https://vite.dev) and styled with
+[Tailwind CSS](https://tailwindcss.com) 4. Svelte's [tutorial](https://svelte.dev/tutorial) is short and covers what is
+used here. It needs a browser from 2023 or newer (Chrome 111, Safari 16.4, Firefox 128).
 
 ## Files
 
 | Path | Purpose |
 | --- | --- |
+| `index.html` | The page, which loads `src/main.js` |
 | `src/` | The source |
-| `public/index.html` | The page that loads everything else |
-| `public/build/` | Built from `src/` and committed, because Python serves it. Never edit it by hand |
-| `public/global.css` | A copy of generated Tailwind 1 styles. The page loads it before the built styles, which repeat most of it |
+| `public/` | Files that are copied to the build unchanged |
+| `build/` | Built from the above and committed, because Python serves it. Never edit it by hand |
 
-| Component in `src/` | What it shows |
+| In `src/` | What it does |
 | --- | --- |
-| `App` | The layout |
+| `App` | The layout. Starts the polling |
 | `Status` | The header: the running show and its remaining time |
 | `ShowSelector` | Every show, with buttons to run it now or add it to the playlist |
-| `GlobalSettings` | `Brightness`, `ShowCycle` (how long each show runs) and `Speed` |
-| `Playlist` | The playlist, with a `PlaylistItem` for each entry. Clicking an entry runs it. The gear opens its settings |
+| `GlobalSettings`, `GlobalSetting` | Sliders for the brightness, how long each show runs, and the speed |
+| `Playlist`, `PlaylistItem` | The playlist and its entries. Clicking an entry runs it. The gear opens its settings |
 | `PlayingSettings` | "Now Playing", the settings of the running show. Hidden if it has none |
-| `ValueKnob`, `HSVKnob` | One setting of a show: a slider for a number, or a color picker |
-| `TailwindCss` | Only loads Tailwind |
+| `KnobList`, `ValueKnob`, `HSVKnob` | The settings of a show: a slider for each number, and a color picker for each color |
+| `Panel`, `Slider`, `IconButton` | Building blocks for the others |
+| `state.svelte.js` | The running show and the playlist, shared by all components |
+| `api.js` | Sends requests |
 
 ## How it gets its data
 
-The page polls. `stores.js` asks for `/status` every 2 seconds and `/playlist` every second, so a change made in another
+The page polls. `state.svelte.js` asks for `/status` every 2 seconds and `/playlist` every second, so a change made in another
 browser shows up by itself. Between polls, the remaining time counts down in the page. The global settings and the
 list of shows are read once, when the page loads.
 
@@ -55,10 +57,10 @@ These endpoints are in `pyramidtriangles/web/web.py`. Requests and responses are
 Things to know about settings:
 
 - A show declares them in Python as knobs, and `type` is the name of the Python class. A new kind of knob needs a
-  component here, and a branch in both `PlaylistItem` and `PlayingSettings`.
+  component with that name here, added to `KnobList`.
 - Colors are `{h, s, v}`, each from 0 to 1. The browser's color picker uses RGB, so `HSVKnob` converts. The hue is `null`
   for black, white and grays.
-- `ValueKnob` shows a knob that goes from 0 to 1 as 0 to 100, because the slider has trouble with small steps.
+- `ValueKnob` shows a knob that goes from 0 to 1 as a percentage.
 - "Now Playing" changes the show that is running and is then forgotten. The gear on a playlist entry saves settings for
   the next time that the entry starts.
 - Some shows pick a random default color each time. The color in the gear's dialog is then only an example, until you
@@ -68,19 +70,23 @@ The page's known bugs are in [AGENTS.md](../AGENTS.md#known-gaps).
 
 ## Changing it
 
-The build tools are old and need Node 14. `node-sass` doesn't install on current versions. With
-[nvm](https://github.com/nvm-sh/nvm), from this directory:
+It needs Node 22.12 or newer. From this directory:
 
 ```sh
-nvm install 14
 npm ci
+npm run dev
+```
+
+Start the program as usual too, and open the address that `npm run dev` prints. The page there updates when you save a
+file, and gets its data from the running program at http://localhost:9990.
+
+When you're done, build the page and commit `build/` with your change. CI fails if they don't match.
+
+```sh
 npm run build
 ```
 
-Commit `public/build` with your change. With no change to the source, this build gives exactly the committed files.
-
-To rebuild whenever you save, start the program as usual, run `npm run dev`, and open http://localhost:9990. Reload the
-page to see a change. The address that `npm run dev` prints serves the page without its data.
+A new endpoint in Python also has to be listed in `vite.config.js`, or `npm run dev` can't reach it.
 
 ## Testing it
 

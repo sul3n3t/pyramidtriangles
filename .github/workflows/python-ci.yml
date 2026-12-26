@@ -31,3 +31,22 @@ jobs:
       - name: Check formatting
         if: ${{ !cancelled() }}
         run: uv run ruff format --check --output-format=github
+
+  # Python serves the committed build of the web page, so it has to match the source.
+  web-page:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      # The runner image has Node already.
+      - run: npm ci
+      - run: npm run build
+      - name: Check that the committed build is up to date
+        run: |
+          git add --all --intent-to-add build
+          git diff --exit-code --stat build || { echo '::error::Run "npm run build" in js/ and commit js/build'; exit 1; }
