@@ -1,3 +1,4 @@
+import pytest
 from pytest import approx
 
 from pyramidtriangles import color
@@ -36,3 +37,36 @@ def test_old_and_new():
     direct_rgbw = color.hsv_to_rgbw(*hsv)
     indirect_rgbw = color.hsi_to_rgbw(*color.rgb_to_hsi(*color.hsv_to_rgb(*hsv)))
     assert direct_rgbw == approx(indirect_rgbw, 2) == (31, 20, 0, 45)
+
+
+@pytest.mark.parametrize(
+    'hsv',
+    [
+        (1.1, 1.0, 1.0),
+        (0.5, -0.1, 1.0),
+        (0.5, 1.0, 2.0),
+        (float('nan'), 1.0, 1.0),
+        (0.5, 1.0),
+        (0.5, 1.0, 1.0, 1.0),
+    ],
+)
+def test_color_rejects_invalid_hsv(hsv):
+    with pytest.raises(ValueError, match='invalid HSV'):
+        color.Color(hsv)
+
+
+@pytest.mark.parametrize('hsv', [(0.0, 0.0, 0.0), (1.0, 1.0, 1.0)])
+def test_color_accepts_the_limits(hsv):
+    assert color.Color(hsv).hsv == hsv
+
+
+def test_rejected_component_leaves_the_color_unchanged():
+    red = color.RGB(255, 0, 0)
+    with pytest.raises(ValueError, match='invalid HSV'):
+        red.rgb_r = 256
+    assert red.rgb == (255, 0, 0)
+
+
+def test_rgbw_brighter_than_hsv_can_hold_is_dimmed():
+    red_and_white = color.RGBW(255, 0, 0, 255)
+    assert red_and_white.hsv == (0.0, 0.5, 1.0)  # as much white as red, at full brightness
