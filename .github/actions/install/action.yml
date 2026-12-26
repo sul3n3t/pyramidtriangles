@@ -1,0 +1,40 @@
+name: Install Python, Poetry and dependencies
+description: Installs what the lock files list, or restores it from the cache if they haven't changed.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      id: python
+      with:
+        python-version: '3.15'
+    # Poetry and the dependencies are in separate virtual environments, so that they can't change each other's packages.
+    - name: Choose where to install
+      id: setup
+      shell: bash
+      run: |
+        echo "POETRY_VENV=$HOME/ci-venvs/poetry" >> "$GITHUB_ENV"
+        echo "POETRY_VIRTUALENVS_PATH=$HOME/ci-venvs/project" >> "$GITHUB_ENV"
+        # Compiled packages may not work on another image. The runner sets ImageOS, but `env.ImageOS` is empty.
+        echo "image=${ImageOS:?}" >> "$GITHUB_OUTPUT"
+    # There are no restore-keys on purpose. A partial match would leave old packages behind.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      id: cache
+      with:
+        path: ~/ci-venvs
+        key: venvs-${{ runner.os }}-${{ runner.arch }}-${{ steps.setup.outputs.image }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.github/poetry.txt', '.github/actions/install/action.yml', 'poetry.lock', 'pyproject.toml') }}
+    - name: Install Poetry
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        python -m venv "$POETRY_VENV"
+        "$POETRY_VENV/bin/python" -m pip install --require-hashes --only-binary :all: -r .github/poetry.txt
+    # Always runs, because it also links this checkout into the environment. It is quick if everything is there already.
+    - name: Install dependencies
+      shell: bash
+      run: |
+        # Only link the poetry command. The rest of its virtual environment has a python that would hide the real one.
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$POETRY_VENV/bin/poetry" "$HOME/.local/bin/poetry"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        PATH="$HOME/.local/bin:$PATH" ./build.sh
