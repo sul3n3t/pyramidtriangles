@@ -1,10 +1,21 @@
 from collections import defaultdict
+from typing import NamedTuple
 
 import pytest
 
 from pyramidtriangles.grid import Pyramid
+from pyramidtriangles.grid.geom import CHANNELS_PER_PIXEL
 from pyramidtriangles.model.sacn_model import allocate_universes
 from pyramidtriangles.playlist import Playlist
+
+
+class Converted(NamedTuple):
+    """A color that has been scaled to the brightness and converted already."""
+
+    rgbw256: tuple
+
+    def scale(self, factor):
+        return self
 
 
 class RecordingModel:
@@ -30,6 +41,12 @@ class RecordingModel:
             assert 0 <= value < 256, f'bad channel value {value}'
             assert addr.offset + i < len(channels), f'{addr} is outside its universe'
             channels[addr.offset + i] = value
+
+    def fill(self, runs, color):
+        color = Converted(color.scale(self.brightness).rgbw256)
+        for cell, address, length in runs:
+            for i in range(length):
+                self.set(cell, address._replace(offset=address.offset + i * CHANNELS_PER_PIXEL), color)
 
     def go(self):
         self.frames += 1

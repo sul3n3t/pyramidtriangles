@@ -3,9 +3,10 @@ This package contains models which connect
 """
 
 from collections.abc import Iterable
-from typing import Protocol, runtime_checkable
+from typing import NamedTuple, Protocol, runtime_checkable
 
 lazy from ..grid import Address, Cell  # lazy, because grid imports this package
+lazy from ..grid.geom import CHANNELS_PER_PIXEL
 
 
 @runtime_checkable
@@ -44,6 +45,21 @@ class DisplayColor(Protocol):
         return self
 
 
+class Run(NamedTuple):
+    """
+    Pixels of one cell that are next to each other in one DMX universe.
+    """
+
+    cell: Cell
+    address: Address  # of the first pixel
+    length: int  # in pixels
+
+    @property
+    def end(self) -> Address:
+        """The address right after the last pixel, which may be past the end of the universe."""
+        return self.address._replace(offset=self.address.offset + self.length * CHANNELS_PER_PIXEL)
+
+
 @runtime_checkable
 class Model(Protocol):
     """
@@ -67,6 +83,12 @@ class Model(Protocol):
         Set one pixel to a particular color.
 
         sACN uses the address. The simulator uses the cell.
+        """
+        ...
+
+    def fill(self, runs: Iterable[Run], color: DisplayColor) -> None:
+        """
+        Set many pixels to one color. This is much faster than setting them one by one.
         """
         ...
 

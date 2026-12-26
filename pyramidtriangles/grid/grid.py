@@ -6,7 +6,7 @@ from logging import getLogger
 from typing import NamedTuple
 
 from ..color import HSV
-from ..model import DisplayColor, Model
+from ..model import DisplayColor, Model, Run
 from .cell import Cell, Direction, Orientation
 from .geom import Address, Coordinate, Geometry, Position
 
@@ -37,35 +37,6 @@ class Pixel(NamedTuple):
 
     def __call__(self, color: DisplayColor):
         self.set(color)
-
-
-class _ConvertedColor:
-    """
-    Remembers a color's converted values, so that setting many pixels to one color converts it only once.
-
-    Only use it within one `Grid.set` call, because colors are mutable and later changes to the original aren't seen.
-    """
-
-    def __init__(self, color: DisplayColor):
-        self._color = color
-        self._scaled: dict[float, DisplayColor] = {}
-
-    def scale(self, factor: float) -> DisplayColor:
-        if factor not in self._scaled:
-            self._scaled[factor] = _ConvertedColor(self._color.scale(factor))
-        return self._scaled[factor]
-
-    @cached_property
-    def rgb256(self) -> tuple[int, int, int]:
-        return self._color.rgb256
-
-    @cached_property
-    def rgbw256(self) -> tuple[int, int, int, int]:
-        return self._color.rgbw256
-
-    @property
-    def hsv(self) -> tuple[float, float, float]:
-        return self._color.hsv
 
 
 class Grid(Mapping[Location, Cell]):
@@ -131,11 +102,9 @@ class Grid(Mapping[Location, Cell]):
         a Position, or a list thereof.
         """
         if isinstance(sel, (int, Coordinate, Position)):
-            try:
-                cells = [self[sel]]
-            except KeyError:
-                # FIXME(lyra): Face is sparse; coordinates not on a panel don't have a corresponding Cell
-                cells = []
+            # Shows often draw past the edge, so a location off the grid is skipped without the cost of an exception.
+            cell = self._find(sel)
+            cells = [] if cell is None else [cell]
         elif isinstance(sel, Cell):
             cells = [sel]
         elif isinstance(sel, Iterable) and not isinstance(self, str):
@@ -157,9 +126,34 @@ class Grid(Mapping[Location, Cell]):
                 yield Pixel(cell, addr, self.model)
 
     def set(self, sel: Selector, color: DisplayColor):
-        color = _ConvertedColor(color)
-        for pixel in self.pixels(sel):
-            pixel.set(color)
+        self.model.fill((run for cell in self.select(sel) for run in self._runs(cell)), color)
+
+    @cached_property
+    def insets(self) -> dict[int, list[Cell]]:
+        """The cells that the `inset` selector has found so far, by distance. A grid's cells never change."""
+        return {}
+
+    @cached_property
+    def _run_cache(self) -> dict[Coordinate, tuple[Cell, list[Run]]]:
+        return {}
+
+    def _runs(self, cell: Cell) -> list[Run]:
+        """
+        The pixels that `set` changes for a cell, as runs of neighboring addresses.
+
+        They never change, so they are worked out once.
+        """
+        cached_cell, runs = self._run_cache.get(cell.coordinate, (None, []))
+        # A cell from another grid can have the same coordinate, but other addresses.
+        if cached_cell is not cell:
+            runs = []
+            for pixel in self.pixels(cell):
+                if runs and runs[-1].end == pixel.address:
+                    runs[-1] = runs[-1]._replace(length=runs[-1].length + 1)
+                else:
+                    runs.append(Run(pixel.cell, pixel.address, 1))
+            self._run_cache[cell.coordinate] = (cell, runs)
+        return runs
 
     def clear(self, color: DisplayColor = BLACK):
         self.set(self.cells, color)
@@ -178,17 +172,23 @@ class Grid(Mapping[Location, Cell]):
             return Coordinate.from_pos(loc, self.geom)
         raise TypeError(f'invalid Grid location {loc!r}')
 
-    def __getitem__(self, loc: Location) -> Cell:
+    def _find(self, loc: Location) -> Cell | None:
+        """Returns the cell at a location, or None if it is off the grid."""
         coordinate = self._normalize_location(loc)
         cell = self._cell(coordinate)
-
-        if cell is None:
-            if coordinate not in self.geom:
-                raise KeyError(f'{coordinate} is not within {self.geom}')
+        if cell is None and coordinate in self.geom:
             # imaginary cell, that is within the grid
             return Cell(coordinate, Orientation.POINT_UP, [], self.geom, real=False)
-
         return cell
+
+    def __getitem__(self, loc: Location) -> Cell:
+        cell = self._find(loc)
+        if cell is None:
+            raise KeyError(f'{loc} is not within {self.geom}')
+        return cell
+
+    def __contains__(self, loc: Location) -> bool:
+        return self._find(loc) is not None
 
     def __iter__(self):
         return (cell.coordinate for cell in self.cells)

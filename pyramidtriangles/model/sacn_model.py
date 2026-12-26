@@ -10,7 +10,7 @@ from logging import getLogger
 
 import sacn
 
-from . import DisplayColor
+from . import DisplayColor, Run
 lazy from ..grid import Address, Cell  # lazy, because grid imports this package
 
 logger = getLogger(__name__)
@@ -23,14 +23,14 @@ class sACN:
             bind_address=bind_address,
             universeDiscovery=False,
         )
-        # dict of DMX universe to a list of DMX channels
+        # dict of DMX universe to its DMX channels
         self.universes = {}
 
     def activate(self, cells: Iterable[Cell]):
         """Called after Pyramid initialization."""
         self.sender.start()
 
-        # dictionary which will hold an array of 512 ints for each universe, universes are keys to the arrays.
+        # dictionary which will hold up to 512 bytes for each universe, universes are keys to the arrays.
         self.universes = allocate_universes(cells)
         for universe_index in sorted(self.universes):
             logger.debug(
@@ -67,6 +67,18 @@ class sACN:
                     f'address {addr.offset}'
                 ) from None
 
+    def fill(self, runs: Iterable[Run], color: DisplayColor):
+        rgbw = bytes(color.scale(self.brightness).rgbw256)
+        for _, address, length in runs:
+            channels = self.universes.get(address.universe.id)
+            if channels is None:
+                raise IndexError(f'attempt to set channels in undefined universe {address.universe.id}')
+            data = rgbw * length
+            end = address.offset + len(data)
+            if end > len(channels):  # assigning past the end would make the universe longer
+                raise IndexError(f'attempt to set channels past the end of universe {address.universe.id}')
+            channels[address.offset : end] = data
+
     def go(self):
         """
         Sends out DMX data for each universe.
@@ -77,11 +89,11 @@ class sACN:
             self.sender[universe_id].dmx_data = channels
 
 
-def allocate_universes(cells: Iterable[Cell]) -> Mapping[int, list[int]]:
+def allocate_universes(cells: Iterable[Cell]) -> Mapping[int, bytearray]:
     """
-    Returns a dict from DMX universe_id -> [[0], [0], [0]] for the size of the universe
+    Returns a dict from DMX universe_id -> its channels, all zero
     """
     universes = set()
     for cell in cells:
         universes |= cell.universes
-    return {u.id: [0] * u.size for u in universes}
+    return {u.id: bytearray(u.size) for u in universes}

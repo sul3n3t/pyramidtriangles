@@ -186,14 +186,9 @@ class Geometry(NamedTuple):
         else:
             raise TypeError(f'`{loc!r} in Geometry` is invalid (not a Coordinate or a Position)')
 
-        # convert to relative coordinate
-        rel = Coordinate(coord.x - self.origin.x, coord.y - self.origin.y)
-        rel_pos = rel.pos(self)
-
-        try:
-            return 0 <= rel_pos.col < self.row_length(rel_pos.row) and 0 <= rel_pos.row < self.rows
-        except IndexError:
-            return False
+        # The row at height y starts at x == y, and each row is one cell shorter at both ends than the row below.
+        x, y = coord.x - self.origin.x, coord.y - self.origin.y
+        return 0 <= y < self.rows and y <= x < self.width - y
 
     def row_length(self, n: int) -> int:
         if n < 0 or n >= self.rows:

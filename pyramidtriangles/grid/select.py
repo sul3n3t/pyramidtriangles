@@ -56,7 +56,9 @@ def inset(distance: int) -> Query:
             # right side
             return row_length - cell.col - 1 in (horiz, horiz + 1)
 
-        return [cell for cell in grid.cells if at_distance(cell, grid.geom.row_length(cell.row))]
+        if distance not in grid.insets:
+            grid.insets[distance] = [cell for cell in grid.cells if at_distance(cell, grid.geom.row_length(cell.row))]
+        return list(grid.insets[distance])
 
     return query
 

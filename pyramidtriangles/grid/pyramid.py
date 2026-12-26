@@ -150,9 +150,11 @@ class PanelReplicator(Grid):
         self.model = self._exemplar_face.model
         self.geom = Geometry(origin=Coordinate(0, 0), rows=self._exemplar_panel_geom.rows)
 
+        self._cells = [cell for cell in self._exemplar_face.cells if cell.coordinate in self._exemplar_panel_geom]
+
     @property
     def cells(self) -> list[Cell]:
-        return [cell for cell in self._exemplar_face.cells if cell.coordinate in self._exemplar_panel_geom]
+        return list(self._cells)
 
     def _cell(self, coordinate: Coordinate) -> Cell | None:
         if coordinate not in self.geom:
