@@ -22,6 +22,7 @@ dev = [
     "pytest>=9.2,<10",
     "pdoc3>=0.11.6,<0.12",
     "pytest-xdist>=3.8,<4",
+    "ruff>=0.17.8,<0.18",
 ]
 
 [tool.uv]
@@ -29,3 +30,46 @@ dev = [
 package = false
 # The first version that can install the final Python 3.15. build.sh upgrades uv if it is older than this.
 required-version = ">=0.13"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "F",    # pyflakes: undefined names, unused imports and variables
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "I",    # import order
+    "UP",   # outdated syntax
+    "B",    # likely bugs
+    "BLE",  # except clauses that catch everything and hide the error
+    "C4",   # clumsy comprehensions
+    "G",    # logging calls that format their message early
+    "LOG",  # logging mistakes
+    "PERF", # slow loops
+    "PIE",  # needless code
+    "PL",   # pylint
+    "PT",   # pytest style
+    "RET",  # confusing returns
+    "RUF",  # Ruff's own checks
+    "SIM",  # code that can be simpler
+    "T10",  # leftover breakpoints
+]
+ignore = [
+    "PLR0911", # counting returns, branches, arguments and statements says little about whether code is clear
+    "PLR0912",
+    "PLR0913",
+    "PLR0915",
+    "PLR0917",
+    "PLR2004", # shows are full of numbers that are only there because they look good
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"] # packages import names here so that other code can import them from the package
+
+[tool.ruff.lint.flake8-bugbear]
+# These are immutable, so they are safe as default arguments.
+extend-immutable-calls = ["pyramidtriangles.grid.cell.Address", "pyramidtriangles.grid.cell.Universe"]
+
+[tool.ruff.format]
+quote-style = "single"
