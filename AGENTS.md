@@ -14,20 +14,22 @@ sACN (DMX over ethernet), or to a simulator. A small web page picks shows, edits
 
 ## Commands
 
-Use Python 3.15 and Poetry 1.8 or newer. `sacn` is held at 1.6.0 on purpose. The reason is in `pyproject.toml`.
+Use [uv](https://docs.astral.sh/uv/). It installs Python 3.15 too. `sacn` is held at 1.6.0 on purpose. The reason is in
+`pyproject.toml`.
 
 ```sh
-./build.sh                                            # installs Poetry if needed, then the dependencies
-poetry run python -m pytest tests/                    # all tests, about 6 seconds, no hardware or simulator needed
-poetry run python -m pytest tests/ -k Warp            # one show
-poetry run python go_tri.py --list                    # list the shows
-poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the simulator to be running already
+./build.sh                                            # installs uv if needed, then Python and the dependencies
+uv run python -m pytest tests/                        # all tests, about 6 seconds, no hardware or simulator needed
+uv run python -m pytest tests/ -k Warp                # one show
+uv run python go_tri.py --list                        # list the shows
+uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the simulator to be running already
 ```
 
 - The simulator is a [Processing](https://processing.org) sketch, `Simulators/TriangleSimulator/TriangleSimulator.pde`.
   It listens on port 4444. The web page is at http://localhost:9990.
 - Without `--simulator`, `go_tri.py` sends to real panels. It needs an address on `192.168.0.*`, or `--bind`.
-- `launch` starts the program on the Raspberry Pi. Its paths are specific to that machine.
+- `launch` starts the program on the Raspberry Pi. Its paths are specific to that machine. It uses `.venv` directly,
+  because `uv run` may need the internet.
 - The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/public/build`, which is committed
   because Python serves it. Rebuild and commit it when you change `js/src`.
 - API docs are generated from docstrings and published to the `gh-pages` branch after each merge. `docs/` holds an old
@@ -42,11 +44,12 @@ poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the 
 - In workflows, pin every GitHub Action to a full commit digest, never a tag or branch, and put the version in a comment:
   `uses: actions/checkout@<40-character digest>  # v7.0.1`. Look the digest up with `git ls-remote --tags`. If a tag has
   a second line ending in `^{}`, use that one, because it is the commit.
-- Both workflows install through `.github/actions/install`, which caches Poetry and the dependencies until a lock file,
-  `pyproject.toml`, the Python version or the runner image changes. To rule out a bad cache, delete it under
+- Both workflows install through `.github/actions/install`, which caches uv's downloads until `uv.lock`,
+  `pyproject.toml` or the runner image changes. To rule out a bad cache, delete it under
   Actions > Caches and run the job again.
-- Workflows install Poetry from `.github/poetry.txt`, which pins it and its dependencies by hash. To upgrade it, change
-  the version in `.github/poetry.in` and run the command at the top of `poetry.txt`.
+- That action pins uv by version and checksum. Change both together.
+- After you change the dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. The build fails if they
+  don't match.
 - When you commit a generated file, mark it as `linguist-generated` in `.gitattributes`.
 
 ## How it fits together

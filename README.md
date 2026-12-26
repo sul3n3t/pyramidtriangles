@@ -6,8 +6,8 @@ Codebase to drive pyramid triangle art.
 
 ## Requirements
 
-* Python 3.15
-* [Poetry](https://python-poetry.org) 1.8 or newer
+* [uv](https://docs.astral.sh/uv/), which installs Python 3.15 and the dependencies
+* A C compiler, because the `netifaces` package has to be compiled
 * [Processing 2.2.1+](https://www.processing.org) (for simulator only)
 
 ## Getting Started
@@ -16,41 +16,31 @@ First, check out the repository:
 
     git clone git@github.com:sul3n3t/pyramidtriangles.git
 
-If your system doesn't have Python 3.15, a current version of [uv](https://docs.astral.sh/uv/) can install it, and
-Poetry too. From the repository's directory:
-
-```sh
-uv python install 3.15
-uv tool install poetry
-export PATH="$HOME/.local/bin:$PATH"  # where uv puts Poetry
-poetry env use "$(uv python find 3.15)"
-```
-
-Then install the dependencies. Poetry puts them in a virtualenv:
+Then run this from the repository's directory. It installs uv if it is missing or too old, Python 3.15 if you don't have
+it, and the dependencies in `.venv`:
 
 ```sh
 ./build.sh
 ```
 
-On a Raspberry Pi, use a 64-bit system with glibc 2.39 or newer (`ldd --version` shows it). Otherwise Poetry has to compile
-numpy (on 32-bit systems) or orjson (with an older glibc, and it needs Rust). The `launch` script gets Python from pyenv,
-so install 3.15 there and select it before running `./build.sh`:
+If your shell can't find `uv` afterwards, open a new one. The installer puts it in `~/.local/bin`.
 
-```sh
-pyenv install 3.15
-pyenv local 3.15
-```
+On a Raspberry Pi, use a 64-bit system with glibc 2.39 or newer (`ldd --version` shows it). Otherwise uv has to compile
+numpy (on 32-bit systems) or orjson (with an older glibc, and it needs Rust).
+
+The `launch` script starts the lights with what is in `.venv`, and never downloads anything. Run `./build.sh` with an
+internet connection before the first launch, and again whenever `uv.lock` changes.
 
 The simulator lives in the `Simulators/TriangleSimulator/` directory.  Open the file `TriangleSimulator.pde` in
 Processing, and run it.
 
 To start the lighting software talking to the simulator:
 
-    poetry run python -X dev go_tri.py --simulator
+    uv run python -X dev go_tri.py --simulator
 
 You can also specify which show to run by using the name of the show:
 
-    poetry run python -X dev go_tri.py --simulator UpDown
+    uv run python -X dev go_tri.py --simulator UpDown
 
 You can also choose which show is running through the web interface:
 
@@ -62,7 +52,7 @@ See [AGENTS.md](AGENTS.md#writing-a-show) and the existing shows in `pyramidtria
 
 ## Running the tests
 
-    poetry run python -m pytest tests/
+    uv run python -m pytest tests/
 
 ## Hardware Support
 
@@ -75,19 +65,19 @@ between. The panels were driven with a DMXking LeDMX4 PRO.
 3. In the controller's own configuration tool, set it to receive sACN. One panel uses DMX universes 1 to 11.
 4. Start the software, without `--simulator`:
 
-       poetry run python go_tri.py
+       uv run python go_tri.py
 
 5. Choose shows at [http://localhost:9990/](http://localhost:9990/).
 
 The computer's address is found automatically if it starts with `192.168.0` and that network has a gateway. Otherwise,
 pass it with `--bind`:
 
-    poetry run python go_tri.py --bind 192.168.0.2
+    uv run python go_tri.py --bind 192.168.0.2
 
 ## Generate python documentation
 
 ```sh
-poetry run pdoc --html --skip-errors --force --output-dir /tmp/docs pyramidtriangles
+uv run pdoc --html --skip-errors --force --output-dir /tmp/docs pyramidtriangles
 ```
 
 ## History
