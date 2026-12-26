@@ -1,0 +1,6 @@
+# Generated files. GitHub collapses them in diffs and leaves them out of the language statistics.
+/.github/poetry.txt    linguist-generated
+/docs/**               linguist-generated
+/js/package-lock.json  linguist-generated
+/js/public/build/**    linguist-generated
+/poetry.lock           linguist-generated
