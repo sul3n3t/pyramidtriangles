@@ -22,6 +22,7 @@ dev = [
     "pytest>=9.2,<10",
     "pdoc3>=0.11.6,<0.12",
     "pytest-xdist>=3.8,<4",
+    "playwright>=1.66,<2",
 ]
 
 [tool.uv]
