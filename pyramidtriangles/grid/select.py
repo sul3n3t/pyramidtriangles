@@ -56,9 +56,10 @@ def inset(distance: int) -> Query:
             # right side
             return row_length - cell.col - 1 in (horiz, horiz + 1)
 
+        # Checking every cell is slow, and shows draw the same insets in every frame, so the grid keeps them.
         if distance not in grid.insets:
             grid.insets[distance] = [cell for cell in grid.cells if at_distance(cell, grid.geom.row_length(cell.row))]
-        return list(grid.insets[distance])
+        return list(grid.insets[distance])  # a copy, so that changing it doesn't change the grid's
 
     return query
 

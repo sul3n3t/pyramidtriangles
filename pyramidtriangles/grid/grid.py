@@ -101,20 +101,19 @@ class Grid(Mapping[Location, Cell]):
         The selector `sel` may be a query (like `inset(1)`), a Coordinate,
         a Position, or a list thereof.
         """
-        if isinstance(sel, (int, Coordinate, Position)):
-            # Shows often draw past the edge, so a location off the grid is skipped without the cost of an exception.
-            cell = self._find(sel)
-            cells = [] if cell is None else [cell]
-        elif isinstance(sel, Cell):
-            cells = [sel]
-        elif isinstance(sel, Iterable) and not isinstance(self, str):
-            cells = chain.from_iterable([self.select(s) for s in sel])
-        elif callable(sel):
-            cells = list(sel(self))
-        else:
-            raise TypeError(f'invalid Cell selector {sel!r}')
-
-        return cells
+        match sel:
+            case int() | Coordinate() | Position():
+                # Shows often draw past the edge, so skip a location off the grid without the cost of an exception.
+                cell = self._find(sel)
+                return [] if cell is None else [cell]
+            case Cell():
+                return [sel]
+            case Iterable() if not isinstance(sel, str):
+                return chain.from_iterable([self.select(s) for s in sel])
+            case _ if callable(sel):
+                return list(sel(self))
+            case _:
+                raise TypeError(f'invalid Cell selector {sel!r}')
 
     def pixels(self, sel: Selector, direction: Direction = Direction.NATURAL) -> Iterator[Pixel]:
         """
@@ -130,7 +129,12 @@ class Grid(Mapping[Location, Cell]):
 
     @cached_property
     def insets(self) -> dict[int, list[Cell]]:
-        """The cells that the `inset` selector has found so far, by distance. A grid's cells never change."""
+        """
+        The insets that the `inset` selector has found so far, by distance. A grid's cells never change.
+
+        An inset is a ring of cells in the shape of a triangle, `distance` cells in from the grid's edges. Distance 0 is
+        the outer edge itself.
+        """
         return {}
 
     @cached_property
@@ -146,6 +150,8 @@ class Grid(Mapping[Location, Cell]):
         cached_cell, runs = self._run_cache.get(cell.coordinate, (None, []))
         # A cell from another grid can have the same coordinate, but other addresses.
         if cached_cell is not cell:
+            # Join each pixel to the run before it if their addresses touch. A cell usually becomes one run on each
+            # panel that shows it, or two where the cell continues in the next universe.
             runs = []
             for pixel in self.pixels(cell):
                 if runs and runs[-1].end == pixel.address:

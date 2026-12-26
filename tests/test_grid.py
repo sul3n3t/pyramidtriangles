@@ -1,3 +1,4 @@
+import pytest
 from pytest import raises
 
 from pyramidtriangles.color import HSV
@@ -68,6 +69,12 @@ def test_contains_only_the_triangle():
     assert {coordinate for coordinate in nearby if coordinate in triangle} == set(triangle)
     assert Position(0, 0) in triangle
     assert Position(0, 1) not in triangle
+
+
+@pytest.mark.parametrize('selector', ['every', None, 1.5])
+def test_select_rejects_an_invalid_selector(selector):
+    with raises(TypeError, match='invalid Cell selector'):
+        single_panel_grid(2).select(selector)
 
 
 def test_changing_an_inset_does_not_change_the_next():
