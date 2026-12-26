@@ -1,9 +1,9 @@
-from collections import deque
 import random
+from collections import deque
 
-from . import Show
 from ..color import RGB
 from ..grid import Cell, Pyramid
+from . import Show
 
 
 class Zaphod(Show):

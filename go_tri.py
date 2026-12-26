@@ -1,19 +1,19 @@
 import argparse
-import cherrypy
 import logging
-import netifaces
 import queue
 import sys
 import threading
 
-from pyramidtriangles import osc_serve
-from pyramidtriangles.show_runner import ShowRunner
-from pyramidtriangles.playlist import Playlist
+import cherrypy
+import netifaces
+
+from pyramidtriangles import osc_serve, shows
 from pyramidtriangles.grid import Pyramid
 from pyramidtriangles.model import Model
 from pyramidtriangles.model.sacn_model import sACN
 from pyramidtriangles.model.simulator import SimulatorModel
-import pyramidtriangles.shows as shows
+from pyramidtriangles.playlist import Playlist
+from pyramidtriangles.show_runner import ShowRunner
 from pyramidtriangles.web import Web
 
 logger = logging.getLogger(__name__)
@@ -49,19 +49,20 @@ class TriangleServer:
             command_queue=self.command_queue,
             status_queue=self.status_queue,
             shutdown=self.shutdown,
-            max_showtime=args.max_time)
+            max_showtime=args.max_time,
+        )
 
         self.osc_listener = threading.Thread(target=osc_serve.create_server, args=(self.shutdown, self.command_queue))
 
         self.running = False
 
         if args.shows:
-            logger.info("setting show: %s", args.shows[0])
+            logger.info('setting show: %s', args.shows[0])
             self.runner.next_show(args.shows[0])
 
     def start(self):
         if self.runner.is_alive():
-            logger.warning("start() called, but tri_grid is already running!")
+            logger.warning('start() called, but tri_grid is already running!')
             return
         self.osc_listener.start()
         self.runner.start()
@@ -74,11 +75,11 @@ class TriangleServer:
 
     def go_headless(self):
         """Run without the web interface"""
-        logger.info("Running without web interface")
+        logger.info('Running without web interface')
         try:
             self.shutdown.wait()
         except KeyboardInterrupt:
-            logger.info("Exiting on keyboard interrupt")
+            logger.info('Exiting on keyboard interrupt')
 
         self.stop()
 
@@ -98,7 +99,7 @@ class TriangleServer:
                 # 'response.timeout' : 60*15
             }
         }
-        logger.info("Running with web interface at http://localhost:9990")
+        logger.info('Running with web interface at http://localhost:9990')
 
         web = Web(self.command_queue, self.status_queue)
         # this method blocks until KeyboardInterrupt
@@ -121,8 +122,9 @@ if __name__ == '__main__':
     logging.basicConfig(format='%(levelname)s|%(name)s|\t%(message)s', level=logging.INFO)
 
     parser = argparse.ArgumentParser(description='Triangle Light Control')
-    parser.add_argument('--max-time', type=float, default=float(60),
-                        help='Maximum number of seconds a show will run (default 60)')
+    parser.add_argument(
+        '--max-time', type=float, default=float(60), help='Maximum number of seconds a show will run (default 60)'
+    )
 
     parser.add_argument('--bind', help='Local address to use for sACN')
     parser.add_argument('--simulator', dest='simulator', action='store_true')
@@ -130,17 +132,21 @@ if __name__ == '__main__':
     parser.add_argument('--list', action='store_true', help='List available shows')
     parser.add_argument('--panels', action='store_true', help='Show face and panel attributes')
     parser.add_argument('shows', metavar='show_name', type=str, nargs='*', help='name of show (or shows) to run')
-    parser.add_argument('--fail-hard', action='store_true', deprecated=True,
-                        help='Has no effect. The show runner always moves to the next show when a show fails')
+    parser.add_argument(
+        '--fail-hard',
+        action='store_true',
+        deprecated=True,
+        help='Has no effect. The show runner always moves to the next show when a show fails',
+    )
 
     args = parser.parse_args()
 
     if args.list:
-        logger.info("Available shows: %s", ', '.join([name for (name, cls) in shows.load_shows()]))
+        logger.info('Available shows: %s', ', '.join([name for (name, cls) in shows.load_shows()]))
         sys.exit(0)
 
     if args.simulator:
-        sim_host = "localhost"
+        sim_host = 'localhost'
         sim_port = 4444
         logger.info('Using TriSimulator at %s:%d', sim_host, sim_port)
 
@@ -179,4 +185,4 @@ if __name__ == '__main__':
     except KeyboardInterrupt:
         pass
     except Exception:
-        logger.exception("Unhandled exception from cherrypy thread")
+        logger.exception('Unhandled exception from cherrypy thread')

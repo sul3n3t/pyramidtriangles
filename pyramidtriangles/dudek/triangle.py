@@ -2,8 +2,8 @@ from collections import defaultdict
 from logging import getLogger
 from random import choice
 
-from .HelperFunctions import distance, ROTATE_CLOCK, ROTATE_COUNTER, ROTATE_COORD_CLOCK
 from ..grid import Coordinate
+from .HelperFunctions import ROTATE_CLOCK, ROTATE_COORD_CLOCK, ROTATE_COUNTER, distance
 
 logger = getLogger(__name__)
 
@@ -18,14 +18,16 @@ Processing file needs to be similarly adjusted
 """
 NUM_BIG_TRI = 6
 
+# fmt: off
 BIG_COORD = [((0, 0), 'L', 'L'),
              ((1, 1), 'L', 'L'),
              ((2, 0), 'L', 'L'),
              ((4, 0), 'L', 'L'),
              ((5, 1), 'L', 'L'),
              ((6, 0), 'L', 'L')]
+# fmt: on
 
-TRI_GEN = 12    # Size of Big Triangles - Fixed at 12
+TRI_GEN = 12  # Size of Big Triangles - Fixed at 12
 
 
 def load_triangles(model):
@@ -43,6 +45,7 @@ class Triangle:
     Frames are hash tables where keys are (x,y) coordinates
     and values are (r,g,b) colors
     """
+
     def __init__(self, model):
         self.model = model
         self.cellmap = self.add_strips(BIG_COORD)
@@ -51,7 +54,7 @@ class Triangle:
         self.init_frames()
 
     def __repr__(self):
-        return f"Triangles({self.model})"
+        return f'Triangles({self.model})'
 
     def all_cells(self):
         """Return the list of all valid coords"""
@@ -118,7 +121,7 @@ class Triangle:
     def get_strip_from_coord(self, coord):
         """pulls the first strip that fits a coordinate"""
         choices = self.cellmap[coord]
-        (strip, fix) = choices[0]
+        strip, _ = choices[0]
         return strip
 
     def add_strips(self, coord_table):
@@ -134,7 +137,7 @@ class Triangle:
         y_offset *= TRI_GEN
 
         if not point_up(big_coord):
-            y_offset += (TRI_GEN - 1)
+            y_offset += TRI_GEN - 1
 
         for y in range(TRI_GEN):
             for x in range(row_width(y)):
@@ -151,11 +154,11 @@ class Triangle:
         (x, y) = coord
         (big_x, big_y) = big_coord
 
-        x -= (big_x * TRI_GEN)    # Remove big-grid offsets
-        y -= (big_y * TRI_GEN)    # Remove big-grid offsets
+        x -= big_x * TRI_GEN  # Remove big-grid offsets
+        y -= big_y * TRI_GEN  # Remove big-grid offsets
 
         # Fix downward pointing grids
-        if not point_up(big_coord):    # odd = pointing down
+        if not point_up(big_coord):  # odd = pointing down
             y = TRI_GEN - y - 1
             direction = 'R' if direction == 'L' else 'L'  # Swap the light direction: L -> R and R -> L
 
@@ -167,29 +170,26 @@ class Triangle:
             fix += row_width(row)
 
         # add x column coordinate. Even rows serpentine back
-        if y % 2 == rowflip:    # even
-            fix += (row_width(y) - (x-y) - 1)
-        else:   # odd
-            fix += (x-y)
+        if y % 2 == rowflip:  # even
+            fix += row_width(y) - (x - y) - 1
+        else:  # odd
+            fix += x - y
 
         # Coordinate transformation depending on how the Triangle is hung
         if corner == 'C':
             return ROTATE_CLOCK[fix]
-        elif corner == 'R':
+        if corner == 'R':
             if direction == 'L':
                 return fix
-            else:
-                return ROTATE_COUNTER[fix]
+            return ROTATE_COUNTER[fix]
 
-        else:
-            if direction == 'L':
-                return ROTATE_COUNTER[fix]
-            else:
-                return fix
+        if direction == 'L':
+            return ROTATE_COUNTER[fix]
+        return fix
 
     def get_row(self, row):
         """Return all (x,y) coordinates on a row (y)
-           Terrible hack here because not all keys are well-defined tuples"""
+        Terrible hack here because not all keys are well-defined tuples"""
         return [(coord[0], coord[1]) for coord in self.all_cells() if isinstance(coord, tuple) and row == coord[1]]
 
     def is_on_board(self, coord):
@@ -207,8 +207,7 @@ class Triangle:
 
     def six_mirror(self, coord):
         """Return the six-fold mirror coordinates"""
-        mirrors = sum([[cell, vert_mirror(cell)] for cell in self.mirror_coords(coord)], [])
-        return mirrors
+        return [mirror for cell in self.mirror_coords(coord) for mirror in (cell, vert_mirror(cell))]
 
     def mirror_coords(self, coord):
         """Return the coordinate with its two mirror coordinates"""
@@ -225,9 +224,7 @@ class Triangle:
         strip = self.get_strip_from_coord(coord)
         reduced_coord = reduce_coord(coord, strip)
         rotated_coord = ROTATE_COORD_CLOCK[reduced_coord]
-        expanded_coord = expand_coord(rotated_coord, strip)
-        #print coord, reduced_coord, rotated_coord, expanded_coord
-        return expanded_coord
+        return expand_coord(rotated_coord, strip)
 
 
 ##
@@ -235,11 +232,11 @@ class Triangle:
 ##
 def point_up(coord):
     (x, y) = coord
-    return (x+y) % 2 == 0
+    return (x + y) % 2 == 0
 
 
 def get_big_coord(strip):
-    ((big_x, big_y), corner, direction) = BIG_COORD[strip]
+    ((big_x, big_y), _corner, _direction) = BIG_COORD[strip]
     return big_x, big_y
 
 
@@ -279,7 +276,7 @@ def get_all_func(get_func):
     Iterator over all Triangles
     Function must return a list of coordinates
     """
-    return sum([get_func(tri) for tri in range(NUM_BIG_TRI)], [])
+    return [coord for tri in range(NUM_BIG_TRI) for coord in get_func(tri)]
 
 
 def reduce_coord(coord, strip=0):
@@ -326,9 +323,8 @@ def corners(strip=0):
     pad = TRI_GEN - 1
     (x, y) = get_base(strip)
     if point_up(get_big_coord(strip)):
-        return [(x, y), (x+pad, y+pad), (x+pad+pad, y)]    # L,C,R
-    else:
-        return [(x, y+pad), (x+pad, y), (x+pad+pad, y+pad)]    # L,C,R
+        return [(x, y), (x + pad, y + pad), (x + pad + pad, y)]  # L,C,R
+    return [(x, y + pad), (x + pad, y), (x + pad + pad, y + pad)]  # L,C,R
 
 
 def all_corners():
@@ -363,12 +359,11 @@ def all_right_corners():
 def edge(strip=0):
     """Return the edge pixel coordinates of a Triangle. Uses the 3 corners to draw each linear edge"""
     corns = corners(strip)
-    width = row_width(0)-1
+    width = row_width(0) - 1
 
     if point_up(get_big_coord(strip)):
         return tri_in_line(corns[0], 1, width) + tri_in_line(corns[1], 5, width) + tri_in_line(corns[2], 3, width)
-    else:
-        return tri_in_line(corns[0], 5, width) + tri_in_line(corns[1], 1, width) + tri_in_line(corns[2], 3, width)
+    return tri_in_line(corns[0], 5, width) + tri_in_line(corns[1], 1, width) + tri_in_line(corns[2], 3, width)
 
 
 def all_edges():
@@ -380,12 +375,12 @@ def neighbors(coord):
     """Return a list of the three tris neighboring a tuple at a given coordinate"""
     (x, y) = coord
 
-    if (x+y) % 2 == 0:  # Even
-        _neighbors = [(1, 0), (0, -1), (-1, 0)]    # Point up
+    if (x + y) % 2 == 0:  # Even
+        _neighbors = [(1, 0), (0, -1), (-1, 0)]  # Point up
     else:
-        _neighbors = [(1, 0), (0, 1), (-1, 0)]     # Point down
+        _neighbors = [(1, 0), (0, 1), (-1, 0)]  # Point down
 
-    return [(x+dx, y+dy) for (dx, dy) in _neighbors]
+    return [(x + dx, y + dy) for (dx, dy) in _neighbors]
 
 
 def tri_in_line(coord, direction, distance=0):
@@ -394,7 +389,7 @@ def tri_in_line(coord, direction, distance=0):
     along the distance
     """
     cells = [coord]
-    for i in range(distance):
+    for _ in range(distance):
         coord = tri_nextdoor(coord, direction)
         cells.append(coord)
     return cells
@@ -411,7 +406,7 @@ def tri_in_direction(coord, direction, distance=1):
      4  \/  5
 
     """
-    for i in range(distance):
+    for _ in range(distance):
         coord = tri_nextdoor(coord, direction)
     return coord
 
@@ -423,16 +418,16 @@ def tri_nextdoor(coord, direction):
     Coordinates determined from a lookup table
     """
     _evens = [(1, 0), (1, 0), (-1, 0), (-1, 0), (0, -1), (0, -1)]
-    _odds  = [(1, 0), (0, 1), (0, 1), (-1, 0), (-1, 0), (1, 0)]
+    _odds = [(1, 0), (0, 1), (0, 1), (-1, 0), (-1, 0), (1, 0)]
 
     (x, y) = coord
 
-    if (x+y) % 2 == 0:  # Even
+    if (x + y) % 2 == 0:  # Even
         (dx, dy) = _evens[direction % 6]
     else:
         (dx, dy) = _odds[direction % 6]
 
-    return x+dx, y+dy
+    return x + dx, y + dy
 
 
 def get_rand_neighbor(coord):
@@ -467,8 +462,7 @@ def get_adj_cell(coord, center_coord, clock_pos):
 
 def near_neighbor(coord, center_coord):
     """Return the neighbor of coord that is closest to center"""
-    nearest = sorted(neighbors(coord), key=lambda cell: distance(cell, center_coord))[0]
-    return nearest
+    return sorted(neighbors(coord), key=lambda cell: distance(cell, center_coord))[0]
 
 
 def get_ring(center_coord, size):
@@ -478,7 +472,7 @@ def get_ring(center_coord, size):
     t = tri_in_direction(center_coord, 4, size)
     results = []
     for i in range(6):
-        for j in range(size):
+        for _ in range(size):
             results.append(t)
             t = tri_nextdoor(t, i)
     return results
@@ -494,9 +488,11 @@ def tri_shape(start, size):
     size = 2 * (size - 1)
     x = 1 if point_up(start) else 0
 
-    return (tri_in_line(start, x, size) +
-            tri_in_line(tri_in_direction(start, x, size), x+4, size) +
-            tri_in_line(tri_in_direction(start, x-1, size), x+2, size))
+    return (
+        tri_in_line(start, x, size)
+        + tri_in_line(tri_in_direction(start, x, size), x + 4, size)
+        + tri_in_line(tri_in_direction(start, x - 1, size), x + 2, size)
+    )
 
 
 def nested_triangles(start):

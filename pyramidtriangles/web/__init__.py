@@ -1,1 +1,1 @@
-from .web import Web, LatestStatus
+from .web import LatestStatus, Web

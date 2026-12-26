@@ -1,8 +1,8 @@
 from logging import getLogger
 
-from . import Show
 from ..color import HSV
 from ..grid import Grid, Pyramid, left_to_right
+from . import Show
 
 logger = getLogger(__name__)
 
@@ -15,21 +15,19 @@ class LeftToRight(Show):
         self.frame_delay = frame_delay
 
     def next_frame(self):
-        hsv = HSV(0.5, 0.2, .75)
-#        from IPython import embed; embed()
+        hsv = HSV(0.5, 0.2, 0.75)
+        #        from IPython import embed; embed()
         pix_arr = []
         a_ctr = 0
 
         for points in left_to_right(self.grid.geom):
             for pos in points:
-                b_ctr = 0
-                for pixel in list(self.grid.pixels(pos)):
-                    if len(pix_arr) <= a_ctr+b_ctr:
+                for b_ctr, pixel in enumerate(self.grid.pixels(pos)):
+                    if len(pix_arr) <= a_ctr + b_ctr:
                         pix_arr.append([])
-                    pix_arr[a_ctr+b_ctr].append(pixel)
+                    pix_arr[a_ctr + b_ctr].append(pixel)
                     pixel(hsv)
                     self.grid.go()
-                    b_ctr += 1
             a_ctr += 4
 
         while True:
@@ -40,7 +38,7 @@ class LeftToRight(Show):
                     self.grid.go()
                 yield 0.2
 
-                hsv.h += .1
+                hsv.h += 0.1
                 if hsv.h >= 1.0:
                     hsv.h = 0.0
                 yield self.frame_delay

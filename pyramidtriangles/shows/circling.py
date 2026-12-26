@@ -1,8 +1,8 @@
 from random import randint
 
 from ..color import HSV
-from ..dudek.HelperFunctions import turn_left, turn_right, randColor, maxColor
-from ..dudek.triangle import near_neighbor, get_ring, tri_in_direction, corners, center
+from ..dudek.HelperFunctions import maxColor, randColor, turn_left, turn_right
+from ..dudek.triangle import center, corners, get_ring, near_neighbor, tri_in_direction
 from ..grid import Coordinate, Pyramid
 from . import Show
 
@@ -41,7 +41,7 @@ class Planet:
         self.fade_trails()
 
         for i in range(2):
-            for c in get_ring(self.pos, i): 
+            for c in get_ring(self.pos, i):
                 self.draw_add_trail(self.color, 1 - (0.07 * i), c, self.center)
 
     def move_planet(self):

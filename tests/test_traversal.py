@@ -13,8 +13,7 @@ def test_left_to_right():
     assert sequence == [[(1, 0)], [(0, 0), (1, 1)], [(1, 2)]]
 
     sequence = list(traversal.left_to_right(geom(3)))
-    assert sequence == [[(2, 0)], [(1, 0), (2, 1)], [
-        (0, 0), (1, 1), (2, 2)], [(1, 2), (2, 3)], [(2, 4)]]
+    assert sequence == [[(2, 0)], [(1, 0), (2, 1)], [(0, 0), (1, 1), (2, 2)], [(1, 2), (2, 3)], [(2, 4)]]
 
 
 def test_right_to_left():

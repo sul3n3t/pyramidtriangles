@@ -1,4 +1,5 @@
 """Tests the JSON endpoints which the web page uses."""
+
 import json
 import queue
 import time
@@ -40,8 +41,16 @@ class WebApiTest(web_case.WebCase):
         return json.loads(self.body) if status == 200 else None
 
     def test_status_brightness_speed(self):
-        status_queue.put(Status(show='Warp', show_start_time=time.perf_counter(), max_show_time=60,
-                                brightness_scale=0.5, speed_scale=2.0, knobs=[]))
+        status_queue.put(
+            Status(
+                show='Warp',
+                show_start_time=time.perf_counter(),
+                max_show_time=60,
+                brightness_scale=0.5,
+                speed_scale=2.0,
+                knobs=[],
+            )
+        )
         status = self.request('GET', '/status')
         assert status['show'] == 'Warp'
         assert 55 <= status['seconds_remaining'] <= 60
@@ -56,8 +65,15 @@ class WebApiTest(web_case.WebCase):
         assert command_queue.get_nowait() == SpeedCmd(1.5)
 
     def test_missing_parameters(self):
-        for method, url in [('POST', '/brightness'), ('POST', '/speed'), ('POST', '/cycle_time'), ('POST', '/shows'),
-                            ('POST', '/show_knob'), ('POST', '/playlist'), ('PUT', '/playlist')]:
+        for method, url in [
+            ('POST', '/brightness'),
+            ('POST', '/speed'),
+            ('POST', '/cycle_time'),
+            ('POST', '/shows'),
+            ('POST', '/show_knob'),
+            ('POST', '/playlist'),
+            ('PUT', '/playlist'),
+        ]:
             self.request(method, url, {}, status=400)
         assert command_queue.empty()
 
@@ -98,16 +114,20 @@ class WebApiTest(web_case.WebCase):
         self.request('POST', '/show_knob', {'show': 'ColorPulse', 'name': 'Steps', 'value': 5})
         assert command_queue.get_nowait() == ShowKnobCmd(show='ColorPulse', name='Steps', value=5)
 
-        self.request('POST', '/show_knob',
-                     {'show': 'Warp', 'name': 'Base Color', 'value': {'h': 0.5, 's': 1.0, 'v': 1.0}})
+        self.request(
+            'POST', '/show_knob', {'show': 'Warp', 'name': 'Base Color', 'value': {'h': 0.5, 's': 1.0, 'v': 1.0}}
+        )
         assert command_queue.get_nowait().value.hsv == (0.5, 1.0, 1.0)
 
         # the color picker sends a null hue for black, white and grays
-        self.request('POST', '/show_knob',
-                     {'show': 'Warp', 'name': 'Base Color', 'value': {'h': None, 's': 0, 'v': 1}})
+        self.request('POST', '/show_knob', {'show': 'Warp', 'name': 'Base Color', 'value': {'h': None, 's': 0, 'v': 1}})
         assert command_queue.get_nowait().value.hsv == (0, 0, 1)
 
         self.request('POST', '/show_knob', {'show': 'Warp', 'name': 'Base Color', 'value': {'h': 0.5}}, status=400)
-        self.request('POST', '/show_knob',
-                     {'show': 'Warp', 'name': 'Base Color', 'value': {'h': 1.5, 's': 1, 'v': 1}}, status=400)
+        self.request(
+            'POST',
+            '/show_knob',
+            {'show': 'Warp', 'name': 'Base Color', 'value': {'h': 1.5, 's': 1, 'v': 1}},
+            status=400,
+        )
         assert command_queue.empty()

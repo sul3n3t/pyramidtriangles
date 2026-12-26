@@ -4,21 +4,21 @@ All shows are contained in this directory/package.
 All shows should inherit from Show (below), which automatically registers
 shows and provides some default functionality.
 """
+
 import importlib
-from logging import getLogger
 import queue
 from abc import ABC, abstractmethod
-from collections.abc import Iterator, Generator, MutableMapping, Iterable, Mapping
+from collections.abc import Generator, Iterable, Iterator, Mapping, MutableMapping
 from dataclasses import dataclass
 from functools import cache
+from logging import getLogger
 from pathlib import Path
 from random import choice
 from typing import cast
 
 from ..color import hsv_from_json
-from ..model import DisplayColor
 from ..grid import Pyramid
-
+from ..model import DisplayColor
 
 logger = getLogger(__name__)
 
@@ -36,12 +36,12 @@ def load_shows() -> list[tuple[str, type[Show]]]:
         try:
             importlib.import_module(f'pyramidtriangles.shows.{name.stem}')
         except ImportError as e:
-            logger.warning(f"failed to import {name}: {e}")
+            logger.warning(f'failed to import {name}: {e}')
 
     return sorted([(cls.__name__, cast(type[Show], cls)) for cls in registry])
 
 
-def random_shows(no_repeat: float = 1/3) -> Iterator[tuple[str, type[Show]]]:
+def random_shows(no_repeat: float = 1 / 3) -> Iterator[tuple[str, type[Show]]]:
     """
     Returns an infinite sequence of randomized shows.
 
@@ -92,8 +92,7 @@ class Show(ABC):
             debug_registry.add(cls)
 
     @abstractmethod
-    def __init__(self, pyramid: Pyramid):
-        ...
+    def __init__(self, pyramid: Pyramid): ...
 
     @property
     def name(self) -> str:
@@ -138,6 +137,7 @@ class ValueKnob:
     """
     Configurable knob for an int or float value.
     """
+
     default: V
     min: V
     max: V
@@ -154,6 +154,7 @@ class HSVKnob:
     """
     Configurable knob for an HSV value.
     """
+
     default: DisplayColor
 
 
@@ -166,6 +167,7 @@ class Knobs(MutableMapping):
     knobs['Current speed']      # Get a knob's current value
     knobs['Chaos factor'] = 11  # Set a knob's value, can be int, float, color
     """
+
     def __init__(self):
         self.queue = queue.Queue()
         # Holds name -> default knob values
@@ -193,7 +195,7 @@ class Knobs(MutableMapping):
                 if isinstance(value, (int, float, DisplayColor)):
                     self.values[name] = value
                 else:
-                    raise TypeError(f"Unexpected knob value type {type(value)}")
+                    raise TypeError(f'Unexpected knob value type {type(value)}')
             except queue.Empty:
                 break
 
@@ -210,7 +212,7 @@ class Knobs(MutableMapping):
         self.knobs.register('Low Saturation', ValueKnob(default=0.8, min=0.0, max=1.0, step=0.05))
         """
         if not name:
-            raise ValueError("Cannot register knob with empty name")
+            raise ValueError('Cannot register knob with empty name')
         if name in self.knobs or name in self.values:
             raise ValueError(f"Knob with name '{name}' already registered")
 
@@ -238,7 +240,7 @@ class Knobs(MutableMapping):
 
         A setting that doesn't fit a knob is logged and skipped, so that a bad one can't stop the show.
         """
-        for (name, value) in settings.items():
+        for name, value in settings.items():
             knob = self.knobs.get(name)
             if isinstance(knob, HSVKnob) and isinstance(value, dict):
                 try:
@@ -286,7 +288,7 @@ class Knobs(MutableMapping):
         Actual JSON encoding is left to cherrypy as part of a larger message.
         """
         ret = []
-        for (name, knob) in self.knobs.items():
+        for name, knob in self.knobs.items():
             knob_type = type(knob).__name__
             if isinstance(knob.default, DisplayColor):
                 hsv = knob.default.hsv

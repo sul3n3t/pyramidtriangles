@@ -1,8 +1,8 @@
 import random as rnd
 
-from . import Show
 from ..color import HSV
 from ..grid import hexagon, pointed_up
+from . import Show
 
 
 class MarchingHexes(Show):

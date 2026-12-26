@@ -1,6 +1,7 @@
 """Runs the real shows, to catch the ones that crash or never light anything."""
-from itertools import islice
+
 import logging
+from itertools import islice, pairwise
 
 import pytest
 
@@ -12,8 +13,9 @@ from .conftest import build_pyramid
 
 FRAMES = 60
 # Tests define shows too, so only use the ones from the package.
-SHOWS = [pytest.param(cls, id=name) for name, cls in load_shows()
-         if cls.__module__.startswith('pyramidtriangles.shows.')]
+SHOWS = [
+    pytest.param(cls, id=name) for name, cls in load_shows() if cls.__module__.startswith('pyramidtriangles.shows.')
+]
 
 
 def play(show, frames):
@@ -56,4 +58,4 @@ def test_random_shows_skips_debug_shows():
 
 def test_random_shows_avoids_recent_repeats():
     names = [name for name, _ in islice(random_shows(), 200)]
-    assert all(a != b for a, b in zip(names, names[1:]))
+    assert all(a != b for a, b in pairwise(names))

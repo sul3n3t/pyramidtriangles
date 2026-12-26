@@ -1,24 +1,24 @@
-from dataclasses import dataclass, astuple
+from dataclasses import astuple, dataclass
 
 from . import blend
 from .space import (
-    RGB,
-    HSV,
-    Lab,
     HCL,
+    HSV,
+    RGB,
     XYZ,
+    Lab,
     LinearRGB,
     hcl_to_lab,
+    hsv_to_rgbw,
+    hsv_to_srgb,
     lab_to_hcl,
     lab_to_xyz,
+    linear_rgb_to_srgb,
+    linear_rgb_to_xyz,
+    srgb_to_hsv,
+    srgb_to_linear_rgb,
     xyz_to_lab,
     xyz_to_linear_rgb,
-    linear_rgb_to_xyz,
-    srgb_to_linear_rgb,
-    linear_rgb_to_srgb,
-    srgb_to_hsv,
-    hsv_to_srgb,
-    hsv_to_rgbw,
 )
 
 
@@ -35,10 +35,10 @@ class Color:
 
     @classmethod
     def from_hex(cls, h: str) -> Color:
-        h = h.removeprefix("#")
+        h = h.removeprefix('#')
         if len(h) == 6:
-            h += "00"
-        return cls(*tuple(int(h[i: i + 2], 16) / 255 for i in range(0, 8, 2)))
+            h += '00'
+        return cls(*tuple(int(h[i : i + 2], 16) / 255 for i in range(0, 8, 2)))
 
     @classmethod
     def from_rgb(cls, rgb: RGB) -> Color:
@@ -75,14 +75,10 @@ class Color:
         return Color(c(self.r), c(self.g), c(self.b), c(self.w))
 
     def blend_lab(self, other: Color, bias: float) -> Color:
-        return Color.from_lab(
-            blend.lab(self.lab, other.lab, bias)
-        )
+        return Color.from_lab(blend.lab(self.lab, other.lab, bias))
 
     def blend(self, other: Color, bias: float) -> Color:
-        return Color.from_hcl(
-            blend.hcl(self.hcl, other.hcl, bias)
-        )
+        return Color.from_hcl(blend.hcl(self.hcl, other.hcl, bias))
 
     @property
     def rgb256(self) -> tuple[int, int, int]:
@@ -91,6 +87,7 @@ class Color:
 
         Used in DisplayColor interface.
         """
+
         def c(v: float) -> int:
             return int(v * 255.0 + 0.5)
 
@@ -130,13 +127,15 @@ class Color:
 
         def c(v: float) -> int:
             return int(v * 255.0 + 0.5)
+
         return c(r), c(g), c(b), c(w)
 
     @property
     def hex(self) -> str:
         def c(v: float) -> int:
             return int(v * 255.0 + 0.5)
-        return f"#{c(self.r):02X}{c(self.g):02X}{c(self.b):02X}{c(self.w):02X}"
+
+        return f'#{c(self.r):02X}{c(self.g):02X}{c(self.b):02X}{c(self.w):02X}'
 
     @property
     def rgb(self) -> RGB:
@@ -168,18 +167,19 @@ class Color:
 
 
 def color(chroma: str | RGB | Lab | HCL | HSV) -> Color:
-    if isinstance(chroma, str):
-        return Color.from_hex(chroma)
-    if isinstance(chroma, HCL):
-        return Color.from_hcl(chroma)
-    elif isinstance(chroma, Lab):
-        return Color.from_lab(chroma)
-    elif isinstance(chroma, RGB):
-        return Color.from_rgb(chroma)
-    elif isinstance(chroma, HSV):
-        return Color.from_hsv(chroma)
-    else:
-        raise TypeError(f"{chroma!r} is not an RGB, Lab, HCL, or HSV color")
+    match chroma:
+        case str():
+            return Color.from_hex(chroma)
+        case HCL():
+            return Color.from_hcl(chroma)
+        case Lab():
+            return Color.from_lab(chroma)
+        case RGB():
+            return Color.from_rgb(chroma)
+        case HSV():
+            return Color.from_hsv(chroma)
+        case _:
+            raise TypeError(f'{chroma!r} is not an RGB, Lab, HCL, or HSV color')
 
 
 def white(w: float) -> Color:

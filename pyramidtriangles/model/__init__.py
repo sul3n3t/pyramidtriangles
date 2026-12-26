@@ -1,8 +1,9 @@
 """
 This package contains models which connect
 """
-from typing import Protocol, runtime_checkable
+
 from collections.abc import Iterable
+from typing import Protocol, runtime_checkable
 
 lazy from ..grid import Address, Cell  # lazy, because grid imports this package
 
@@ -14,6 +15,7 @@ class DisplayColor(Protocol):
 
     Any color type should implement these methods, which are used for display, configuration, and brightness scaling.
     """
+
     @property
     def rgb256(self) -> tuple[int, int, int]:
         """
@@ -49,6 +51,7 @@ class Model(Protocol):
 
     Any model type should implement these methods, which the ShowRunner uses.
     """
+
     brightness: float
 
     def activate(self, cells: Iterable[Cell]) -> None:

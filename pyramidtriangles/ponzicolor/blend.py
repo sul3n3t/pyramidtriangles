@@ -6,8 +6,8 @@ from .space import HCL, Lab
 def hcl(a: HCL, b: HCL, t: float) -> HCL:
     h = _interpolate_angle(a.h, b.h, t)
     c = scale(a.c, b.c, t)
-    l = scale(a.l, b.l, t)
-    return HCL(h, c, l)
+    lightness = scale(a.l, b.l, t)
+    return HCL(h, c, lightness)
 
 
 def lab(a: Lab, b: Lab, t: float) -> Lab:

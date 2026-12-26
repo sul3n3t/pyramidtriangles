@@ -1,10 +1,11 @@
-from . import Show
 from ..color import HSV
 from ..grid import Coordinate, Pyramid
+from . import Show
 
 
 class Roar(Show, disable=True):
     """Simple Demo Show. Move from Top of Triangle To Bottom, lighting each row at a time"""
+
     def __init__(self, pyramid: Pyramid, frame_delay=0.1):
         self.grid = pyramid.panel
         self.frame_delay = frame_delay
@@ -18,8 +19,8 @@ class Roar(Show, disable=True):
         while True:
             hsv = HSV(1.0, 1, 1)
 
-            for y in range(0, 11):
-                for x in range(0, 21):
+            for y in range(11):
+                for x in range(21):
                     coord = Coordinate(x, y)
                     if coord in self.grid:
                         self.grid.set(coord, hsv)
