@@ -27,7 +27,6 @@ class LeftToRight(Show):
                         pix_arr.append([])
                     pix_arr[a_ctr + b_ctr].append(pixel)
                     pixel(hsv)
-                    self.grid.go()
             a_ctr += 4
 
         while True:
@@ -35,7 +34,6 @@ class LeftToRight(Show):
                 for ii in i:
                     logger.debug(ii)
                     ii(hsv)
-                    self.grid.go()
                 yield 0.2
 
                 hsv.h += 0.1
