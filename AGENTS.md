@@ -37,6 +37,9 @@ poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the 
 
 - The default branch only accepts pull requests, and the `test` check (`.github/workflows/python-ci.yml`) must pass.
 - The rule looks for that name. If you rename the `test` job, update the repository's ruleset too.
+- In workflows, pin every GitHub Action to a full commit digest, never a tag or branch, and put the version in a comment:
+  `uses: actions/checkout@<40-character digest>  # v7.0.1`. Look the digest up with `git ls-remote --tags`. If a tag has
+  a second line ending in `^{}`, use that one, because it is the commit.
 
 ## How it fits together
 
