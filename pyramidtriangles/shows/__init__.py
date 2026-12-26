@@ -55,7 +55,7 @@ def random_shows(no_repeat: float = 1/3) -> Iterator[tuple[str, type[Show]]]:
 
     while True:
         (name, cls) = choice(seq)
-        if name not in seen and name not in debug_registry:
+        if name not in seen and cls not in debug_registry:
             seen.append(name)
             if len(seen) >= no_repeat * len(seq):
                 seen.pop(0)

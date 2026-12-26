@@ -20,6 +20,9 @@ from .playlist import Playlist
 
 logger = getLogger(__name__)
 
+# Pause before starting another show after a failure, so a broken show can't spin the loop.
+FAILURE_PAUSE = 1.0  # seconds
+
 
 def make_interpolator():
     low_interp = util.make_interpolator(0.0, 0.5, 2.0, 1.0)
@@ -51,8 +54,7 @@ class ShowRunner(Thread):
                  command_queue: Queue,
                  status_queue: Queue,
                  shutdown: Event,
-                 max_showtime: int,
-                 fail_hard: bool):
+                 max_showtime: int):
         # Set thread name
         super(ShowRunner, self).__init__(name=type(self).__name__)
 
@@ -61,7 +63,6 @@ class ShowRunner(Thread):
         self.status_queue = status_queue
         self.shutdown = shutdown
         self.__max_show_time = max_showtime
-        self.fail_hard = fail_hard
 
         # default settings
         self.__brightness_scale = 1.0
@@ -114,7 +115,12 @@ class ShowRunner(Thread):
                 msgs.append(self.command_queue.get_nowait())
             except Empty:
                 break
-        [self._process_command(cmd) for cmd in msgs]
+        for cmd in msgs:
+            try:
+                self._process_command(cmd)
+            except Exception:
+                # A bad command shouldn't interrupt the running show, or drop the commands after it.
+                logger.exception('failed to process command: %s', cmd)
 
     def _process_command(self, msg):
         if isinstance(msg, ClearCmd):
@@ -207,10 +213,30 @@ class ShowRunner(Thread):
         except StopIteration:
             return None
 
+    def _recover(self):
+        """
+        Starts another show after a failure, retrying until one starts or shutdown is triggered.
+
+        Commands are still handled in between, so that a working show can be picked from the web page.
+        """
+        failed_show = self.show
+        while not self.shutdown.wait(FAILURE_PAUSE):
+            self.process_command_queue()
+            if self.show is not failed_show:
+                return  # a command started another show
+            try:
+                self.next_show()
+                return
+            except Exception:
+                logger.exception('failed to start next show')
+
     def run(self):
-        if not self.show or not self.framegen:
-            logger.info("Next Next Next")
-            self.next_show()
+        if not self.show:
+            try:
+                self.next_show()
+            except Exception:
+                logger.exception('failed to start first show')
+                self._recover()
 
         # Loops until the shutdown event is triggered
         while not self.shutdown.is_set():
@@ -232,13 +258,10 @@ class ShowRunner(Thread):
                     logger.info("show is out of frames, waiting...")
                     self.shutdown.wait(2)
                     self.next_show()
-            except KeyboardInterrupt:
-                raise
             except Exception:
-                logger.exception('unexpected exception in show loop while running %s', self.show.name)
-                if self.fail_hard:
-                    raise
-                self.next_show()
+                name = self.show.name if self.show else None
+                logger.exception('unexpected exception in show loop while running %s', name)
+                self._recover()
 
     @property
     def max_show_time(self) -> int:

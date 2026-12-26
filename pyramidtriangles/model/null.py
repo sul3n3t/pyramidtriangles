@@ -10,8 +10,10 @@ class NullModel:
 
     Useful for initializing a Show that does nothing, developing a web UI, and tests.
     """
+    brightness: float = 1.0
+
     def __repr__(self):
-        return self.__name__
+        return type(self).__name__
 
     def set(self, cell: 'Cell', addr: 'Address', color: DisplayColor) -> None:
         ...

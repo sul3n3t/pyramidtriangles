@@ -35,7 +35,7 @@ class CycleHSV(Show):
             self.grid.clear()
             yield 3.0
 
-            ca = hsv(0.0, 0.0, 1.0, False)
+            ca = hsv(0.0, 0.0, 1.0)
 
             while ca.s < 1.0:
                 ca.s += 0.0008

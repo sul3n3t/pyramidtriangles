@@ -2,7 +2,7 @@
 
 Codebase to drive pyramid triangle art.
 
-![Build Status](https://travis-ci.com/pyramidscheme/pyramidtriangles.svg?branch=master)
+[AGENTS.md](AGENTS.md) describes how the code fits together, how to write and test a show, and what is known to be broken.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ The build script will install Poetry if needed. Poetry will then download python
 
 First, check out the repository:
 
-    git clone git@github.com:pyramidscheme/pyramidtriangles.git
+    git clone git@github.com:sul3n3t/pyramidtriangles.git
 
 The simulator lives in the `Simulators/TriangleSimulator/` directory.  Open the file `TriangleSimulator.pde` in
 Processing, and run it.
@@ -55,34 +55,19 @@ You can also choose which show is running through the web interface:
 
 ## Writing Shows
 
-See the files in `doc/`
+See [AGENTS.md](AGENTS.md#writing-a-show) and the existing shows in `pyramidtriangles/shows/`.
 
-## OSC Control
+## Running the tests
 
-Lighting can be controlled wirelessly over OSC. We're using [TouchOSC](http://hexler.net/software/touchosc), which is
-available for [iOS](https://itunes.apple.com/app/touchosc/id288120394) and
-[Android](https://play.google.com/store/apps/details?id=net.hexler.touchosc_a).  (It costs $4.99, but it's worth it,
-we promise!)
-
-You'll need to install the app on your phone or tablet, then install a layout.
-
-	1. Download the TouchOSC Editor from the TouchOSC page (scroll down to 'Downloads') 
-	2. Open the show control layout from the baaahs repository (misc/ShowControl.touchosc)
-	3. Click 'Sync' in the TouchOSC Editor menubar and follow the on-screen instructions
-
-For more details on controlling shows with OSC, check the 'doc' directory in this repository.
+    poetry run python -m pytest tests/
 
 ## Hardware Support
 
-Communicating with the hardware requires [OLA.](https://www.openlighting.org/ola/)
+The software sends sACN (DMX over ethernet) straight to the LED controllers, so OLA is no longer needed. The computer must
+be on the same network as the controllers. An address starting with `192.168.0` is found automatically. For any other,
+use `--bind`:
 
-OS X:
-
-    brew install ola
-
-Debian / Ubuntu:
-
-    sudo apt-get install ola ola-python ola-rdm-tests
+    poetry run python go_tri.py --bind 192.168.0.2
 
 ## Generate python documentation
 
@@ -99,6 +84,8 @@ Credit to Mostly Greg Brown, and a bit to JEM for writing the original codebase 
 the [BAAAHS panel controlling s/w](https://bitbucket.org/grgbrn/baaahs2014/src/default/)
 
 ## Actually Running The Thing w/ DMXking LeDMX4pro
+
+**Out of date:** these notes are from when the software used OLA. They are kept for the network and controller details.
 
 -2)Connect your DMX4pro to a network that looks like it's configured network (console does not seem to be able to re-set the IP).  192.168.0.*, 255.255.255.0, 192.168.0.254
 -1)Power the DMX4pro on

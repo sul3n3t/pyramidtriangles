@@ -20,7 +20,7 @@ class TwoHexes(Show):
             self.grid.clear()
 
             h1_c = 0
-            h2_c = self.grid.geom.row_length(11)-1
+            h2_c = self.grid.geom.row_length(10)-1
 
             for i in range(1, 12):
                 self.grid.clear()

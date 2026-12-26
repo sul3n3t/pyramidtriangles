@@ -3,9 +3,11 @@
 export PATH="/home/pi/.pyenv/bin:$PATH"
 eval "$(pyenv init -)"
 eval "$(pyenv virtualenv-init -)"
-source "/home/pi/.poetry/env"
+# build.sh installs Poetry in ~/.local/bin. Older versions of it used ~/.poetry.
+[ -f "/home/pi/.poetry/env" ] && source "/home/pi/.poetry/env"
+export PATH="/home/pi/.local/bin:$PATH"
 
 cd /opt/pyramid/triangles
 pyenv local
 
-exec poetry run python go_tri.py --bind 192.168.0.2 --fail-hard
+exec poetry run python go_tri.py --bind 192.168.0.2

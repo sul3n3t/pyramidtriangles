@@ -49,8 +49,7 @@ class TriangleServer:
             command_queue=self.command_queue,
             status_queue=self.status_queue,
             shutdown=self.shutdown,
-            max_showtime=args.max_time,
-            fail_hard=args.fail_hard)
+            max_showtime=args.max_time)
 
         self.osc_listener = threading.Thread(target=osc_serve.create_server, args=(self.shutdown, self.command_queue))
 
@@ -132,7 +131,7 @@ if __name__ == '__main__':
     parser.add_argument('--panels', action='store_true', help='Show face and panel attributes')
     parser.add_argument('shows', metavar='show_name', type=str, nargs='*', help='name of show (or shows) to run')
     parser.add_argument('--fail-hard', action='store_true',
-                        help="For production runs, when shows fail, the show runner moves to the next show")
+                        help='Deprecated, has no effect. The show runner always moves to the next show when a show fails')
 
     args = parser.parse_args()
 
