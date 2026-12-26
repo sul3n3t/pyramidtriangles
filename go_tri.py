@@ -130,8 +130,8 @@ if __name__ == '__main__':
     parser.add_argument('--list', action='store_true', help='List available shows')
     parser.add_argument('--panels', action='store_true', help='Show face and panel attributes')
     parser.add_argument('shows', metavar='show_name', type=str, nargs='*', help='name of show (or shows) to run')
-    parser.add_argument('--fail-hard', action='store_true',
-                        help='Deprecated, has no effect. The show runner always moves to the next show when a show fails')
+    parser.add_argument('--fail-hard', action='store_true', deprecated=True,
+                        help='Has no effect. The show runner always moves to the next show when a show fails')
 
     args = parser.parse_args()
 

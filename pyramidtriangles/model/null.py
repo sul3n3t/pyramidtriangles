@@ -1,7 +1,7 @@
-from __future__ import annotations
 from collections.abc import Iterable
 
 from . import DisplayColor
+lazy from ..grid import Address, Cell  # lazy, because grid imports this package
 
 
 class NullModel:
@@ -15,13 +15,13 @@ class NullModel:
     def __repr__(self):
         return type(self).__name__
 
-    def set(self, cell: 'Cell', addr: 'Address', color: DisplayColor) -> None:
+    def set(self, cell: Cell, addr: Address, color: DisplayColor) -> None:
         ...
 
     def go(self) -> None:
         ...
 
-    def activate(self, cells: Iterable['Cell']) -> None:
+    def activate(self, cells: Iterable[Cell]) -> None:
         ...
 
     def stop(self) -> None:

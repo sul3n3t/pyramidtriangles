@@ -1,7 +1,6 @@
-from __future__ import annotations
 from collections.abc import Iterable, MutableMapping
 from itertools import chain
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 from ..model import Model
 from .cell import Cell, Orientation
@@ -178,7 +177,7 @@ class Face(Grid):
     def cells(self) -> list[Cell]:
         return list(self._cells.values())
 
-    def _cell(self, coordinate: Coordinate) -> Optional[Cell]:
+    def _cell(self, coordinate: Coordinate) -> Cell | None:
         return self._cells.get(coordinate)
 
     @property

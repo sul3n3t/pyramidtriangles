@@ -51,7 +51,7 @@ class Triangle:
         self.init_frames()
 
     def __repr__(self):
-        return "Triangles(%s)" % self.model
+        return f"Triangles({self.model})"
 
     def all_cells(self):
         """Return the list of all valid coords"""

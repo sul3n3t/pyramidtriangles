@@ -1,6 +1,5 @@
-from __future__ import annotations
 from collections.abc import Sequence
-from itertools import islice
+from itertools import pairwise
 
 from .color import Color
 
@@ -28,7 +27,7 @@ class Scale:
         if t < 0.0 or t > 1.0:
             raise ValueError(f"Scale must be called with 0 ≤ t ≤ 1, not {t}.")
 
-        for (c1, p1), (c2, p2) in zip(self.points, islice(self.points, 1, None)):
+        for (c1, p1), (c2, p2) in pairwise(self.points):
             if p1 <= t <= p2:
                 bias = (t - p1) / (p2 - p1)
                 return c1.blend(c2, bias).clamp()

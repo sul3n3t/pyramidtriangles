@@ -16,9 +16,8 @@ Geometry(origin,rows) is a conceptual geometry that can represent either a singl
 a larger side of the pyramid. A side of the pyramid contains multiple triangles with empty space
 between them.
 """
-from __future__ import annotations
 from functools import lru_cache
-from typing import NamedTuple, Union
+from typing import NamedTuple
 
 
 class Position(NamedTuple):
@@ -51,7 +50,7 @@ class Position(NamedTuple):
 
     def __add__(self, other: Position) -> Position:
         if not isinstance(other, Position):
-            raise TypeError('invalid: %r + %r' % (self, other))
+            raise TypeError(f'invalid: {self!r} + {other!r}')
 
         return Position(self.row + other.row, self.col + other.col)
 
@@ -165,7 +164,7 @@ class Geometry(NamedTuple):
     origin: Coordinate  # bottom-leftmost cell coordinate
     rows: int
 
-    def __contains__(self, loc: Union[Coordinate, Position]) -> bool:
+    def __contains__(self, loc: Coordinate | Position) -> bool:
         """
         Returns if a Coordinate or Position fits within the geometry.
 

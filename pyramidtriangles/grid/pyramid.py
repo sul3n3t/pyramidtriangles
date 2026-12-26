@@ -16,9 +16,7 @@ first_face = pyramid.faces[0]
 # Then access the first actual triangle panel on the first face, again with no data mirrored
 first_panel = first_face.panels[0]
 """
-from __future__ import annotations
 from collections.abc import Iterable, Iterator
-from typing import Optional
 
 from ..color import HSV
 from ..model import Model, DisplayColor
@@ -165,7 +163,7 @@ class PanelReplicator(Grid):
                 for cell in self._exemplar_face.cells
                 if cell.coordinate in self._exemplar_panel_geom]
 
-    def _cell(self, coordinate: Coordinate) -> Optional[Cell]:
+    def _cell(self, coordinate: Coordinate) -> Cell | None:
         if coordinate not in self.geom:
             return None
 
@@ -212,7 +210,7 @@ class FaceReplicator(Grid):
     def cells(self) -> list[Cell]:
         return self.primary.cells
 
-    def _cell(self, coordinate: Coordinate) -> Optional[Cell]:
+    def _cell(self, coordinate: Coordinate) -> Cell | None:
         return self.primary._cell(coordinate)
 
 

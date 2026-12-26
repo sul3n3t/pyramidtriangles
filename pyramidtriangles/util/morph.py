@@ -80,12 +80,6 @@ def hsv_transition(h1, h2, steps=20, wrap=False):
             step_size *= -1
         return frange(h1, h2, step_size)
 
-def pairwise(iterable): # from the itertools documentation
-    "s -> (s0,s1), (s1,s2), (s2, s3), ..."
-    a, b = itertools.tee(iterable)
-    next(b, None)
-    return zip(a, b)
-
 def color_transition(start_color, end_color, steps=20):
     """    
     Takes two Color objects and produce a sequence of colors that
@@ -116,7 +110,7 @@ def multistep_color_transition(color_list, steps=20, continuous=False):
     if continuous and color_list[0] != color_list[-1]:
         # smooth things out with a transition back to the first color
         color_list.append(color_list[0])
-    transitions = [color_transition(a, b, steps) for (a, b) in pairwise(color_list)]
+    transitions = [color_transition(a, b, steps) for (a, b) in itertools.pairwise(color_list)]
     chain = itertools.chain.from_iterable(transitions)
     if continuous:
         chain = itertools.cycle(chain)

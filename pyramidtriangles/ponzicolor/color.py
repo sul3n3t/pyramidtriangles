@@ -1,6 +1,4 @@
-from __future__ import annotations
 from dataclasses import dataclass, astuple
-from typing import Union
 
 from . import blend
 from .space import (
@@ -37,8 +35,7 @@ class Color:
 
     @classmethod
     def from_hex(cls, h: str) -> Color:
-        if h.startswith("#"):
-            h = h[1:]
+        h = h.removeprefix("#")
         if len(h) == 6:
             h += "00"
         return cls(*tuple(int(h[i: i + 2], 16) / 255 for i in range(0, 8, 2)))
@@ -139,7 +136,7 @@ class Color:
     def hex(self) -> str:
         def c(v: float) -> int:
             return int(v * 255.0 + 0.5)
-        return "#%02X%02X%02X%02X" % (c(self.r), c(self.g), c(self.b), c(self.w))
+        return f"#{c(self.r):02X}{c(self.g):02X}{c(self.b):02X}{c(self.w):02X}"
 
     @property
     def rgb(self) -> RGB:
@@ -170,7 +167,7 @@ class Color:
         return self.hcl.h
 
 
-def color(chroma: Union[str, RGB, Lab, HCL, HSV]) -> Color:
+def color(chroma: str | RGB | Lab | HCL | HSV) -> Color:
     if isinstance(chroma, str):
         return Color.from_hex(chroma)
     if isinstance(chroma, HCL):
@@ -182,7 +179,7 @@ def color(chroma: Union[str, RGB, Lab, HCL, HSV]) -> Color:
     elif isinstance(chroma, HSV):
         return Color.from_hsv(chroma)
     else:
-        raise TypeError("%r is not an RGB, Lab, HCL, or HSV color" % (chroma,))
+        raise TypeError(f"{chroma!r} is not an RGB, Lab, HCL, or HSV color")
 
 
 def white(w: float) -> Color:

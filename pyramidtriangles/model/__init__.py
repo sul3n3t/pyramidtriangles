@@ -1,9 +1,10 @@
 """
 This package contains models which connect
 """
-from __future__ import annotations
 from typing import Protocol, runtime_checkable
 from collections.abc import Iterable
+
+lazy from ..grid import Address, Cell  # lazy, because grid imports this package
 
 
 @runtime_checkable
@@ -50,7 +51,7 @@ class Model(Protocol):
     """
     brightness: float
 
-    def activate(self, cells: Iterable['Cell']) -> None:
+    def activate(self, cells: Iterable[Cell]) -> None:
         """Called after Pyramid initialization."""
         ...
 
@@ -58,7 +59,7 @@ class Model(Protocol):
         """Stop model and cleanup resources."""
         ...
 
-    def set(self, cell: 'Cell', addr: 'Address', color: DisplayColor) -> None:
+    def set(self, cell: Cell, addr: Address, color: DisplayColor) -> None:
         """
         Set one pixel to a particular color.
 
