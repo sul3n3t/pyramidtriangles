@@ -103,7 +103,7 @@ def get_color_info(hue):
     if 334 <= hue <= 360:
         hue -= 360
 
-    for name, color in list(COLOR_DICT.items()):
+    for color in COLOR_DICT.values():
         if color.hue_range and hue >= color.hue_range[0] and hue <= color.hue_range[1]:
             return color
 
@@ -128,9 +128,8 @@ def get_hue_range(cin):
         if 0 > i > 360:
             return (i, i)
 
-    if isinstance(cin, str):
-        if cin in COLOR_DICT:
-            return COLOR_DICT[cin].hue_range
+    if isinstance(cin, str) and cin in COLOR_DICT:
+        return COLOR_DICT[cin].hue_range
 
     return (0, 360)
 

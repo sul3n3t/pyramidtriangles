@@ -21,11 +21,11 @@ class RainDrop:
             self.tri.set(Coordinate(*self.coord), color)
 
     def move(self, dir):
-        for i in range(2):  # Prevents back+forth flicker of drops
+        for _ in range(2):  # Prevents back+forth flicker of drops
             self.coord = tri_nextdoor(self.coord, dir)
 
     def hit_ground(self, ground_level):
-        x, y = self.coord
+        _x, y = self.coord
         return y < ground_level
 
 
@@ -43,7 +43,7 @@ class Rain(Show, disable=True):
         while True:
             self.tri.clear()
 
-            for i in range(self.freq):  # just a repeat loop to generate a lot of raindrop
+            for _ in range(self.freq):  # just a repeat loop to generate a lot of raindrop
                 raindrop = RainDrop(self.tri, choice(self.possible_starts))
                 self.raindrops.append(raindrop)
 
@@ -73,12 +73,11 @@ class Rain(Show, disable=True):
 
     @staticmethod
     def get_ground_level():
-        min_y, max_y = min_max_row()
+        min_y, _max_y = min_max_row()
         return min_y
 
     @staticmethod
     def get_possible_starts():
         min_x, max_x = min_max_column()
-        min_y, max_y = min_max_row()
-        possible_starts = [(x, max_y) for x in range(min_x - TRI_GEN, max_x + TRI_GEN)]
-        return possible_starts
+        _min_y, max_y = min_max_row()
+        return [(x, max_y) for x in range(min_x - TRI_GEN, max_x + TRI_GEN)]

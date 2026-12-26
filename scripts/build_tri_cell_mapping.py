@@ -21,7 +21,7 @@ for row in ds:
     d = ds[row][2]  # down cell counter
 
     is_up = True
-    for cell in range(1, n_cells + 1):
+    for _ in range(1, n_cells + 1):
         if is_up:
             print(f'{curr_cell}: [{u},{u + 1},{u + 2},{u + 3},{u + 4},{u + 5},{u + 6},{u + 7}],')
             is_up = False

@@ -15,7 +15,7 @@ class Sparkles(Show):
 
     def next_frame(self):
 
-        for i in range(self.spark_num):
+        for _ in range(self.spark_num):
             self.add_new_sparkle()
 
         while True:

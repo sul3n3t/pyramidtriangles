@@ -25,25 +25,24 @@ class MovingPyramids(Show, disable=True):
             yield self.speed
 
     def draw_inset_triangles(self):
-        for i, corner in enumerate(all_left_corners()):
+        for left_corner in all_left_corners():
             x = self.get_offset(12, self.time * 2)
-            corner = tri_in_direction(corner, 0, x)
+            corner = tri_in_direction(left_corner, 0, x)
 
-            for j, triangle in enumerate(inset_triangles(corner, 12 - x)):
+            for triangle in inset_triangles(corner, 12 - x):
                 for p in triangle:
                     color = HSV(0.2, 1, 1)
                     self.tri.set(Coordinate(*p), color)
                 # self.tri.set(map(lambda pair: Coordinate(*pair), triangle), wheel(color))
 
-        for i, corner in enumerate(all_center_corners()):
+        for center_corner in all_center_corners():
             x = self.get_offset(12, self.time * 2)
-            corner = self.push_down_one(tri_in_direction(corner, 3, x - 2))
+            corner = self.push_down_one(tri_in_direction(center_corner, 3, x - 2))
 
-            for j, triangle in enumerate(inset_triangles(corner, x)):
-                # color = self.color + (j * 80) + (i * 200)
+            for triangle in inset_triangles(corner, x):
                 color = self.color
                 color.s += 0.2
-                self.tri.set(map(lambda pair: Coordinate(*pair), triangle), color)
+                self.tri.set((Coordinate(*pair) for pair in triangle), color)
 
     @staticmethod
     def push_down_one(coord):

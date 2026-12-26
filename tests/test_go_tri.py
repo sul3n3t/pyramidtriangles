@@ -11,6 +11,7 @@ def test_list_shows():
         capture_output=True,
         text=True,
         timeout=30,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     assert 'Warp' in result.stderr

@@ -12,6 +12,8 @@ from .geom import Address, Coordinate, Geometry, Position
 
 logger = getLogger(__name__)
 
+BLACK = HSV(0, 0, 0)
+
 type Location = Coordinate | Position
 type Query = Callable[..., Iterable[Cell]]
 type Selector = Location | Cell | Iterable[Cell] | Query
@@ -159,7 +161,7 @@ class Grid(Mapping[Location, Cell]):
         for pixel in self.pixels(sel):
             pixel.set(color)
 
-    def clear(self, color: DisplayColor = HSV(0, 0, 0)):
+    def clear(self, color: DisplayColor = BLACK):
         self.set(self.cells, color)
         self.go()
 

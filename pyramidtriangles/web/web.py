@@ -339,7 +339,7 @@ class ShowKnob:
             try:
                 value = hsv_from_json(value)
             except ValueError as e:
-                raise cherrypy.HTTPError(400, str(e))
+                raise cherrypy.HTTPError(400, str(e)) from e
 
         self.queue.put_nowait(ShowKnobCmd(show=data['show'], name=data['name'], value=value))
 

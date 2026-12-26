@@ -18,12 +18,10 @@ class LeftToRightAndBack(Show):
         for points in traversal.left_to_right(self.grid.geom):
             for pos in points:
                 cell_pixels = self.grid.pixels(pos, Direction.LEFT_TO_RIGHT)
-                b_ctr = 0
-                for pixel in cell_pixels:
+                for b_ctr, pixel in enumerate(cell_pixels):
                     if len(pix_arr) <= a_ctr + b_ctr:
                         pix_arr.append([])
                     pix_arr[a_ctr + b_ctr].append(pixel)
-                    b_ctr += 1
             a_ctr += 4
         self.grid.clear()
 

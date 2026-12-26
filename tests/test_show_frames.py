@@ -1,7 +1,7 @@
 """Runs the real shows, to catch the ones that crash or never light anything."""
 
 import logging
-from itertools import islice
+from itertools import islice, pairwise
 
 import pytest
 
@@ -58,4 +58,4 @@ def test_random_shows_skips_debug_shows():
 
 def test_random_shows_avoids_recent_repeats():
     names = [name for name, _ in islice(random_shows(), 200)]
-    assert all(a != b for a, b in zip(names, names[1:]))
+    assert all(a != b for a, b in pairwise(names))

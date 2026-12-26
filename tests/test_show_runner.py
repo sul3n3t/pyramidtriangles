@@ -290,6 +290,6 @@ def test_shutdown_stops_thread(runner):
     assert not runner.is_alive()
 
 
-@pytest.mark.parametrize('value, expected', [(0.0, 2.0), (0.25, 1.5), (0.5, 1.0), (1.0, 0.5)])
+@pytest.mark.parametrize(('value', 'expected'), [(0.0, 2.0), (0.25, 1.5), (0.5, 1.0), (1.0, 0.5)])
 def test_speed_interpolation(value, expected):
     assert speed_interpolation(value) == pytest.approx(expected)

@@ -63,8 +63,9 @@ class sACN:
                 channels[addr.offset + i] = c
             except IndexError:
                 raise IndexError(
-                    f'internal error in sACN model; failed to assign to universe {addr.universe.id}, address {addr.offset}'
-                )
+                    f'internal error in sACN model; failed to assign to universe {addr.universe.id}, '
+                    f'address {addr.offset}'
+                ) from None
 
     def go(self):
         """

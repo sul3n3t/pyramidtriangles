@@ -146,7 +146,7 @@ def test_simultaneous_settings_are_all_kept(playlist):
     names = [f'Knob {i}' for i in range(THREADS)]
     for _ in range(ROUNDS):
         entry = playlist.append('Show 1')
-        run_together(*[lambda name=name: playlist.update_settings(entry, {name: 1}) for name in names])
+        run_together(*[lambda entry=entry, name=name: playlist.update_settings(entry, {name: 1}) for name in names])
         assert set(playlist.get_settings(entry)) == set(names)
 
 

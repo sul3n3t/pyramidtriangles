@@ -65,7 +65,8 @@ def test_sacn_sends_colors(sacn):
     assert not any(sender[first.universe.id].dmx_data)
 
     sacn.stop()
-    assert not sender.running and not sender.outputs
+    assert not sender.running
+    assert not sender.outputs
 
 
 def test_sacn_rejects_unknown_universe(sacn):

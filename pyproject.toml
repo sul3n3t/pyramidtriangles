@@ -61,6 +61,8 @@ ignore = [
     "PLR0913",
     "PLR0915",
     "PLR0917",
+    "PT013",   # `from pytest import approx` is fine
+    "SIM108",  # an if statement is often clearer than a long `x if y else z`
     "PLR2004", # shows are full of numbers that are only there because they look good
 ]
 
@@ -69,7 +71,7 @@ ignore = [
 
 [tool.ruff.lint.flake8-bugbear]
 # These are immutable, so they are safe as default arguments.
-extend-immutable-calls = ["pyramidtriangles.grid.cell.Address", "pyramidtriangles.grid.cell.Universe"]
+extend-immutable-calls = ["pyramidtriangles.grid.geom.Address", "pyramidtriangles.grid.geom.Universe"]
 
 [tool.ruff.format]
 quote-style = "single"

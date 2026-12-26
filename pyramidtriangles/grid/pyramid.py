@@ -19,12 +19,11 @@ first_panel = first_face.panels[0]
 
 from collections.abc import Iterable, Iterator
 
-from ..color import HSV
 from ..model import DisplayColor, Model
 from .cell import Cell, Direction
 from .face import FULL_FACE_SPEC, Face
 from .geom import Address, Coordinate, Geometry, Universe
-from .grid import Grid, Pixel, Selector
+from .grid import BLACK, Grid, Pixel, Selector
 
 
 class Pyramid:
@@ -120,7 +119,7 @@ class Pyramid:
     def go(self):
         self._model.go()
 
-    def clear(self, color: DisplayColor = HSV(0, 0, 0)):
+    def clear(self, color: DisplayColor = BLACK):
         for face in self.faces:
             face.clear(color)
 

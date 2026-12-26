@@ -22,14 +22,12 @@ class LeftToRight(Show):
 
         for points in left_to_right(self.grid.geom):
             for pos in points:
-                b_ctr = 0
-                for pixel in list(self.grid.pixels(pos)):
+                for b_ctr, pixel in enumerate(self.grid.pixels(pos)):
                     if len(pix_arr) <= a_ctr + b_ctr:
                         pix_arr.append([])
                     pix_arr[a_ctr + b_ctr].append(pixel)
                     pixel(hsv)
                     self.grid.go()
-                    b_ctr += 1
             a_ctr += 4
 
         while True:

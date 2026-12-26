@@ -2,20 +2,12 @@ import sys
 
 import numpy as np
 
-fh = open(sys.argv[1])
-
 arr = []
-ctr = 0
-for i in fh:
-    sl = i.strip().split(',')
-
-    if ctr == 0:
-        pass
-    else:
-        a2 = [sl[1], sl[2], sl[3], sl[4], sl[5], sl[6]]
-        arr.append(a2)
-
-    ctr += 1
+with open(sys.argv[1]) as fh:
+    next(fh, None)  # skip the header
+    for i in fh:
+        sl = i.strip().split(',')
+        arr.append([sl[1], sl[2], sl[3], sl[4], sl[5], sl[6]])
 a = np.array(arr)
 
 

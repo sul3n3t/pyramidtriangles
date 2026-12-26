@@ -121,7 +121,7 @@ class Triangle:
     def get_strip_from_coord(self, coord):
         """pulls the first strip that fits a coordinate"""
         choices = self.cellmap[coord]
-        (strip, fix) = choices[0]
+        strip, _ = choices[0]
         return strip
 
     def add_strips(self, coord_table):
@@ -207,8 +207,7 @@ class Triangle:
 
     def six_mirror(self, coord):
         """Return the six-fold mirror coordinates"""
-        mirrors = sum([[cell, vert_mirror(cell)] for cell in self.mirror_coords(coord)], [])
-        return mirrors
+        return [mirror for cell in self.mirror_coords(coord) for mirror in (cell, vert_mirror(cell))]
 
     def mirror_coords(self, coord):
         """Return the coordinate with its two mirror coordinates"""
@@ -225,9 +224,7 @@ class Triangle:
         strip = self.get_strip_from_coord(coord)
         reduced_coord = reduce_coord(coord, strip)
         rotated_coord = ROTATE_COORD_CLOCK[reduced_coord]
-        expanded_coord = expand_coord(rotated_coord, strip)
-        # print coord, reduced_coord, rotated_coord, expanded_coord
-        return expanded_coord
+        return expand_coord(rotated_coord, strip)
 
 
 ##
@@ -239,7 +236,7 @@ def point_up(coord):
 
 
 def get_big_coord(strip):
-    ((big_x, big_y), corner, direction) = BIG_COORD[strip]
+    ((big_x, big_y), _corner, _direction) = BIG_COORD[strip]
     return big_x, big_y
 
 
@@ -279,7 +276,7 @@ def get_all_func(get_func):
     Iterator over all Triangles
     Function must return a list of coordinates
     """
-    return sum([get_func(tri) for tri in range(NUM_BIG_TRI)], [])
+    return [coord for tri in range(NUM_BIG_TRI) for coord in get_func(tri)]
 
 
 def reduce_coord(coord, strip=0):
@@ -392,7 +389,7 @@ def tri_in_line(coord, direction, distance=0):
     along the distance
     """
     cells = [coord]
-    for i in range(distance):
+    for _ in range(distance):
         coord = tri_nextdoor(coord, direction)
         cells.append(coord)
     return cells
@@ -409,7 +406,7 @@ def tri_in_direction(coord, direction, distance=1):
      4  \/  5
 
     """
-    for i in range(distance):
+    for _ in range(distance):
         coord = tri_nextdoor(coord, direction)
     return coord
 
@@ -465,8 +462,7 @@ def get_adj_cell(coord, center_coord, clock_pos):
 
 def near_neighbor(coord, center_coord):
     """Return the neighbor of coord that is closest to center"""
-    nearest = sorted(neighbors(coord), key=lambda cell: distance(cell, center_coord))[0]
-    return nearest
+    return sorted(neighbors(coord), key=lambda cell: distance(cell, center_coord))[0]
 
 
 def get_ring(center_coord, size):
@@ -476,7 +472,7 @@ def get_ring(center_coord, size):
     t = tri_in_direction(center_coord, 4, size)
     results = []
     for i in range(6):
-        for j in range(size):
+        for _ in range(size):
             results.append(t)
             t = tri_nextdoor(t, i)
     return results

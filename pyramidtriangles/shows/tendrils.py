@@ -1,7 +1,6 @@
 import random
 from logging import getLogger
 
-from ..color import HSV
 from ..grid import Direction, Grid, Position, Pyramid, traversal
 from ..util import choose_random_hsv
 from . import Show
@@ -17,21 +16,11 @@ class Tendrils(Show):
         self.frame_delay = frame_delay
 
     def set_pix(self, xyhsv, col, pix_arr):
-        logger.debug(xyhsv, col)
         try:
-            pixs = pix_arr[xyhsv[0]][xyhsv[1]]
-            if type(pixs) is list():
-                pass
-            else:
-                pixs = [pixs]
-
-            for addr in pixs:
-                if addr is None:
-                    continue  # no pixel at this spot in the triangle
-                logger.debug(addr)
-                logger.debug(xyhsv[0], xyhsv[1], col)
-                #                self.grid._model.set(addr, xyhsv[2])
-                addr(xyhsv[2])
+            pixel = pix_arr[xyhsv[0]][xyhsv[1]]
+            if pixel is not None:  # there isn't a pixel at every spot in the triangle
+                logger.debug('row %s, column %s, step %s: %s', xyhsv[0], xyhsv[1], col, pixel)
+                pixel(xyhsv[2])
 
         except Exception as e:
             logger.exception(e)
@@ -43,12 +32,8 @@ class Tendrils(Show):
 
     def next_frame(self):
         n_rows = self.grid.row_count
-        row_len = 21  # row_length(n_rows)
-        hsv = HSV(0.0, 0.9, 0.5)
 
         pix_rows = 21  # n_rows *  2 -1
-        pix_col = 11 * 8  # upfacing cells * 8 LEDs
-        # This thing is not recognizing pix_col in the first range method...?!?!?
         pix_arr = [[None for i in range(88)] for j in range(pix_rows)]
 
         a_ctr = 0
@@ -56,16 +41,14 @@ class Tendrils(Show):
             for row, col in points:
                 cell = self.grid.select(Position(row=row, col=col))
                 cell_pixels = self.grid.pixels(Position(row=row, col=col), Direction.LEFT_TO_RIGHT)
-                b_ctr = 0
                 y_coord = 19 - (row * 2) + 1
                 if cell[0].is_down:
                     y_coord += 1
-                for pixel in cell_pixels:
+                for b_ctr, pixel in enumerate(cell_pixels):
                     try:
                         pix_arr[y_coord][a_ctr + b_ctr] = pixel
-                    except:
+                    except IndexError:
                         logger.debug('FAILING MAP')
-                    b_ctr += 1
             a_ctr += 4
 
         self.grid.clear()

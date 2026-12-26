@@ -31,9 +31,9 @@ def test_unknown_knob_update_is_ignored(knobs):
 
 
 def test_invalid_registration(knobs):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='already registered'):
         knobs.register('Speed', ValueKnob(default=1, min=0, max=2, step=1))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match='empty name'):
         knobs.register('', ValueKnob(default=1, min=0, max=2, step=1))
 
 
@@ -80,7 +80,7 @@ def test_apply_settings_skips_what_does_not_fit(knobs, settings):
 
 
 @pytest.mark.parametrize(
-    'step, value, expected',
+    ('step', 'value', 'expected'),
     [
         (1, MAX_SIZE * 1000, MAX_SIZE),
         (1, MIN_SIZE - 1, MIN_SIZE),

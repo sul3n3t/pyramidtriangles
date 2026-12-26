@@ -483,7 +483,7 @@ class Color:
         return deepcopy(self)
 
     def _set_hsv(self, hsv: tuple[float, float, float]) -> None:
-        if not len(hsv) == 3 and all([(0.0 <= t <= 1.0) for t in hsv]):
+        if not len(hsv) == 3 and all(0.0 <= t <= 1.0 for t in hsv):
             raise ValueError(f"invalid HSV tuple '{hsv}'")
 
         # converts to a list for component reassignment
@@ -521,13 +521,13 @@ class Color:
     @property
     def hex(self) -> str:
         """returns a hexadecimal string"""
-        return '#%02x%02x%02x' % self.rgb
+        return '#{:02x}{:02x}{:02x}'.format(*self.rgb)
 
     @property
     def hsl(self) -> tuple[int, float, float]:
         """returns an HSL tuple ([0, 360], [0, 1], [0, 1])."""
-        (h, s, l) = hsv_to_hsl(*self.hsv_t)
-        return round(h * 360), s, l
+        (h, s, lightness) = hsv_to_hsl(*self.hsv_t)
+        return round(h * 360), s, lightness
 
     """
     Properties representing individual HSV components

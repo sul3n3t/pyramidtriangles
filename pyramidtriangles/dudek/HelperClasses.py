@@ -192,7 +192,7 @@ class Brick:
         self.change = change
 
     def draw_brick(self):
-        for i in range(int(round(self.length / self.pitch)) + 1):
+        for i in range(round(self.length / self.pitch) + 1):
             pos = (
                 round(self.pos[0] + (i * self.pitch * self.length_x)),
                 round(self.pos[1] + (i * self.pitch * self.length_y)),

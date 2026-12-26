@@ -1,6 +1,7 @@
 """Base class for tests that send requests to the web server."""
 
 import socket
+from typing import ClassVar
 
 from cherrypy.test import helper
 
@@ -14,4 +15,4 @@ def wsgi_server_on_free_port(**conf):
 
 class WebCase(helper.CPWebCase):
     interactive = False
-    available_servers = {'wsgi': wsgi_server_on_free_port}
+    available_servers: ClassVar = {'wsgi': wsgi_server_on_free_port}

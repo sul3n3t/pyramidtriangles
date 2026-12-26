@@ -56,7 +56,7 @@ class Lab:
     Lab is a color in the CIE L*a*b* perceptually-uniform color space.
     """
 
-    l: float
+    l: float  # noqa: E741 - the usual name
     a: float
     b: float
 
@@ -70,7 +70,7 @@ class HCL:
 
     h: float  # hue [0-360)
     c: float  # chroma [0-1]
-    l: float  # luminance [0-1]
+    l: float  # noqa: E741 - luminance [0-1]
 
 
 @dataclass
@@ -170,9 +170,7 @@ def lab_to_hcl(lab: Lab) -> HCL:
     t = 1.0e-4
     h = degrees(atan2(lab.b, lab.a)) % 360.0 if abs(lab.b - lab.a) > t and abs(lab.a) > t else 0.0
     c = sqrt(lab.a**2 + lab.b**2)
-    l = lab.l
-
-    return HCL(h, c, l)
+    return HCL(h, c, lab.l)
 
 
 def lab_to_xyz(lab: Lab, white_ref: XYZ = D65) -> XYZ:

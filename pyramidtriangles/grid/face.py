@@ -146,7 +146,7 @@ class Face(Grid):
 
         # Exclude panels that aren't in the spec
         real_panels = []
-        for row_spec, row_panels in zip(spec, panel_rows):
+        for row_spec, row_panels in zip(spec, panel_rows, strict=True):
             for i, panel in enumerate(row_panels):
                 if i in row_spec:
                     real_panels.append(panel)

@@ -61,14 +61,14 @@ class Playlist:
     @classmethod
     def setup_database(cls) -> None:
         """Needs to be called once to set up the database. Calling it again starts over with an empty playlist."""
-        global _connection
+        global _connection  # noqa: PLW0603 - every Playlist shares one database
         with _lock:
             if _connection is not None:
                 _connection.close()
             _connection = sqlite3.connect(':memory:', check_same_thread=False)
             with _connection:
-                # AUTOINCREMENT never reuses the id of a deleted entry. Otherwise a web page which hasn't refreshed could
-                # change the wrong entry.
+                # AUTOINCREMENT never reuses the id of a deleted entry. Otherwise a web page which hasn't refreshed
+                # could change the wrong entry.
                 _connection.execute("""CREATE TABLE Playlist (
                     id INTEGER PRIMARY KEY AUTOINCREMENT, show TEXT NOT NULL, settings TEXT)""")
                 # 'playing' may be the id of a deleted entry. The playlist carries on from the entry after it.

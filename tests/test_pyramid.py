@@ -77,7 +77,7 @@ def test_clear(pyramid):
     assert not pyramid.face.model.lit_by_universe()
 
 
-@pytest.mark.parametrize('value, expected', [(-1.0, 0.0), (0.5, 0.5), (2.0, 1.0)])
+@pytest.mark.parametrize(('value', 'expected'), [(-1.0, 0.0), (0.5, 0.5), (2.0, 1.0)])
 def test_brightness_is_clamped(pyramid, value, expected):
     pyramid.brightness = value
     assert pyramid.brightness == expected
@@ -89,7 +89,7 @@ def test_hexagon_in_the_middle(pyramid):
     cells = list(pyramid.face.select(hexagon(middle)))
     assert len(set(cells)) == CELLS_IN_HEXAGON
     # each cell shares an edge with the next, all the way around
-    for cell, following in zip(cells, cells[1:] + cells[:1]):
+    for cell, following in zip(cells, cells[1:] + cells[:1], strict=True):
         assert following in pyramid.face.select(edge_neighbors(cell.position))
 
 

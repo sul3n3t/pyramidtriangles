@@ -54,10 +54,7 @@ def inset(distance: int) -> Query:
             if cell.col in (horiz, horiz + 1):
                 return True
             # right side
-            if (row_length - cell.col - 1) in (horiz, horiz + 1):
-                return True
-
-            return False
+            return row_length - cell.col - 1 in (horiz, horiz + 1)
 
         return [cell for cell in grid.cells if at_distance(cell, grid.geom.row_length(cell.row))]
 

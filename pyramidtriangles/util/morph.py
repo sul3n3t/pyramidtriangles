@@ -40,8 +40,7 @@ def frange(start, stop=None, step=1):
 
     frange([start,] stop [, step ])"""
     if stop is None:
-        for x in range(int(ceil(start))):
-            yield x
+        yield from range(ceil(start))
     else:
         # create a generator expression for the index values
         indices = (i for i in range(int((stop - start) / step)))
@@ -97,7 +96,7 @@ def color_transition(start_color, end_color, steps=20):
     s_seq = hsv_transition(s1, s2, steps)
     v_seq = hsv_transition(v1, v2, steps)
 
-    for h, s, v in zip(h_seq, s_seq, v_seq):
+    for h, s, v in zip(h_seq, s_seq, v_seq, strict=False):
         yield HSV(h % 1, s, v)
 
 
