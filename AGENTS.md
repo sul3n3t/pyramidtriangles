@@ -44,6 +44,7 @@ poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the 
   a second line ending in `^{}`, use that one, because it is the commit.
 - Workflows install Poetry from `.github/poetry.txt`, which pins it and its dependencies by hash. To upgrade it, change
   the version in `.github/poetry.in` and run the command at the top of `poetry.txt`.
+- When you commit a generated file, mark it as `linguist-generated` in `.gitattributes`.
 
 ## How it fits together
 
