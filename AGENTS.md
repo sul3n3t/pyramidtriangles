@@ -42,6 +42,8 @@ poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the 
 - In workflows, pin every GitHub Action to a full commit digest, never a tag or branch, and put the version in a comment:
   `uses: actions/checkout@<40-character digest>  # v7.0.1`. Look the digest up with `git ls-remote --tags`. If a tag has
   a second line ending in `^{}`, use that one, because it is the commit.
+- Both workflows install through `.github/actions/install`, which caches Poetry and the dependencies until a lock file
+  changes. To rule out a bad cache, delete it under Actions > Caches and run the job again.
 - Workflows install Poetry from `.github/poetry.txt`, which pins it and its dependencies by hash. To upgrade it, change
   the version in `.github/poetry.in` and run the command at the top of `poetry.txt`.
 - When you commit a generated file, mark it as `linguist-generated` in `.gitattributes`.
