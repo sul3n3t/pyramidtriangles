@@ -111,5 +111,4 @@ Confirm these before relying on them, and delete each one when it is fixed.
   `xfail` test in `tests/test_pyramid.py`.
 - The simulator ignores the brightness setting.
 - Reading or changing the settings of a deleted playlist entry returns an HTTP 500.
-- `model/ola_model.py` and `investigate.py` import code that no longer exists, and can't run.
 - `osc_serve.py` and the web page's JavaScript have no tests.
