@@ -21,6 +21,9 @@ logger = getLogger(__name__)
 # Pause before starting another show after a failure, so a broken show can't spin the loop.
 FAILURE_PAUSE = 1.0  # seconds
 
+# Shortest pause after a frame, for a show that can't keep up. It gives the sender and the web page a turn to run.
+MIN_PAUSE = 0.005  # seconds
+
 
 class ShowRunner(Thread):
     def __init__(self, pyramid: Pyramid, command_queue: Queue, status_queue: Queue, shutdown: Event, max_showtime: int):
@@ -37,6 +40,8 @@ class ShowRunner(Thread):
         self.__brightness_scale = 1.0
         self.__speed_scale = 1.0
         self.show_start_time = 0.0
+        # when the current frame was due, by time.perf_counter()
+        self.frame_due = 0.0
 
         # map of names -> show constructors
         self.shows = dict(load_shows())
@@ -96,6 +101,7 @@ class ShowRunner(Thread):
             case ClearCmd():
                 self.clear()
                 self.shutdown.wait(2.0)
+                self.frame_due = time.perf_counter()  # the show isn't behind, so its next frame gets its full time
             case RunShowCmd(show, entry_id):
                 self.next_show(show, entry_id)
             case RuntimeCmd(runtime):
@@ -168,6 +174,7 @@ class ShowRunner(Thread):
         self.show = show_cls(self.pyramid)
         self.show.knobs.apply_settings(settings)
         self.show_start_time = time.perf_counter()
+        self.frame_due = self.show_start_time
         self.framegen = self.show.next_frame()
         self._send_status()
 
@@ -177,6 +184,17 @@ class ShowRunner(Thread):
             return next(self.framegen)
         except StopIteration:
             return None
+
+    def _pause(self, delay: float):
+        """
+        Waits until the next frame is due, `delay` seconds after this frame was due.
+
+        Drawing time is part of the delay, so it doesn't slow the show down. A show that falls behind carries on from
+        there, and doesn't rush to catch up.
+        """
+        now = time.perf_counter()
+        self.frame_due = max(self.frame_due + delay, now + min(delay, MIN_PAUSE))
+        self.shutdown.wait(self.frame_due - now)  # like time.sleep(), but can be interrupted
 
     def _recover(self):
         """
@@ -211,8 +229,7 @@ class ShowRunner(Thread):
                 delay = self.get_next_frame()
                 self.pyramid.go()
                 if delay:
-                    real_delay = delay / self.speed_scale
-                    self.shutdown.wait(real_delay)  # shutdown.wait() is like time.sleep() but can be interrupted
+                    self._pause(delay / self.speed_scale)
 
                     now = time.perf_counter()
                     elapsed = now - self.show_start_time

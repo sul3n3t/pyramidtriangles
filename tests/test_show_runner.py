@@ -282,6 +282,76 @@ def test_changes_show_after_max_time(runner, playlist):
     wait_for_show(runner, 'Other')
 
 
+class FakeClock:
+    """A clock that only moves when a show draws or the runner waits."""
+
+    def __init__(self):
+        self.now = 100.0
+        self.waits = []
+
+    def perf_counter(self):
+        return self.now
+
+    def wait(self, seconds):
+        self.waits.append(seconds)
+        self.now += seconds
+
+
+@pytest.fixture
+def clock(runner, monkeypatch):
+    clock = FakeClock()
+    monkeypatch.setattr(show_runner.time, 'perf_counter', clock.perf_counter)
+    monkeypatch.setattr(runner.shutdown, 'wait', clock.wait)
+    return clock
+
+
+def run_frames(runner, clock, delay, drawing_times):
+    """Runs one frame for each drawing time, and returns when each was finished."""
+
+    class Slow(Good, disable=True):
+        def next_frame(self):
+            for drawing_time in drawing_times:
+                finished.append(clock.now + drawing_time)
+                clock.now += drawing_time
+                if len(finished) == len(drawing_times):
+                    runner.shutdown.set()
+                yield delay
+
+    finished = []
+    runner.shows['Slow'] = Slow
+    runner.next_show('Slow')
+    runner.run()
+    return finished
+
+
+def test_drawing_time_does_not_slow_the_show(runner, clock):
+    start, delay = clock.now, 0.1
+    drawing_times = [0.03, 0.06, 0.01, 0.03]
+    finished = run_frames(runner, clock, delay, drawing_times)
+    assert finished == pytest.approx([start + i * delay + drawing for i, drawing in enumerate(drawing_times)])
+
+
+def test_late_frame_is_not_followed_by_a_rush(runner, clock):
+    delay, late, quick = 0.1, 0.5, 0.01
+    run_frames(runner, clock, delay, [late, quick, quick])
+    assert clock.waits == pytest.approx([show_runner.MIN_PAUSE, delay - quick, delay - quick])
+
+
+def test_pause_is_never_longer_than_the_delay(runner, clock):
+    delay = show_runner.MIN_PAUSE / 5
+    run_frames(runner, clock, delay, [2 * delay, 2 * delay])
+    assert clock.waits == pytest.approx([delay, delay])
+
+
+def test_frame_after_clearing_gets_its_full_time(runner, clock):
+    delay = 0.1
+    runner.next_show('Good')
+    send(runner, ClearCmd())
+    clock.waits.clear()
+    runner._pause(delay)
+    assert clock.waits == pytest.approx([delay])
+
+
 def test_shutdown_stops_thread(runner):
     runner.start()
     wait_for_show(runner, 'Good')
@@ -291,17 +361,10 @@ def test_shutdown_stops_thread(runner):
 
 
 @pytest.mark.parametrize('speed', [0.5, 1.0, 2.0])
-def test_higher_speed_shortens_the_time_between_frames(runner, monkeypatch, speed):
-    waits = []
-
-    def wait(seconds):
-        waits.append(seconds)
-        runner.shutdown.set()  # stop after one frame
-
-    monkeypatch.setattr(runner.shutdown, 'wait', wait)
+def test_higher_speed_shortens_the_time_between_frames(runner, clock, speed):
     send(runner, SpeedCmd(speed))
-    runner.run()
-    assert waits == [pytest.approx(FRAME_DELAY / speed)]
+    run_frames(runner, clock, FRAME_DELAY, [0.0])
+    assert clock.waits == [pytest.approx(FRAME_DELAY / speed)]
 
 
 def test_status_has_the_values_in_use(runner, playlist):
