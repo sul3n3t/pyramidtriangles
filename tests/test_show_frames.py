@@ -8,6 +8,9 @@ import pytest
 from pyramidtriangles.grid import Face, Pyramid
 from pyramidtriangles.shows import load_shows, random_shows
 from pyramidtriangles.shows.cycle_hsv import CycleHSV
+from pyramidtriangles.shows.gears import Gears
+from pyramidtriangles.shows.strobe import Strobe
+from pyramidtriangles.shows.warp import Warp
 
 from .conftest import build_pyramid
 
@@ -41,6 +44,19 @@ def test_show_on_single_panel(show_cls, pyramid, caplog):
 @pytest.mark.parametrize('show_cls', SHOWS)
 def test_show_on_full_pyramid(show_cls, full_pyramid):
     play(show_cls(full_pyramid), 10)
+
+
+@pytest.mark.parametrize('show_cls', [Gears, Strobe, Warp])
+def test_show_never_sends_a_black_frame(show_cls, pyramid, monkeypatch):
+    """These shows clear the grid at the start of a frame, and used to send that to the lights."""
+    model = pyramid.face.model
+    sent = []
+    monkeypatch.setattr(model, 'go', lambda: sent.append(bool(model.lit_by_universe())))
+
+    for _ in islice(show_cls(pyramid).next_frame(), FRAMES):
+        pyramid.go()  # as the show runner does
+    assert len(sent) >= FRAMES
+    assert all(sent)
 
 
 def test_cycle_hsv_reaches_second_half():

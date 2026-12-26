@@ -77,6 +77,16 @@ def test_clear(pyramid):
     assert not pyramid.face.model.lit_by_universe()
 
 
+def test_only_clearing_the_pyramid_sends(full_pyramid):
+    model = full_pyramid.face.model
+    for grid in (full_pyramid.panel, full_pyramid.face, full_pyramid.faces[0]):
+        grid.clear()
+    assert model.frames == 0
+
+    full_pyramid.clear()
+    assert model.frames == 1
+
+
 @pytest.mark.parametrize(('value', 'expected'), [(-1.0, 0.0), (0.5, 0.5), (2.0, 1.0)])
 def test_brightness_is_clamped(pyramid, value, expected):
     pyramid.brightness = value
