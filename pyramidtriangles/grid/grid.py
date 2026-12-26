@@ -1,6 +1,7 @@
 from __future__ import annotations
 from abc import abstractmethod
 from collections.abc import Callable, Iterator, Iterable, Mapping
+from functools import cached_property
 from itertools import chain
 from logging import getLogger
 from typing import NamedTuple, Optional, Union
@@ -36,6 +37,34 @@ class Pixel(NamedTuple):
 
     def __call__(self, color: DisplayColor):
         self.set(color)
+
+
+class _ConvertedColor:
+    """
+    Remembers a color's converted values, so that setting many pixels to one color converts it only once.
+
+    Only use it within one `Grid.set` call, because colors are mutable and later changes to the original aren't seen.
+    """
+    def __init__(self, color: DisplayColor):
+        self._color = color
+        self._scaled: dict[float, DisplayColor] = {}
+
+    def scale(self, factor: float) -> DisplayColor:
+        if factor not in self._scaled:
+            self._scaled[factor] = _ConvertedColor(self._color.scale(factor))
+        return self._scaled[factor]
+
+    @cached_property
+    def rgb256(self) -> tuple[int, int, int]:
+        return self._color.rgb256
+
+    @cached_property
+    def rgbw256(self) -> tuple[int, int, int, int]:
+        return self._color.rgbw256
+
+    @property
+    def hsv(self) -> tuple[float, float, float]:
+        return self._color.hsv
 
 
 class Grid(Mapping[Location, Cell]):
@@ -127,6 +156,7 @@ class Grid(Mapping[Location, Cell]):
                 yield Pixel(cell, addr, self.model)
 
     def set(self, sel: Selector, color: DisplayColor):
+        color = _ConvertedColor(color)
         for pixel in self.pixels(sel):
             pixel.set(color)
 

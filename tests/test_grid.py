@@ -1,5 +1,6 @@
 from pytest import raises
 
+from pyramidtriangles.color import HSV
 from pyramidtriangles.grid import (
     Position, Geometry, Address, bottom_edge, left_edge, right_edge, vertex_neighbors, edge_neighbors,
     Coordinate, Face, Universe
@@ -98,3 +99,39 @@ def test_build_face():
                                                           Coordinate(22, 22),
                                                           Coordinate(88, 0)]
     assert sorted(p.start.universe.id for p in full.panels) == [1, 12, 23]
+
+
+class CountingColor:
+    """Counts how often its value is converted for output."""
+    def __init__(self, color):
+        self.color = color
+        self.conversions = 0
+
+    def scale(self, factor):
+        self.color = self.color.scale(factor)
+        return self
+
+    @property
+    def rgbw256(self):
+        self.conversions += 1
+        return self.color.rgbw256
+
+
+def test_set_converts_color_once(full_pyramid):
+    """Converting the color again for every pixel made shows several times slower."""
+    color = CountingColor(HSV(0.5, 1.0, 1.0))
+    grid = full_pyramid.panel
+    grid.set(grid.cells, color)
+    assert color.conversions == 1
+
+
+def test_set_uses_current_color_and_brightness(pyramid):
+    grid = pyramid.face
+    cell = grid[Coordinate(0, 0)]
+    color = HSV(0.5, 1.0, 1.0)
+    for value, brightness in [(1.0, 1.0), (0.5, 1.0), (0.5, 0.5)]:
+        color.v = value
+        pyramid.brightness = brightness
+        grid.set(cell, color)
+        expected = HSV(0.5, 1.0, value * brightness).rgbw256
+        assert {grid.model.at(addr) for addr in cell.addresses} == {expected}

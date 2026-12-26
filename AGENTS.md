@@ -18,7 +18,7 @@ Use Python 3.15 and Poetry 1.8 or newer. `sacn` is held at 1.6.0 on purpose. The
 
 ```sh
 ./build.sh                                            # installs Poetry if needed, then the dependencies
-poetry run python -m pytest tests/                    # all tests, about 10 seconds, no hardware or simulator needed
+poetry run python -m pytest tests/                    # all tests, about 6 seconds, no hardware or simulator needed
 poetry run python -m pytest tests/ -k Warp            # one show
 poetry run python go_tri.py --list                    # list the shows
 poetry run python -X dev go_tri.py --simulator Warp   # run one show, needs the simulator to be running already
