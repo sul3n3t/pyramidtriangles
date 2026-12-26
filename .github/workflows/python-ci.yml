@@ -15,7 +15,7 @@ concurrency:
 jobs:
   # The ruleset on the default branch requires a check with this name. Renaming the job blocks every pull request.
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Newer images have no Python 3.9
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
