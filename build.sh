@@ -3,7 +3,8 @@
 if ! hash poetry
 then
   echo "Installing poetry"
-  curl -fsSL https://raw.githubusercontent.com/sdispater/poetry/master/get-poetry.py | python
+  curl -sSL https://install.python-poetry.org | python3 -
+  export PATH="$HOME/.local/bin:$PATH"
 fi
 
 echo "Installing python dependencies with poetry"
