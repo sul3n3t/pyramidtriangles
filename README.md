@@ -72,10 +72,7 @@ use `--bind`:
 ## Generate python documentation
 
 ```sh
-rm -r docs && \
-poetry run pdoc --html --skip-errors --output-dir docs/ pyramidtriangles && \
-mv docs/pyramidtriangles/* docs/ && \
-rmdir docs/pyramidtriangles
+SETUPTOOLS_USE_DISTUTILS=stdlib poetry run pdoc --html --skip-errors --force --output-dir /tmp/docs pyramidtriangles
 ```
 
 ## History
