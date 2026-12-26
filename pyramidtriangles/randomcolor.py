@@ -104,11 +104,11 @@ def get_saturation_range(hue):
         return (0, 100)
 
 def get_hue_range(cin):
-    # XXX what format is this?
-    # returns (hue_min, hue_max)
+    # cin is a hue in degrees [0, 360], or the name of a color. Anything else allows every hue.
+    # returns (hue_min, hue_max) in degrees
     if isinstance(cin, Number):
         i = int(cin)
-        if 0 > i > 360:
+        if 0 <= i <= 360:
             return (i, i)
 
     if isinstance(cin, str):
@@ -181,7 +181,8 @@ def random_color(hue=None, luminosity=None):
     Return a random color, by default a bright and highly
     saturated color.
 
-    'hue' can be: 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'monochrome'
+    'hue' can be: 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'monochrome',
+    or a number of degrees in [0, 360]
     'luminosity' can be: 'bright', 'light', 'dark', 'random'
     """
     h = pick_hue(hue)

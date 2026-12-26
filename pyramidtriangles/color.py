@@ -174,7 +174,8 @@ def rgbw_to_hsv(r: int, g: int, b: int, w: int) -> tuple[float, float, float]:
     if maximal > 0.0:
         saturation = chroma / value
 
-    return hue / 360, saturation, value
+    # A strong color with a lot of white is brighter than HSV can hold. It keeps its hue and saturation, but is dimmer.
+    return hue / 360, saturation, min(value, 1.0)
 
 
 def hsi_to_rgb(hue: float, sat: float, intensity: float) -> tuple[int, int, int]:
@@ -378,7 +379,7 @@ def HSI(hue: int | float, saturation: float, intensity: float) -> Color:
 def RGB(r, g, b) -> Color:
     """Create a new RGB color"""
     for val in [r, g, b]:
-        if not 0 <= val < 256:
+        if not 0 <= val <= 255:
             raise ValueError(f'argument {val} must be in [0, 255]')
 
     return Color(rgb_to_hsv(r, g, b))
@@ -387,7 +388,7 @@ def RGB(r, g, b) -> Color:
 def RGBW(r, g, b, w) -> Color:
     """Create a new RGBW color"""
     for val in [r, g, b, w]:
-        if not 0 <= val < 256:
+        if not 0 <= val <= 255:
             raise ValueError(f'argument {val} must be in [0, 255]')
 
     return Color(rgbw_to_hsv(r, g, b, w))
@@ -471,7 +472,7 @@ class Color:
 
     def __init__(self, hsv: tuple[float, float, float]):
         """
-        Creates a native HSV Color.
+        Creates a native HSV Color. Raises ValueError unless hsv is three values in [0, 1].
         """
         self._set_hsv(hsv)
 
@@ -482,7 +483,7 @@ class Color:
         return deepcopy(self)
 
     def _set_hsv(self, hsv: tuple[float, float, float]) -> None:
-        if not len(hsv) == 3 and all([(0.0 <= t <= 1.0) for t in hsv]):
+        if len(hsv) != 3 or not all(0.0 <= t <= 1.0 for t in hsv):
             raise ValueError(f"invalid HSV tuple '{hsv}'")
 
         # converts to a list for component reassignment
