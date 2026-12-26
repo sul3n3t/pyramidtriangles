@@ -1,10 +1,11 @@
 from ..color import HSV
 from ..grid import every, inset
-from . import Show, ValueKnob, HSVKnob
+from . import HSVKnob, Show, ValueKnob
 
 
 class ColorPulse(Show):
     """Simple color pulse from a base color where the saturation is gently adjusted up and down."""
+
     def __init__(self, pyramid, frame_delay=0.2):
         self.grid = pyramid.face
         self.frame_delay = frame_delay
@@ -13,7 +14,7 @@ class ColorPulse(Show):
         self.knobs.register('Low Saturation', ValueKnob(default=0.8, min=0.0, max=1.0, step=0.05))
         self.knobs.register('High Saturation', ValueKnob(default=1.0, min=0.0, max=1.0, step=0.05))
         self.knobs.register('Steps', ValueKnob(default=3, min=1, max=8, step=1))
-        self.knobs.register('Base Color', HSVKnob(default=HSV(351.0/360.0, 1.0, 1.0)))
+        self.knobs.register('Base Color', HSVKnob(default=HSV(351.0 / 360.0, 1.0, 1.0)))
 
         # Not sure of the proper formula for this, but allows running on normal or mega triangle.
         self.max_distance = 0
@@ -34,21 +35,25 @@ class ColorPulse(Show):
 
             # 2. From center outward, adjust the saturation up like a wave
             for distance in range(self.max_distance, -1, -1):
-                self.saturate_from_distance(distance,
-                                            color=self.knobs['Base Color'],
-                                            steps=self.knobs['Steps'],
-                                            low_saturation=self.knobs['Low Saturation'],
-                                            high_saturation=self.knobs['High Saturation'])
+                self.saturate_from_distance(
+                    distance,
+                    color=self.knobs['Base Color'],
+                    steps=self.knobs['Steps'],
+                    low_saturation=self.knobs['Low Saturation'],
+                    high_saturation=self.knobs['High Saturation'],
+                )
                 yield self.frame_delay
 
             # 3. From center outward, adjust the saturation down like a wave
             for distance in range(self.max_distance, -1, -1):
-                self.saturate_from_distance(distance,
-                                            color=self.knobs['Base Color'],
-                                            steps=self.knobs['Steps'],
-                                            low_saturation=self.knobs['Low Saturation'],
-                                            high_saturation=self.knobs['High Saturation'],
-                                            adjust_down=True)
+                self.saturate_from_distance(
+                    distance,
+                    color=self.knobs['Base Color'],
+                    steps=self.knobs['Steps'],
+                    low_saturation=self.knobs['Low Saturation'],
+                    high_saturation=self.knobs['High Saturation'],
+                    adjust_down=True,
+                )
                 yield self.frame_delay
 
     def saturate_from_distance(self, distance, color, steps, low_saturation, high_saturation, adjust_down=False):
@@ -57,7 +62,7 @@ class ColorPulse(Show):
         if adjust_down:
             saturation_delta *= -1
 
-        for step in range(0, steps + 1):
+        for step in range(steps + 1):
             for i in range(step + 1):
                 saturation = low_saturation if saturation_delta > 0 else high_saturation
                 saturation = saturation + (saturation_delta * (step - i))

@@ -7,6 +7,7 @@ the commands that the page's requests put on the other queue.
 
 They need Chrome or Playwright's Chromium. See AGENTS.md.
 """
+
 import os
 import queue
 import threading
@@ -56,8 +57,14 @@ def browser():
 
 
 def make_status(show, knobs=(), max_show_time=60, brightness_scale=1.0, speed_scale=1.0):
-    return Status(show=show, show_start_time=time.perf_counter(), max_show_time=max_show_time,
-                  brightness_scale=brightness_scale, speed_scale=speed_scale, knobs=knobs and knobs.json_array)
+    return Status(
+        show=show,
+        show_start_time=time.perf_counter(),
+        max_show_time=max_show_time,
+        brightness_scale=brightness_scale,
+        speed_scale=speed_scale,
+        knobs=knobs and knobs.json_array,
+    )
 
 
 class App:
@@ -66,6 +73,7 @@ class App:
 
     Everything that depends on the page's HTML is in this class, so that a redesign changes this and not the tests.
     """
+
     def __init__(self, page: Page, url: str, commands: queue.Queue, statuses: queue.Queue):
         self.page = page
         self.url = url
@@ -222,8 +230,9 @@ def test_header_shows_running_show_and_counts_down(app):
 
 def test_global_settings_start_from_the_current_values(app):
     brightness, seconds, speed = 50, 90, 150
-    app.statuses.put(make_status(NO_KNOB_SHOW, max_show_time=seconds,
-                                 brightness_scale=brightness / 100, speed_scale=speed / 100))
+    app.statuses.put(
+        make_status(NO_KNOB_SHOW, max_show_time=seconds, brightness_scale=brightness / 100, speed_scale=speed / 100)
+    )
     app.open()
     settings = app.panel('Global Settings')
     app.expect_slider(app.slider(settings, 'Brightness'), brightness)
@@ -231,11 +240,14 @@ def test_global_settings_start_from_the_current_values(app):
     app.expect_slider(app.slider(settings, 'Speed Percentage'), speed)
 
 
-@pytest.mark.parametrize('label, start, step, command', [
-    ('Brightness', 100, 1, lambda value: BrightnessCmd(value / 100)),
-    ('Show duration (s)', 60, 10, RuntimeCmd),
-    ('Speed Percentage', 100, 25, lambda value: SpeedCmd(value / 100)),
-])
+@pytest.mark.parametrize(
+    ('label', 'start', 'step', 'command'),
+    [
+        ('Brightness', 100, 1, lambda value: BrightnessCmd(value / 100)),
+        ('Show duration (s)', 60, 10, RuntimeCmd),
+        ('Speed Percentage', 100, 25, lambda value: SpeedCmd(value / 100)),
+    ],
+)
 def test_global_setting_sliders_send_changes(app, label, start, step, command):
     app.open()
     slider = app.slider(app.panel('Global Settings'), label)
@@ -362,10 +374,14 @@ def test_now_playing_changes_the_running_show(app):
     level, level_step, count = 0.5, 0.05, 3
     app.open()
     expect(app.now_playing).to_have_count(0)
-    app.runs('Example', make_knobs(
-        Level=ValueKnob(default=level, min=0.0, max=1.0, step=level_step),
-        Count=ValueKnob(default=count, min=1, max=8, step=1),
-        Color=HSVKnob(default=HSV(0.0, 1.0, 1.0))))  # red
+    app.runs(
+        'Example',
+        make_knobs(
+            Level=ValueKnob(default=level, min=0.0, max=1.0, step=level_step),
+            Count=ValueKnob(default=count, min=1, max=8, step=1),
+            Color=HSVKnob(default=HSV(0.0, 1.0, 1.0)),  # red
+        ),
+    )
     expect(app.now_playing).to_contain_text('Now Playing - Example')
 
     level_slider, count_slider = app.slider(app.now_playing, 'Level'), app.slider(app.now_playing, 'Count')

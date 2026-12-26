@@ -1,7 +1,7 @@
 import colorsys
 from collections.abc import Callable
 from dataclasses import dataclass
-from math import atan2, cos, degrees, sin, sqrt, radians, fmod
+from math import atan2, cos, degrees, fmod, radians, sin, sqrt
 
 from . import linear
 
@@ -32,6 +32,7 @@ class RGBW:
     """
     RGBW is an sRGB color with an extended white element for saturation.
     """
+
     r: float  # [0-1]
     g: float  # [0-1]
     b: float  # [0-1]
@@ -43,6 +44,7 @@ class HSV:
     """
     Hue in [0..360], Saturation and Value in [0..1]. You're better off using HCL, see below.
     """
+
     h: float
     s: float
     v: float
@@ -54,7 +56,7 @@ class Lab:
     Lab is a color in the CIE L*a*b* perceptually-uniform color space.
     """
 
-    l: float
+    l: float  # noqa: E741 - the usual name
     a: float
     b: float
 
@@ -68,7 +70,7 @@ class HCL:
 
     h: float  # hue [0-360)
     c: float  # chroma [0-1]
-    l: float  # luminance [0-1]
+    l: float  # noqa: E741 - luminance [0-1]
 
 
 @dataclass
@@ -112,7 +114,7 @@ def hsv_to_srgb(hsv: HSV) -> RGB:
 def hsv_to_rgbw(hsv: HSV) -> RGBW:
     h_prime = hsv.h / 60
     chroma = hsv.s * hsv.v
-    x = chroma * (1 - abs((fmod(h_prime, 2) - 1)))
+    x = chroma * (1 - abs(fmod(h_prime, 2) - 1))
 
     r, g, b, w = 0.0, 0.0, 0.0, hsv.v - chroma
     if h_prime <= 1:
@@ -166,24 +168,14 @@ def hcl_to_lab(hcl: HCL) -> Lab:
 
 def lab_to_hcl(lab: Lab) -> HCL:
     t = 1.0e-4
-    h = (
-        degrees(atan2(lab.b, lab.a)) % 360.0
-        if abs(lab.b - lab.a) > t and abs(lab.a) > t
-        else 0.0
-    )
-    c = sqrt(lab.a ** 2 + lab.b ** 2)
-    l = lab.l
-
-    return HCL(h, c, l)
+    h = degrees(atan2(lab.b, lab.a)) % 360.0 if abs(lab.b - lab.a) > t and abs(lab.a) > t else 0.0
+    c = sqrt(lab.a**2 + lab.b**2)
+    return HCL(h, c, lab.l)
 
 
 def lab_to_xyz(lab: Lab, white_ref: XYZ = D65) -> XYZ:
     def finv(t: float) -> float:
-        return (
-            t ** 3
-            if t > 6.0 / 29.0
-            else 3.0 * 6.0 / 29.0 * 6.0 / 29.0 * (t - 4.0 / 29.0)
-        )
+        return t**3 if t > 6.0 / 29.0 else 3.0 * 6.0 / 29.0 * 6.0 / 29.0 * (t - 4.0 / 29.0)
 
     l2 = (lab.l + 0.16) / 1.16
     return XYZ(
@@ -196,9 +188,7 @@ def lab_to_xyz(lab: Lab, white_ref: XYZ = D65) -> XYZ:
 def xyz_to_lab(xyz: XYZ, white_ref: XYZ = D65) -> Lab:
     def f(t: float) -> float:
         return (
-            t ** (1 / 3)
-            if t > 6.0 / 29.0 * 6.0 / 29.0 * 6.0 / 29.0
-            else t / 3.0 * 29.0 / 6.0 * 29.0 / 6.0 + 4.0 / 29.0
+            t ** (1 / 3) if t > 6.0 / 29.0 * 6.0 / 29.0 * 6.0 / 29.0 else t / 3.0 * 29.0 / 6.0 * 29.0 / 6.0 + 4.0 / 29.0
         )
 
     fy = f(xyz.y / white_ref.y)
@@ -225,13 +215,9 @@ def linear_rgb_to_xyz(rgb: LinearRGB) -> XYZ:
     )
 
 
-def linear_rgb_to_srgb(
-    rgb: LinearRGB, delinearize: Callable[[float], float] = linear.delinearize
-) -> RGB:
+def linear_rgb_to_srgb(rgb: LinearRGB, delinearize: Callable[[float], float] = linear.delinearize) -> RGB:
     return RGB(delinearize(rgb.r), delinearize(rgb.g), delinearize(rgb.b))
 
 
-def srgb_to_linear_rgb(
-    rgb: RGB, linearize: Callable[[float], float] = linear.linearize
-) -> LinearRGB:
+def srgb_to_linear_rgb(rgb: RGB, linearize: Callable[[float], float] = linear.linearize) -> LinearRGB:
     return LinearRGB(linearize(rgb.r), linearize(rgb.g), linearize(rgb.b))

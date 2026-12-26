@@ -39,8 +39,7 @@ def test_controller_looping(playlist):
     playlist.delete(playlist.current_playlist()[1][0])
     assert list(map(second, playlist.current_playlist())) == ['Show 1', 'Show 3', 'Show 4']
 
-    assert [playlist.next().show for _ in range(5)] == \
-           ['Show 1', 'Show 3', 'Show 4', 'Show 1', 'Show 3']
+    assert [playlist.next().show for _ in range(5)] == ['Show 1', 'Show 3', 'Show 4', 'Show 1', 'Show 3']
 
 
 def test_controller_empty(playlist):
@@ -65,7 +64,7 @@ def test_controller_play(playlist):
     playlist.append('Show 3')
     playlist.append('Show 4')
 
-    for (i, show) in enumerate(['Show 1', 'Show 2', 'Show 3']):
+    for i, show in enumerate(['Show 1', 'Show 2', 'Show 3']):
         index = playlist.current_playlist()[i][0]
         assert playlist.play(index).show == show
         assert playlist.current_entry() == index
@@ -107,15 +106,15 @@ def test_controller_settings(playlist):
     id1 = playlist.append('Show 1')
     assert playlist.get_settings(id1) == {}
 
-    setting1 = {"Speed": 0.5}
+    setting1 = {'Speed': 0.5}
     assert playlist.update_settings(id1, setting1) == setting1
     assert playlist.get_settings(id1) == setting1
 
     setting2 = {
-        "Color": {
-            "h": 1.0,
-            "s": 1.0,
-            "v": 1.0,
+        'Color': {
+            'h': 1.0,
+            's': 1.0,
+            'v': 1.0,
         },
     }
     assert playlist.update_settings(id1, setting2) == setting1 | setting2
@@ -147,7 +146,7 @@ def test_simultaneous_settings_are_all_kept(playlist):
     names = [f'Knob {i}' for i in range(THREADS)]
     for _ in range(ROUNDS):
         entry = playlist.append('Show 1')
-        run_together(*[lambda name=name: playlist.update_settings(entry, {name: 1}) for name in names])
+        run_together(*[lambda entry=entry, name=name: playlist.update_settings(entry, {name: 1}) for name in names])
         assert set(playlist.get_settings(entry)) == set(names)
 
 

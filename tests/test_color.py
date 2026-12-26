@@ -39,14 +39,17 @@ def test_old_and_new():
     assert direct_rgbw == approx(indirect_rgbw, 2) == (31, 20, 0, 45)
 
 
-@pytest.mark.parametrize('hsv', [
-    (1.1, 1.0, 1.0),
-    (0.5, -0.1, 1.0),
-    (0.5, 1.0, 2.0),
-    (float('nan'), 1.0, 1.0),
-    (0.5, 1.0),
-    (0.5, 1.0, 1.0, 1.0),
-])
+@pytest.mark.parametrize(
+    'hsv',
+    [
+        (1.1, 1.0, 1.0),
+        (0.5, -0.1, 1.0),
+        (0.5, 1.0, 2.0),
+        (float('nan'), 1.0, 1.0),
+        (0.5, 1.0),
+        (0.5, 1.0, 1.0, 1.0),
+    ],
+)
 def test_color_rejects_invalid_hsv(hsv):
     with pytest.raises(ValueError, match='invalid HSV'):
         color.Color(hsv)

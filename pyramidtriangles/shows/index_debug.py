@@ -15,13 +15,10 @@ class IndexDebug(Show, debug=True):
         yield self.frame_delay
 
         def coordinates(grid: Grid) -> list[Coordinate]:
-            return sorted([cell.coordinate for cell in grid.cells],
-                          key=lambda c: (c.y, c.x))
+            return sorted([cell.coordinate for cell in grid.cells], key=lambda c: (c.y, c.x))
 
-        faces = [(face, cycle(coordinates(face)))
-                 for face in self.pyramid.faces]
-        highest_universe = max(cell.highest_universe.id
-                               for cell in self.pyramid.cells)
+        faces = [(face, cycle(coordinates(face))) for face in self.pyramid.faces]
+        highest_universe = max(cell.highest_universe.id for cell in self.pyramid.cells)
 
         while True:
             for face, coordinates in faces:

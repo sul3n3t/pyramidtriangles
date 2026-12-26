@@ -9,6 +9,7 @@ again in purple at a higher speed.
 The database used for playlists is in-memory and automatically created. It is destroyed when the
 process exits.
 """
+
 import json
 import sqlite3
 import threading
@@ -25,6 +26,7 @@ type Settings = dict[str, Value]
 
 class PlaylistEntry(NamedTuple):
     """A show on the playlist, and the settings saved for that entry."""
+
     show: str
     settings: Settings
 
@@ -59,16 +61,16 @@ class Playlist:
     @classmethod
     def setup_database(cls) -> None:
         """Needs to be called once to set up the database. Calling it again starts over with an empty playlist."""
-        global _connection
+        global _connection  # noqa: PLW0603 - every Playlist shares one database
         with _lock:
             if _connection is not None:
                 _connection.close()
             _connection = sqlite3.connect(':memory:', check_same_thread=False)
             with _connection:
-                # AUTOINCREMENT never reuses the id of a deleted entry. Otherwise a web page which hasn't refreshed could
-                # change the wrong entry.
-                _connection.execute('''CREATE TABLE Playlist (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT, show TEXT NOT NULL, settings TEXT)''')
+                # AUTOINCREMENT never reuses the id of a deleted entry. Otherwise a web page which hasn't refreshed
+                # could change the wrong entry.
+                _connection.execute("""CREATE TABLE Playlist (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, show TEXT NOT NULL, settings TEXT)""")
                 # 'playing' may be the id of a deleted entry. The playlist carries on from the entry after it.
                 _connection.execute('CREATE TABLE Current (playing INTEGER)')
                 _connection.execute('INSERT INTO Current VALUES (NULL)')
@@ -97,9 +99,9 @@ class Playlist:
         If the playlist is empty, returns None.
         """
         with _transaction() as conn:
-            row = conn.execute('''SELECT id, show, settings FROM Playlist
+            row = conn.execute("""SELECT id, show, settings FROM Playlist
                 WHERE id > (SELECT IFNULL(playing, -1) FROM Current)
-                ORDER BY id LIMIT 1''').fetchone()
+                ORDER BY id LIMIT 1""").fetchone()
 
             # Handle looping to the first show if we've reached the end of the playlist.
             if row is None:

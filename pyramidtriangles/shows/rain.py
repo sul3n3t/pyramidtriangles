@@ -1,8 +1,8 @@
-from random import randint, choice
+from random import choice, randint
 
 from ..color import HSV, RGB
-from ..dudek.HelperFunctions import randColorRange, oneIn, upORdown, gradient_wheel
-from ..dudek.triangle import tri_nextdoor, min_max_row, min_max_column, TRI_GEN
+from ..dudek.HelperFunctions import gradient_wheel, oneIn, randColorRange, upORdown
+from ..dudek.triangle import TRI_GEN, min_max_column, min_max_row, tri_nextdoor
 from ..grid import Coordinate, Pyramid, every
 from . import Show
 
@@ -13,19 +13,19 @@ class RainDrop:
         self.coord = coord
         self.color = randColorRange(1000, 100)  # First number = hue blue
 
-#       from IPython import embed; embed()
+    #       from IPython import embed; embed()
 
     def draw(self):
         if Coordinate(*self.coord) in self.tri:
-            color = HSV(.8, 1.0, 1.0)
+            color = HSV(0.8, 1.0, 1.0)
             self.tri.set(Coordinate(*self.coord), color)
 
     def move(self, dir):
-        for i in range(2):  # Prevents back+forth flicker of drops
+        for _ in range(2):  # Prevents back+forth flicker of drops
             self.coord = tri_nextdoor(self.coord, dir)
 
     def hit_ground(self, ground_level):
-        x, y = self.coord
+        _x, y = self.coord
         return y < ground_level
 
 
@@ -43,7 +43,7 @@ class Rain(Show, disable=True):
         while True:
             self.tri.clear()
 
-            for i in range(self.freq):  # just a repeat loop to generate a lot of raindrop
+            for _ in range(self.freq):  # just a repeat loop to generate a lot of raindrop
                 raindrop = RainDrop(self.tri, choice(self.possible_starts))
                 self.raindrops.append(raindrop)
 
@@ -73,12 +73,11 @@ class Rain(Show, disable=True):
 
     @staticmethod
     def get_ground_level():
-        min_y, max_y = min_max_row()
+        min_y, _max_y = min_max_row()
         return min_y
 
     @staticmethod
     def get_possible_starts():
         min_x, max_x = min_max_column()
-        min_y, max_y = min_max_row()
-        possible_starts = [(x, max_y) for x in range(min_x - TRI_GEN, max_x + TRI_GEN)]
-        return possible_starts
+        _min_y, max_y = min_max_row()
+        return [(x, max_y) for x in range(min_x - TRI_GEN, max_x + TRI_GEN)]

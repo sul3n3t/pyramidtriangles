@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from collections.abc import Callable, Iterator, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from functools import cached_property
 from itertools import chain
 from logging import getLogger
@@ -11,6 +11,8 @@ from .cell import Cell, Direction, Orientation
 from .geom import Address, Coordinate, Geometry, Position
 
 logger = getLogger(__name__)
+
+BLACK = HSV(0, 0, 0)
 
 type Location = Coordinate | Position
 type Query = Callable[..., Iterable[Cell]]
@@ -43,6 +45,7 @@ class _ConvertedColor:
 
     Only use it within one `Grid.set` call, because colors are mutable and later changes to the original aren't seen.
     """
+
     def __init__(self, color: DisplayColor):
         self._color = color
         self._scaled: dict[float, DisplayColor] = {}
@@ -158,7 +161,7 @@ class Grid(Mapping[Location, Cell]):
         for pixel in self.pixels(sel):
             pixel.set(color)
 
-    def clear(self, color: DisplayColor = HSV(0, 0, 0)):
+    def clear(self, color: DisplayColor = BLACK):
         self.set(self.cells, color)
         self.go()
 
@@ -171,10 +174,9 @@ class Grid(Mapping[Location, Cell]):
     def _normalize_location(self, loc: Location) -> Coordinate:
         if isinstance(loc, Coordinate):
             return loc
-        elif isinstance(loc, Position):
+        if isinstance(loc, Position):
             return Coordinate.from_pos(loc, self.geom)
-        else:
-            raise TypeError(f'invalid Grid location {loc!r}')
+        raise TypeError(f'invalid Grid location {loc!r}')
 
     def __getitem__(self, loc: Location) -> Cell:
         coordinate = self._normalize_location(loc)

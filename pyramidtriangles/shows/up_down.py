@@ -1,5 +1,5 @@
 from ..color import RGB
-from ..grid import Grid, Pyramid, Orientation, every, pointed
+from ..grid import Grid, Orientation, Pyramid, every, pointed
 from . import Show
 
 
@@ -16,9 +16,7 @@ class UpDown(Show):
         while True:
             self.grid.set(every, RGB(0, 0, 0))
 
-            color = (RGB(0, 255, 255)
-                     if orientation is Orientation.POINT_UP
-                     else RGB(255, 0, 200))
+            color = RGB(0, 255, 255) if orientation is Orientation.POINT_UP else RGB(255, 0, 200)
             self.grid.set(pointed(orientation), color)
 
             self.grid.go()

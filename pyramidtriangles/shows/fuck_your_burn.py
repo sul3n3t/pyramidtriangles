@@ -1,11 +1,11 @@
 from collections.abc import Iterable
-from itertools import repeat, chain
+from itertools import chain, repeat
 
 from ..color import HSV
 from ..grid import Position, Pyramid
 from ..ponzicolor import Color, space
 from ..randomcolor import random_color
-from . import Show, ValueKnob, HSVKnob
+from . import HSVKnob, Show, ValueKnob
 
 
 class FuckYourBurn(Show):
@@ -23,6 +23,7 @@ class FuckYourBurn(Show):
 
     @staticmethod
     def fu():
+        # fmt: off
         positions = (
             (5, 2), (5, 3), (5, 4), (5, 5),
             (6, 2), (6, 3),
@@ -31,10 +32,12 @@ class FuckYourBurn(Show):
             (9, 2), (9, 3), (9, 8), (9, 9), (9, 12), (9, 13),
             (10, 8), (10, 9), (10, 10), (10, 11), (10, 12), (10, 13)
         )
+        # fmt: on
         return [Position(row, col) for row, col in positions]
 
     @staticmethod
     def ck():
+        # fmt: off
         positions = (
             (4, 0), (4, 1), (4, 2), (4, 3), (4, 4), (4, 5),
             (5, 0), (5, 1),
@@ -43,10 +46,12 @@ class FuckYourBurn(Show):
             (8, 8), (8, 9), (8, 11), (8, 12),
             (9, 8), (9, 9), (9, 12), (9, 13)
         )
+        # fmt: on
         return [Position(row, col) for row, col in positions]
 
     @staticmethod
     def yo():
+        # fmt: off
         positions = (
             (5, 2), (5, 3), (5, 6), (5, 7),
             (6, 2), (6, 3), (6, 4), (6, 5), (6, 6), (6, 7),
@@ -54,10 +59,12 @@ class FuckYourBurn(Show):
             (8, 4), (8, 5), (8, 8), (8, 9), (8, 12), (8, 13),
             (9, 8), (9, 9), (9, 10), (9, 11), (9, 12), (9, 13),
         )
+        # fmt: on
         return [Position(row, col) for row, col in positions]
 
     @staticmethod
     def ur():
+        # fmt: off
         positions = (
             (4, 0), (4, 1), (4, 4), (4, 5),
             (5, 0), (5, 1), (5, 4), (5, 5),
@@ -67,10 +74,12 @@ class FuckYourBurn(Show):
             (9, 8), (9, 9), (9, 11), (9, 12),
             (10, 8), (10, 9), (10, 13), (10, 14)
         )
+        # fmt: on
         return [Position(row, col) for row, col in positions]
 
     @staticmethod
     def bu():
+        # fmt: off
         positions = (
             (4, 0), (4, 1), (4, 2), (4, 3), (4, 4),
             (5, 0), (5, 1), (5, 4), (5, 5),
@@ -80,10 +89,12 @@ class FuckYourBurn(Show):
             (9, 8), (9, 9), (9, 12), (9, 13),
             (10, 8), (10, 9), (10, 10), (10, 11), (10, 12), (10, 13)
         )
+        # fmt: on
         return [Position(row, col) for row, col in positions]
 
     @staticmethod
     def rn():
+        # fmt: off
         positions = (
             (2, 0), (2, 1), (2, 2), (2, 3), (2, 4),
             (3, 0), (3, 1), (3, 4), (3, 5),
@@ -94,6 +105,7 @@ class FuckYourBurn(Show):
             (8, 8), (8, 9), (8, 11), (8, 12), (8, 14), (8, 15),
             (9, 8), (9, 9), (9, 13), (9, 14), (9, 15)
         )
+        # fmt: on
         return [Position(row, col) for row, col in positions]
 
     @property
@@ -123,14 +135,14 @@ class FuckYourBurn(Show):
             for i in range(1, 11):
                 if not prev():
                     continue
-                color = foreground.blend_lab(background, i/10).clamp()
+                color = foreground.blend_lab(background, i / 10).clamp()
                 [self.grid.set(pos, color) for pos in prev()]
                 self.grid.go()
                 yield 0.01
 
             # Fade in
             for i in range(1, 11):
-                color = background.blend_lab(foreground, i/10).clamp()
+                color = background.blend_lab(foreground, i / 10).clamp()
                 [self.grid.set(pos, color) for pos in curr()]
                 self.grid.go()
                 yield 0.01

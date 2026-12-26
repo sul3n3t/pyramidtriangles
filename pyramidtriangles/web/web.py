@@ -3,21 +3,22 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from queue import Queue, Empty
+from queue import Empty, Queue
+
 import cherrypy
 import orjson
 
 from ..color import hsv_from_json
-from ..show_runner import BrightnessCmd, Playlist, RuntimeCmd, RunShowCmd, ShowKnobCmd, SpeedCmd
-from ..show_runner import Status as ShowRunnerStatus
-from ..playlist import Settings
 from ..grid import Pyramid
 from ..model.null import NullModel
+from ..playlist import Settings
+from ..show_runner import BrightnessCmd, Playlist, RunShowCmd, RuntimeCmd, ShowKnobCmd, SpeedCmd
+from ..show_runner import Status as ShowRunnerStatus
 from ..shows import load_shows
 
 # Suppressing logging to terminal for cherrypy access logs, which are really noisy.
 # The log is still written to `log/cherrypy_access.log` though.
-logging.getLogger("cherrypy").propagate = False
+logging.getLogger('cherrypy').propagate = False
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +34,7 @@ class Web:
     the ShowRunner, which changes the behavior of running shows. The status_queue passes information from the ShowRunner
     to Web to display the current status of what's running.
     """
+
     def __init__(self, command_queue: Queue, status_queue: Queue[ShowRunnerStatus]):
         self.db = Playlist()
 
@@ -56,26 +58,30 @@ class Web:
         if config is None:
             config = {}
 
-        config.update({
-            '/': {
-                'request.dispatch': cherrypy.dispatch.MethodDispatcher(),
-                'request.body.processors': {'application/json': orjson_processor},
-                'tools.json_out.handler': orjson_handler,
-                'tools.gzip.on': True,
-                'tools.staticdir.on': True,
-                'tools.staticdir.dir': Path(__file__).parent/'../../js/build',
-                'tools.staticdir.index': 'index.html',
+        config.update(
+            {
+                '/': {
+                    'request.dispatch': cherrypy.dispatch.MethodDispatcher(),
+                    'request.body.processors': {'application/json': orjson_processor},
+                    'tools.json_out.handler': orjson_handler,
+                    'tools.gzip.on': True,
+                    'tools.staticdir.on': True,
+                    'tools.staticdir.dir': Path(__file__).parent / '../../js/build',
+                    'tools.staticdir.index': 'index.html',
+                }
             }
-        })
+        )
         return config
 
     def start(self, config):
         """Starts the cherrypy server and blocks the current thread."""
         config = self.build_config(config)
-        cherrypy.config.update({
-            'log.access_file': 'log/cherrypy_access.log',
-            'log.screen': False,
-        })
+        cherrypy.config.update(
+            {
+                'log.access_file': 'log/cherrypy_access.log',
+                'log.screen': False,
+            }
+        )
 
         # this method blocks until KeyboardInterrupt
         cherrypy.quickstart(self, '/', config=config)
@@ -88,6 +94,7 @@ class Brightness:
     """
     Handles requests under /brightness.
     """
+
     def __init__(self, queue: Queue, status: LatestStatus):
         self.queue = queue
         self.status = status
@@ -101,7 +108,7 @@ class Brightness:
         data = cherrypy.request.json
         if 'value' not in data:
             raise cherrypy.HTTPError(400, "missing parameter 'value'")
-        brightness = data['value']/100.0
+        brightness = data['value'] / 100.0
         self.queue.put(BrightnessCmd(brightness))
 
 
@@ -112,6 +119,7 @@ class CycleTime:
     """
     Handles requests under /cycle_time.
     """
+
     def __init__(self, queue: Queue, status: LatestStatus):
         self.queue = queue
         self.status = status
@@ -138,6 +146,7 @@ class PlaylistWeb:
     """
     Handles requests under /playlist.
     """
+
     def __init__(self, queue: Queue, playlist: Playlist):
         self.entries = Entry(playlist)
         self.queue = queue
@@ -195,6 +204,7 @@ class Entry:
 
     A playlist entry. A show can have multiple entries, each with different settings.
     """
+
     def __init__(self, playlist: Playlist):
         self.playlist = playlist
 
@@ -238,6 +248,7 @@ class Entry:
 @dataclass
 class Show:
     """Show is a simple object for JSON"""
+
     name: str
     description: str
 
@@ -249,6 +260,7 @@ class Shows:
     """
     Handles requests under /shows.
     """
+
     def __init__(self, queue: Queue):
         self.queue = queue
         self.shows = [Show(name=name, description=cls.description()) for (name, cls) in load_shows()]
@@ -256,7 +268,7 @@ class Shows:
 
     def GET(self) -> dict:
         """Returns listing of show names"""
-        return {"shows": self.shows}
+        return {'shows': self.shows}
 
     def POST(self) -> None:
         """Sets the current show to request's 'data' key."""
@@ -278,13 +290,14 @@ class ShowKnob:
     """
     Handles requests under /show_knob.
     """
+
     def __init__(self, queue: Queue):
         self.queue = queue
         self.knobs = defaultdict(list)  # if the knob doesn't exist, you'll get []
 
         # load each show with a null model to get the available show knobs
         null_pyramid = Pyramid.build_single(NullModel())
-        for (name, cls) in load_shows():
+        for name, cls in load_shows():
             show = cls(null_pyramid)
             if show.knobs:
                 self.knobs[name] = show.knobs.json_array
@@ -326,7 +339,7 @@ class ShowKnob:
             try:
                 value = hsv_from_json(value)
             except ValueError as e:
-                raise cherrypy.HTTPError(400, str(e))
+                raise cherrypy.HTTPError(400, str(e)) from e
 
         self.queue.put_nowait(ShowKnobCmd(show=data['show'], name=data['name'], value=value))
 
@@ -340,14 +353,15 @@ class Speed:
 
     Speed exposes the speed multiplier of the ShowRunner to get/set.
     """
+
     def __init__(self, queue: Queue, status: LatestStatus):
         self.queue = queue
         self.status = status
 
     def GET(self) -> dict:
         if latest := self.status.latest():
-            return {"value": latest.speed_scale}
-        return {"value": "1.0"}
+            return {'value': latest.speed_scale}
+        return {'value': '1.0'}
 
     def POST(self) -> None:
         data = cherrypy.request.json
@@ -365,6 +379,7 @@ class Status:
 
     Status returns the current status of the ShowRunner.
     """
+
     def __init__(self, status: LatestStatus):
         self.status = status
 
@@ -376,6 +391,7 @@ class LatestStatus:
     """
     Wraps a Queue of Status updates to supply the most recent status.
     """
+
     def __init__(self, queue: Queue[ShowRunnerStatus]):
         self.queue = queue
         self.status: ShowRunnerStatus | None = None
@@ -400,7 +416,7 @@ def orjson_processor(entity):
 
     This is an alternative to cherrypy's json_processor which sucks. This uses orjson which does a lot more.
     """
-    if not entity.headers.get("Content-Length"):
+    if not entity.headers.get('Content-Length'):
         raise cherrypy.HTTPError(411)
 
     body = entity.fp.read()

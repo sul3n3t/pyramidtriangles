@@ -1,4 +1,4 @@
-from pyramidtriangles.grid import Face, Position, Geometry, Address, Coordinate, Universe
+from pyramidtriangles.grid import Address, Coordinate, Face, Geometry, Position, Universe
 from pyramidtriangles.grid.face import Panel
 from pyramidtriangles.model.null import NullModel
 
@@ -22,7 +22,7 @@ def test_coordinate_symmetry():
         ((2, 4), (4, 0)),
     )
 
-    for ((row, col), (x, y)) in values:
+    for (row, col), (x, y) in values:
         pos = Position(row, col)
         coord = Coordinate(x, y)
         assert Coordinate.from_pos(pos, geom) == coord
@@ -31,25 +31,35 @@ def test_coordinate_symmetry():
 
 def test_cell_attributes():
     geom = Geometry(origin=Coordinate(0, 0), rows=3)
-    triangle = Face(NullModel(),
-                    geom,
-                    [Panel(geom, Address(Universe(1, 1), 4))])
+    triangle = Face(NullModel(), geom, [Panel(geom, Address(Universe(1, 1), 4))])
 
     assert len(triangle.cells) == 9
 
     top = triangle[Position(0, 0)]
-    assert top.is_top_corner and top.is_left_edge and top.is_right_edge and top.is_up and top.is_edge
+    assert top.is_top_corner
+    assert top.is_left_edge
+    assert top.is_right_edge
+    assert top.is_up
+    assert top.is_edge
     assert not top.is_bottom_edge
 
     left_corner = triangle[Position(2, 0)]
-    assert left_corner.is_left_corner and left_corner.is_left_edge and left_corner.is_bottom_edge and left_corner.is_up
+    assert left_corner.is_left_corner
+    assert left_corner.is_left_edge
+    assert left_corner.is_bottom_edge
+    assert left_corner.is_up
     assert not left_corner.is_right_edge
 
     right_corner = triangle[Position(2, 4)]
-    assert right_corner.is_right_corner and right_corner.is_right_edge and right_corner.is_bottom_edge
+    assert right_corner.is_right_corner
+    assert right_corner.is_right_edge
+    assert right_corner.is_bottom_edge
     assert right_corner.is_up
     assert not right_corner.is_left_edge
 
     inner = triangle[Position(1, 1)]
     assert inner.is_down
-    assert not inner.is_left_edge and not inner.is_right_edge and not inner.is_bottom_edge and not inner.is_edge
+    assert not inner.is_left_edge
+    assert not inner.is_right_edge
+    assert not inner.is_bottom_edge
+    assert not inner.is_edge

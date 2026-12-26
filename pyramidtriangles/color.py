@@ -63,7 +63,7 @@ For example: to gradually dim a color
     >>> while col.v > 0:
     ...   print col.rgb
     ...   col.v -= 0.1
-    ... 
+    ...
     (0, 255, 0)
     (0, 229, 0)
     (0, 204, 0)
@@ -80,11 +80,12 @@ RGBW
 To get the (r,g,b,w) tuples back from a Color object, simply call Color.rgbw and you will return the (r,g,b,w) tuple.
 
 """
+
 import colorsys
 from copy import deepcopy
-from math import fmod, cos, radians
+from math import cos, fmod, radians
 
-__all__ = ['Color', 'Hex', 'HSI', 'HSL', 'HSV', 'RGB', 'RGBW']
+__all__ = ['HSI', 'HSL', 'HSV', 'RGB', 'RGBW', 'Color', 'Hex']
 
 type V = int | float
 
@@ -119,7 +120,7 @@ def hsv_to_rgbw(hue: float, saturation: float, value: float) -> tuple[int, int, 
     hue = (hue * 360) % 360
 
     chroma = saturation * value
-    x = chroma * (1 - abs((fmod(hue / 60, 2) - 1)))
+    x = chroma * (1 - abs(fmod(hue / 60, 2) - 1))
 
     if hue <= 60:
         r, g, b = chroma, x, 0.0
@@ -359,19 +360,19 @@ def HSI(hue: int | float, saturation: float, intensity: float) -> Color:
     """
     if isinstance(hue, int):
         if not 0 <= hue < 360:
-            raise ValueError(f"int hue {hue} must be in [0, 360]")
+            raise ValueError(f'int hue {hue} must be in [0, 360]')
         hue = (hue % 360) / 360
     elif isinstance(hue, float):
         if not 0.0 <= hue <= 1.0:
-            raise ValueError(f"float hue {hue} must be in [0, 1]")
+            raise ValueError(f'float hue {hue} must be in [0, 1]')
     else:
-        raise ValueError(f"Unexpected hue type {type(hue).__name__}")
+        raise ValueError(f'Unexpected hue type {type(hue).__name__}')
 
     if not 0.0 <= saturation <= 1.0:
-        raise ValueError(f"saturation {saturation} must be in [0, 1]")
+        raise ValueError(f'saturation {saturation} must be in [0, 1]')
 
     if not 0.0 <= intensity <= 1.0:
-        raise ValueError(f"intensity {intensity} must be in [0, 1]")
+        raise ValueError(f'intensity {intensity} must be in [0, 1]')
 
     return RGB(*hsi_to_rgb(hue, saturation, intensity))
 
@@ -402,19 +403,19 @@ def HSV(hue: int | float, saturation: float, value: float) -> Color:
     """
     if isinstance(hue, int):
         if not 0 <= hue <= 360:
-            raise ValueError(f"hue {hue} must be in [0, 360]")
+            raise ValueError(f'hue {hue} must be in [0, 360]')
         hue = (hue % 360) / 360  # Convert to range [0, 1]
     elif isinstance(hue, float):
         if not 0.0 <= hue <= 1.0:
-            raise ValueError(f"hue {hue} must be in [0, 1]")
+            raise ValueError(f'hue {hue} must be in [0, 1]')
     else:
-        raise ValueError(f"Unexpected hue type {type(hue).__name__}")
+        raise ValueError(f'Unexpected hue type {type(hue).__name__}')
 
     if not 0.0 <= saturation <= 1.0:
-        raise ValueError(f"saturation {saturation} must be in [0, 1]")
+        raise ValueError(f'saturation {saturation} must be in [0, 1]')
 
     if not 0.0 <= value <= 1.0:
-        raise ValueError(f"value {value} must be in [0, 1]")
+        raise ValueError(f'value {value} must be in [0, 1]')
 
     return Color((hue, saturation, value))
 
@@ -442,19 +443,19 @@ def HSL(hue: int | float, saturation: float, lightness: float) -> Color:
     """
     if isinstance(hue, int):
         if not 0 <= hue < 360:
-            raise ValueError(f"hue {hue} must be in [0, 360]")
+            raise ValueError(f'hue {hue} must be in [0, 360]')
         hue = (hue % 360) / 360
     elif isinstance(hue, float):
         if not 0.0 <= hue <= 1.0:
-            raise ValueError(f"hue {hue} must be in [0, 1]")
+            raise ValueError(f'hue {hue} must be in [0, 1]')
     else:
-        raise ValueError(f"Unexpected hue type {type(hue).__name__}")
+        raise ValueError(f'Unexpected hue type {type(hue).__name__}')
 
     if not 0.0 <= saturation <= 1.0:
-        raise ValueError(f"saturation {saturation} must be in [0, 1]")
+        raise ValueError(f'saturation {saturation} must be in [0, 1]')
 
     if not 0.0 <= lightness <= 1.0:
-        raise ValueError(f"lightness {lightness} must be in [0, 1]")
+        raise ValueError(f'lightness {lightness} must be in [0, 1]')
 
     return Color(hsl_to_hsv(hue, saturation, lightness))
 
@@ -463,7 +464,7 @@ def Hex(value: str) -> Color:
     """Create a new Color from a hex string"""
     value = value.lstrip('#')
     lv = len(value)
-    rgb_t = (int(value[i:i+int(lv/3)], 16) for i in range(0, lv, int(lv/3)))
+    rgb_t = (int(value[i : i + int(lv / 3)], 16) for i in range(0, lv, int(lv / 3)))
     return RGB(*rgb_t)
 
 
@@ -477,7 +478,7 @@ class Color:
         self._set_hsv(hsv)
 
     def __repr__(self) -> str:
-        return f"rgb={self.rgb} hsv={self.hsv}"
+        return f'rgb={self.rgb} hsv={self.hsv}'
 
     def copy(self) -> Color:
         return deepcopy(self)
@@ -521,13 +522,13 @@ class Color:
     @property
     def hex(self) -> str:
         """returns a hexadecimal string"""
-        return '#%02x%02x%02x' % self.rgb
+        return '#{:02x}{:02x}{:02x}'.format(*self.rgb)
 
     @property
     def hsl(self) -> tuple[int, float, float]:
         """returns an HSL tuple ([0, 360], [0, 1], [0, 1])."""
-        (h, s, l) = hsv_to_hsl(*self.hsv_t)
-        return round(h * 360), s, l
+        (h, s, lightness) = hsv_to_hsl(*self.hsv_t)
+        return round(h * 360), s, lightness
 
     """
     Properties representing individual HSV components
@@ -535,6 +536,7 @@ class Color:
     Adjusting 'S' adjusts the saturation of the color
     Adjusting 'V' adjusts the brightness/intensity of the color
     """
+
     @property
     def h(self) -> float:
         return self.hsv_t[0]
@@ -559,12 +561,13 @@ class Color:
 
     @v.setter
     def v(self, val: float):
-        v = clamp(val, 0.0, 1.0) 
+        v = clamp(val, 0.0, 1.0)
         self.hsv_t[2] = round(v, 8)
 
     """
     Properties representing individual RGB components
     """
+
     @property
     def rgb_r(self) -> int:
         return self.rgb[0]
@@ -598,9 +601,10 @@ class Color:
         """
         factor = clamp(factor, 0.0, 1.0)
         (h, s, v) = self.hsv
-        return Color((h, s, v*factor))
+        return Color((h, s, v * factor))
 
 
 if __name__ == '__main__':
     import doctest
+
     doctest.testmod()

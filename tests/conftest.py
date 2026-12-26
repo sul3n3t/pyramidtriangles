@@ -11,6 +11,7 @@ class RecordingModel:
     """
     Model that keeps DMX data in memory, and is as strict about colors and addresses as the hardware.
     """
+
     def __init__(self):
         self.brightness = 1.0
         self.universes = {}
@@ -35,7 +36,7 @@ class RecordingModel:
 
     def at(self, addr) -> tuple:
         """The RGBW value last set at an address."""
-        return tuple(self.universes[addr.universe.id][addr.offset:addr.offset + 4])
+        return tuple(self.universes[addr.universe.id][addr.offset : addr.offset + 4])
 
     def lit_by_universe(self) -> dict:
         """Counts non-zero channels in each universe that has any."""

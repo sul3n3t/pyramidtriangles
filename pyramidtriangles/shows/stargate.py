@@ -1,6 +1,6 @@
 import random
 
-from ..color import Color, HSV
+from ..color import HSV, Color
 from ..grid import Grid, Pyramid, inset
 from . import Show
 

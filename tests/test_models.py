@@ -17,6 +17,7 @@ class FakeOutput:
 
 class FakeSender:
     """Stands in for sacn.sACNsender, so that tests don't use the network."""
+
     def __init__(self, **kwargs):
         self.outputs = {}
         self.running = False
@@ -56,7 +57,7 @@ def test_sacn_sends_colors(sacn):
     pyramid.go()
     first = cell.addresses[0]
     data = sender[first.universe.id].dmx_data
-    assert tuple(data[first.offset:first.offset + 4]) == (255, 0, 0, 0)
+    assert tuple(data[first.offset : first.offset + 4]) == (255, 0, 0, 0)
 
     sacn.brightness = 0.0
     pyramid.face.set(cell, RGB(255, 0, 0))
@@ -64,7 +65,8 @@ def test_sacn_sends_colors(sacn):
     assert not any(sender[first.universe.id].dmx_data)
 
     sacn.stop()
-    assert not sender.running and not sender.outputs
+    assert not sender.running
+    assert not sender.outputs
 
 
 def test_sacn_rejects_unknown_universe(sacn):

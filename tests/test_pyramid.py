@@ -9,7 +9,7 @@ RED_RGBW = (255, 0, 0, 0)
 
 ROWS_PER_PANEL = 11
 # Rows have 1, 3, 5... cells from the top down, which adds up to the square of the number of rows.
-CELLS_PER_PANEL = ROWS_PER_PANEL ** 2
+CELLS_PER_PANEL = ROWS_PER_PANEL**2
 
 # The full pyramid has two large faces, and a back face with a single panel.
 PANELS_PER_FACE = [3, 3, 1]
@@ -77,7 +77,7 @@ def test_clear(pyramid):
     assert not pyramid.face.model.lit_by_universe()
 
 
-@pytest.mark.parametrize('value, expected', [(-1.0, 0.0), (0.5, 0.5), (2.0, 1.0)])
+@pytest.mark.parametrize(('value', 'expected'), [(-1.0, 0.0), (0.5, 0.5), (2.0, 1.0)])
 def test_brightness_is_clamped(pyramid, value, expected):
     pyramid.brightness = value
     assert pyramid.brightness == expected
@@ -89,7 +89,7 @@ def test_hexagon_in_the_middle(pyramid):
     cells = list(pyramid.face.select(hexagon(middle)))
     assert len(set(cells)) == CELLS_IN_HEXAGON
     # each cell shares an edge with the next, all the way around
-    for cell, following in zip(cells, cells[1:] + cells[:1]):
+    for cell, following in zip(cells, cells[1:] + cells[:1], strict=True):
         assert following in pyramid.face.select(edge_neighbors(cell.position))
 
 

@@ -2,8 +2,17 @@ from pytest import raises
 
 from pyramidtriangles.color import HSV
 from pyramidtriangles.grid import (
-    Position, Geometry, Address, bottom_edge, left_edge, right_edge, vertex_neighbors, edge_neighbors,
-    Coordinate, Face, Universe
+    Address,
+    Coordinate,
+    Face,
+    Geometry,
+    Position,
+    Universe,
+    bottom_edge,
+    edge_neighbors,
+    left_edge,
+    right_edge,
+    vertex_neighbors,
 )
 from pyramidtriangles.grid.face import Panel
 from pyramidtriangles.model.null import NullModel
@@ -11,9 +20,7 @@ from pyramidtriangles.model.null import NullModel
 
 def single_panel_grid(rows):
     geom = Geometry(origin=Coordinate(0, 0), rows=rows)
-    return Face(NullModel(),
-                geom,
-                [Panel(geom, Address(Universe(1, 1), 4))])
+    return Face(NullModel(), geom, [Panel(geom, Address(Universe(1, 1), 4))])
 
 
 def test_triangle_counts():
@@ -22,12 +29,12 @@ def test_triangle_counts():
         assert triangle.row_count == row_count
 
         expected_cell_count = Geometry.triangular_number(row_count)
-        assert len(triangle) == len(triangle.cells) == expected_cell_count,\
+        assert len(triangle) == len(triangle.cells) == expected_cell_count, (
             f'cell count {len(triangle.cells)} != expected {expected_cell_count} with rows {row_count}'
+        )
 
         # Each edge has the same number of elements are the number or total rows.
-        assert row_count == len(bottom_edge(triangle)) == len(
-            left_edge(triangle)) == len(right_edge(triangle))
+        assert row_count == len(bottom_edge(triangle)) == len(left_edge(triangle)) == len(right_edge(triangle))
 
 
 def test_cells_out_of_bounds():
@@ -88,21 +95,19 @@ def test_build_face():
     double = Face.build(NullModel(), [[], [0, 1]])
     assert len(double.panels) == 2
     assert double.geom.height == 2 * 11
-    assert sorted(p.geom.origin for p in double.panels) == [Coordinate(0, 0),
-                                                            Coordinate(22, 0)]
+    assert sorted(p.geom.origin for p in double.panels) == [Coordinate(0, 0), Coordinate(22, 0)]
     assert sorted(p.start.universe.id for p in double.panels) == [1, 12]
 
     full = Face.build(NullModel(), [[0], [], [0, 4]])
     assert len(full.panels) == 3
     assert full.geom.height == 3 * 11
-    assert sorted(p.geom.origin for p in full.panels) == [Coordinate(0, 0),
-                                                          Coordinate(22, 22),
-                                                          Coordinate(88, 0)]
+    assert sorted(p.geom.origin for p in full.panels) == [Coordinate(0, 0), Coordinate(22, 22), Coordinate(88, 0)]
     assert sorted(p.start.universe.id for p in full.panels) == [1, 12, 23]
 
 
 class CountingColor:
     """Counts how often its value is converted for output."""
+
     def __init__(self, color):
         self.color = color
         self.conversions = 0

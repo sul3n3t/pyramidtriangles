@@ -1,6 +1,6 @@
-from ..randomcolor import random_color
 from ..grid import Pyramid, inset
-from . import Show, HSVKnob
+from ..randomcolor import random_color
+from . import HSVKnob, Show
 
 
 class Warp(Show):
