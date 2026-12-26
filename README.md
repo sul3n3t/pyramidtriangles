@@ -29,7 +29,8 @@ On a Raspberry Pi, use a 64-bit system with glibc 2.39 or newer (`ldd --version`
 numpy (on 32-bit systems) or orjson (with an older glibc, and it needs Rust).
 
 The `launch` script starts the lights with what is in `.venv`, and never downloads anything. Run `./build.sh` with an
-internet connection before the first launch, and again whenever `uv.lock` changes.
+internet connection before the first launch, and again whenever `uv.lock` changes. Run it as the user that starts the
+lights, not with `sudo`, because uv installs Python in that user's home folder.
 
 The simulator lives in the `Simulators/TriangleSimulator/` directory.  Open the file `TriangleSimulator.pde` in
 Processing, and run it.
