@@ -22,6 +22,7 @@ Poetry too. From the repository's directory:
 ```sh
 uv python install 3.9
 uv tool install poetry
+export PATH="$HOME/.local/bin:$PATH"  # where uv puts Poetry
 poetry env use "$(uv python find 3.9)"
 ```
 
