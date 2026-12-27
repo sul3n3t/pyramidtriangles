@@ -22,7 +22,8 @@ class FakeOutput:
 class FakeSender:
     """Stands in for sacn.sACNsender, so that tests don't use the network."""
 
-    def __init__(self, **kwargs):
+    def __init__(self, fps, **kwargs):
+        self.fps = fps
         self.outputs = {}
         self.running = False
 
@@ -71,6 +72,12 @@ def test_sacn_sends_colors(sacn):
     sacn.stop()
     assert not sender.running
     assert not sender.outputs
+
+
+def test_sacn_limits_frame_rate(sacn):
+    assert sacn.sender.fps == sacn_model.DEFAULT_FPS
+    faster = sacn_model.DEFAULT_FPS + 1
+    assert sacn_model.sACN('127.0.0.1', fps=faster).sender.fps == faster
 
 
 def test_sacn_rejects_unknown_universe(sacn):
@@ -172,6 +179,29 @@ def test_simulator_protocol():
             pyramid.go()
             model.stop()
             assert lines.readlines() == ['0 1,2,3\n']  # once, not for each of the cell's pixels
+
+
+def test_simulator_dims_colors():
+    """It used to ignore the brightness setting."""
+    with socket.create_server(('127.0.0.1', 0)) as server:
+        server.settimeout(5)
+        model = SimulatorModel('127.0.0.1', port=server.getsockname()[1])
+        assert isinstance(model, Model)
+        connection, _ = server.accept()
+        with connection, connection.makefile() as lines:
+            connection.settimeout(5)
+            pyramid = Pyramid.build_single(model)
+            assert pyramid.brightness == 1.0
+            red, green, blue = 200, 100, 0
+            expected = []
+            # Changed between frames, as from the web page.
+            for brightness in (1.0, 0.5, 0.0, 1.0):
+                pyramid.brightness = brightness
+                pyramid.face.set(Coordinate(10, 10), RGB(red, green, blue))  # apex, which is cell 0
+                pyramid.go()
+                expected.append(f'0 {red * brightness:.0f},{green * brightness:.0f},{blue * brightness:.0f}\n')
+            model.stop()
+            assert lines.readlines() == expected
 
 
 def test_null_model():

@@ -10,13 +10,16 @@ import netifaces
 from pyramidtriangles import shows
 from pyramidtriangles.grid import Pyramid
 from pyramidtriangles.model import Model
-from pyramidtriangles.model.sacn_model import sACN
+from pyramidtriangles.model.sacn_model import DEFAULT_FPS, sACN
 from pyramidtriangles.model.simulator import SimulatorModel
 from pyramidtriangles.playlist import Playlist
 from pyramidtriangles.show_runner import ShowRunner
 from pyramidtriangles.web import Web
 
 logger = logging.getLogger(__name__)
+
+# The fastest show, CenterColors, draws this many frames a second at normal speed.
+MAX_FPS = 100
 
 
 # Threading Model
@@ -103,6 +106,14 @@ class TriangleServer:
         web.start(config)
 
 
+def parse_fps(text: str) -> int:
+    # Zero would crash the thread that sends to the lights, and a negative number would make it send without a pause.
+    fps = int(text)
+    if not 1 <= fps <= MAX_FPS:
+        raise argparse.ArgumentTypeError(f'must be from 1 to {MAX_FPS}')
+    return fps
+
+
 def dump_panels(pyramid: Pyramid):
     for i, face in enumerate(pyramid.faces):
         print(f'Face {i + 1}:')
@@ -124,6 +135,12 @@ if __name__ == '__main__':
     )
 
     parser.add_argument('--bind', help='Local address to use for sACN')
+    parser.add_argument(
+        '--fps',
+        type=parse_fps,
+        default=DEFAULT_FPS,
+        help=f'Most frames to send to the real lights each second, up to {MAX_FPS} (default {DEFAULT_FPS})',
+    )
     parser.add_argument('--simulator', dest='simulator', action='store_true')
 
     parser.add_argument('--list', action='store_true', help='List available shows')
@@ -165,7 +182,8 @@ if __name__ == '__main__':
             if not bind:
                 parser.error('Failed to auto-detect local IP. Are you on Pyramid Scheme wifi or ethernet?')
 
-        model = sACN(bind)
+        logger.info(f'Sending at most {args.fps} frames a second')
+        model = sACN(bind, fps=args.fps)
 
     pyramid = Pyramid.build_single(model)
     if args.panels:

@@ -7,13 +7,16 @@ from ..ponzicolor import Color, space
 from ..randomcolor import random_color
 from . import HSVKnob, Show, ValueKnob
 
+# How long each pair of letters stays, at a speed of 1.
+LETTERS_TIME = 1.0  # seconds
+
 
 class FuckYourBurn(Show):
     def __init__(self, pyramid: Pyramid):
         self.grid = pyramid.panel
 
         # Knobs to change for effect
-        self.knobs.register('Speed', ValueKnob(default=1.0, min=0.2, max=2.0, step=0.2))
+        self.knobs.register('Speed', ValueKnob(default=1.0, min=0.5, max=5.0, step=0.5))
         self.knobs.register('Letter Color', HSVKnob(default=random_color(hue='purple')))
         self.knobs.register('Background Color', HSVKnob(default=HSV(0, 0, 0)))
 
@@ -148,4 +151,4 @@ class FuckYourBurn(Show):
                 yield 0.01
 
             prev = curr
-            yield self.knobs['Speed']
+            yield LETTERS_TIME / self.knobs['Speed']

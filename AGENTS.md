@@ -29,8 +29,11 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 - The simulator is a [Processing](https://processing.org) sketch, `Simulators/TriangleSimulator/TriangleSimulator.pde`.
   It listens on port 4444. The web page is at http://localhost:9990.
 - Without `--simulator`, `go_tri.py` sends to real panels. It needs an address on `192.168.0.*`, or `--bind`.
+- `--fps` limits how often frames are sent to real panels. The controller has its own, lower limit by default. See
+  "Frame rate" in `README.md`. The fast shows, Strobe and CenterColors, are meant to go as fast as the hardware allows,
+  so don't slow them down to fit the limit.
 - `launch` starts the program on the Raspberry Pi. Its paths are specific to that machine. It uses `.venv` directly,
-  because `uv run` may need the internet.
+  because `uv run` may need the internet. It passes its options on to `go_tri.py`.
 - The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/build`, which is committed
   because Python serves it. Rebuild and commit it when you change `js/src`. `js/README.md` describes the page, its
   endpoints and how to build it, which needs Node 22.13 or newer.
@@ -153,5 +156,3 @@ Confirm these before relying on them, and delete each one when it is fixed.
   against the wiring of the real panels.
 - `Tendrils` stays dark on seven panels, because its size is written for one.
 - The back panel of the full pyramid stays dark in shows that use `pyramid.face`, which covers only the two large faces.
-- The simulator ignores the brightness setting.
-- `FuckYourBurn` has its own `Speed` knob, which is the time between frames, so a higher value is slower.
