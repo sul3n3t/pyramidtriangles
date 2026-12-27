@@ -36,3 +36,23 @@ def test_rejects_bad_frame_rate(fps):
 def test_accepts_highest_frame_rate():
     result = run_go_tri(f'--fps={MAX_FPS}', '--list')
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize('names', [['warp'], ['Rain'], ['Warp', 'Strobe']])
+def test_rejects_shows_it_cannot_play(names):
+    """It used to play a random show instead of an unknown one, and to ignore every name after the first."""
+    result = run_go_tri('--list', *names)
+    assert result.returncode != 0
+    assert names[-1] in result.stderr
+
+
+def test_accepts_one_show():
+    result = run_go_tri('--list', 'Warp')
+    assert result.returncode == 0, result.stderr
+
+
+def test_panels_needs_no_lights():
+    """There is no simulator or panel to connect to in the tests."""
+    result = run_go_tri('--panels')
+    assert result.returncode == 0, result.stderr
+    assert 'Panel 1' in result.stdout
