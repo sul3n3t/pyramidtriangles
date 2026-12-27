@@ -10,8 +10,8 @@ from logging import getLogger
 
 import sacn
 
+from ..grid import Address, Cell
 from . import DisplayColor, Run
-lazy from ..grid import Address, Cell  # lazy, because grid imports this package
 
 logger = getLogger(__name__)
 

@@ -5,10 +5,10 @@ from itertools import chain
 from logging import getLogger
 from typing import NamedTuple
 
-from ..color import HSV
-from ..model import DisplayColor, Model, Run
+from ..color import HSV, DisplayColor
 from .cell import Cell, Direction, Orientation
 from .geom import Address, Coordinate, Geometry, Position
+from .model import Model, Run
 
 logger = getLogger(__name__)
 

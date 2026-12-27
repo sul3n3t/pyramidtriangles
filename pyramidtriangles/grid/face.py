@@ -2,10 +2,10 @@ from collections.abc import Iterable, MutableMapping
 from itertools import chain
 from typing import NamedTuple
 
-from ..model import Model
 from .cell import Cell, Orientation
 from .geom import Address, Coordinate, Geometry, Universe
 from .grid import Grid
+from .model import Model
 
 PIXELS_PER_CELL: int = 8
 PIXELS_IN_ROW_TURNAROUND: int = 11
