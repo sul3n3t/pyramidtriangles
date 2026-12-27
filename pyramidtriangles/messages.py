@@ -10,7 +10,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from .shows import KnobValue
+from .knobs import KnobValue
 
 
 @dataclass(frozen=True)

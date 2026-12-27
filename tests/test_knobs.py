@@ -30,6 +30,15 @@ def test_unknown_knob_update_is_ignored(knobs):
     assert 'Missing' not in list(knobs)
 
 
+@pytest.mark.parametrize(('name', 'value'), [('Speed', HSV(0.25, 1.0, 1.0)), ('Speed', 'fast'), ('Color', 0.5)])
+def test_a_knob_rejects_other_types(knobs, name, value):
+    """A show would crash later if it got a number instead of a color."""
+    before = knobs[name]
+    with pytest.raises(TypeError):
+        knobs[name] = value
+    assert knobs[name] is before
+
+
 def test_invalid_registration(knobs):
     with pytest.raises(ValueError, match='already registered'):
         knobs.register('Speed', ValueKnob(default=1, min=0, max=2, step=1))
@@ -39,9 +48,9 @@ def test_invalid_registration(knobs):
 
 def test_json_array(knobs):
     speed, color = knobs.json_array
-    assert (speed['name'], speed['type'], speed['value'].default) == ('Speed', 'ValueKnob', 1.0)
+    assert (speed['name'], speed['type'], speed['value']['default']) == ('Speed', 'ValueKnob', 1.0)
     assert (color['name'], color['type']) == ('Color', 'HSVKnob')
-    assert color['value'].default == {'h': 0.5, 's': 1.0, 'v': 1.0}
+    assert color['value']['default'] == {'h': 0.5, 's': 1.0, 'v': 1.0}
 
     # describing the knobs doesn't disturb their values, and can be repeated
     assert knobs['Color'].hsv == (0.5, 1.0, 1.0)
@@ -53,10 +62,16 @@ def test_json_array_has_settings(knobs):
     knobs.apply_settings({'Color': setting})
     speed, color = knobs.json_array
     assert 'setting' not in speed
-    assert (color['value'].default, color['setting']) == (default, setting)
+    assert (color['value']['default'], color['setting']) == (default, setting)
 
     knobs['Color'].s = 0.5  # some shows change the color as they run, which isn't what the person chose
     assert knobs.json_array == [speed, color]
+
+
+def test_json_array_keeps_the_default_that_a_show_changes(knobs):
+    before = knobs.json_array
+    knobs['Color'].s = 0.5
+    assert knobs.json_array == before
 
 
 def test_apply_settings(knobs):

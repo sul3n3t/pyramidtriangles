@@ -6,19 +6,16 @@ shows and provides some default functionality.
 """
 
 import importlib
-import queue
 from abc import ABC, abstractmethod
-from collections.abc import Generator, Iterable, Iterator, Mapping, MutableMapping
-from dataclasses import dataclass
-from functools import cache
+from collections.abc import Generator, Iterator
+from functools import cache, cached_property
 from logging import getLogger
 from pathlib import Path
 from random import choice
 from typing import cast
 
-from ..color import hsv_from_json
 from ..grid import Pyramid
-from ..model import DisplayColor
+from ..knobs import HSVKnob, Knobs, ValueKnob
 
 logger = getLogger(__name__)
 
@@ -106,16 +103,12 @@ class Show(ABC):
         """
         return ''
 
-    @property
+    @cached_property
     def knobs(self) -> Knobs:
         """
-        Returns the show's knobs. Creates a new one if needed.
+        The show's knobs. Created when first used, so that a show doesn't need to call `super().__init__()`.
         """
-        try:
-            return self.__knobs
-        except AttributeError:
-            self.__knobs = Knobs()
-            return self.__knobs
+        return Knobs()
 
     # next_frame returns a generator of floats, so the function should `yield` float values.
     @abstractmethod
@@ -125,193 +118,3 @@ class Show(ABC):
         number to indicate how long you'd like to wait before drawing the next frame.  Delay numbers are in seconds.
         """
         ...
-
-
-type KnobType = ValueKnob | HSVKnob
-type KnobValue = int | float | DisplayColor
-type V = int | float
-
-
-@dataclass
-class ValueKnob:
-    """
-    Configurable knob for an int or float value.
-    """
-
-    default: V
-    min: V
-    max: V
-    step: V
-
-    def fit(self, value: V) -> V:
-        """Limits a value to [min, max], and to a whole number if the knob moves in whole steps."""
-        value = min(max(value, self.min), self.max)
-        return round(value) if isinstance(self.step, int) else value
-
-
-@dataclass
-class HSVKnob:
-    """
-    Configurable knob for an HSV value.
-    """
-
-    default: DisplayColor
-
-
-class Knobs(MutableMapping):
-    """
-    Mediates setting/getting of knob values to ensure thread safety. Each show
-    will have its own Knobs at show.knobs.
-
-    knobs = Knobs()             # Works like a dict
-    knobs['Current speed']      # Get a knob's current value
-    knobs['Chaos factor'] = 11  # Set a knob's value, can be int, float, color
-    """
-
-    def __init__(self):
-        self.queue = queue.Queue()
-        # Holds name -> default knob values
-        self.knobs: dict[str, KnobType] = {}
-        # Holds name -> current knob values, which gets updated
-        self.values = {}
-        # Holds name -> values that were set, as JSON. A separate copy, because shows may change a color in `values`.
-        self.settings: dict[str, int | float | dict[str, float]] = {}
-
-    def _process_queue(self):
-        """
-        Process queue of submitted knob values. Values updates are put in a
-        queue for thread-safety.
-        """
-        while True:
-            try:
-                (name, value) = self.queue.get_nowait()
-                if name not in self.values:
-                    logger.warning(f"{type(self).__name__}: knob name '{name}' in queue but not registered")
-                    continue  # skipping
-
-                knob = self.knobs[name]
-                if isinstance(knob, ValueKnob) and isinstance(value, (int, float)):
-                    # Values can come from outside the web page. One out of range could crash or hang a show.
-                    value = knob.fit(value)
-
-                if isinstance(value, (int, float, DisplayColor)):
-                    self.values[name] = value
-                    self.settings[name] = _to_json(value)
-                else:
-                    raise TypeError(f'Unexpected knob value type {type(value)}')
-            except queue.Empty:
-                break
-
-    def register(self, name: str, knob: KnobType):
-        """
-        Register a knob. Each show automatically has a Knobs as `self.knobs`.
-
-        In a show, you might register a knob with:
-
-        self.knobs.register('Base Color', HSVKnob(default=HSV(351.0/360.0, 1.0, 1.0)))
-
-        or
-
-        self.knobs.register('Low Saturation', ValueKnob(default=0.8, min=0.0, max=1.0, step=0.05))
-        """
-        if not name:
-            raise ValueError('Cannot register knob with empty name')
-        if name in self.knobs or name in self.values:
-            raise ValueError(f"Knob with name '{name}' already registered")
-
-        self.knobs[name] = knob
-        self.values[name] = knob.default
-
-    def __getitem__(self, name: str) -> KnobValue:
-        """
-        Allows getting a knob value in a show with `self.knobs['Knob name']`.
-        """
-        self._process_queue()
-        return self.values[name]
-
-    def __setitem__(self, name: str, value: KnobValue):
-        """
-        Allows setting a knob value in a show with `self.knobs['Knob name'] = value`.
-        """
-        # Values are going to be updated via web, which runs many threads.
-        # All value updates are put in a queue for thread-safety.
-        self.queue.put_nowait((name, value))
-
-    def apply_settings(self, settings: Mapping[str, int | float | dict[str, float]]):
-        """
-        Sets knobs from the settings saved on a playlist entry, where colors are {h, s, v} objects.
-
-        A setting that doesn't fit a knob is logged and skipped, so that a bad one can't stop the show.
-        """
-        for name, value in settings.items():
-            knob = self.knobs.get(name)
-            if isinstance(knob, HSVKnob) and isinstance(value, dict):
-                try:
-                    self[name] = hsv_from_json(value)
-                except ValueError as e:
-                    logger.warning("skipping setting '%s': %s", name, e)
-            elif isinstance(knob, ValueKnob) and isinstance(value, (int, float)):
-                self[name] = value
-            else:
-                logger.warning("skipping setting '%s': no knob accepts %s", name, value)
-
-    def __delitem__(self, name: str):
-        """Deletes a knob."""
-        del self.knobs[name]
-        del self.values[name]
-        self.settings.pop(name, None)
-
-    def __len__(self):
-        """Enables len(knobs)"""
-        return len(self.values)
-
-    def __iter__(self):
-        """Enables iterating over knobs"""
-        return iter(self.values)
-
-    @property
-    def json_array(self) -> Iterable[Mapping[str, str | dict[str, float]]]:
-        """
-        Creates a JSON array of configured knobs, their default values, and the values they were set to, if any.
-
-        For example:
-
-        [{
-          name: 'Speed',
-          value: {
-            default: {
-              h: 1.0,
-              s: 1.0,
-              v: 1.0,
-            },
-          },
-          type: 'HSVKnob',
-          setting: {
-            h: 0.5,
-            s: 1.0,
-            v: 1.0,
-          },
-        },
-        ...]
-
-        Actual JSON encoding is left to cherrypy as part of a larger message.
-        """
-        self._process_queue()
-        ret = []
-        for name, knob in self.knobs.items():
-            knob_type = type(knob).__name__
-            if isinstance(knob.default, DisplayColor):
-                knob.default = _to_json(knob.default)
-            item = {'name': name, 'value': knob, 'type': knob_type}
-            if name in self.settings:
-                item['setting'] = self.settings[name]
-            ret.append(item)
-        return ret
-
-
-def _to_json(value: KnobValue) -> int | float | dict[str, float]:
-    """The JSON encoder doesn't know how to serialize a color, so this makes it an {h, s, v} object."""
-    if isinstance(value, DisplayColor):
-        h, s, v = value.hsv
-        return {'h': h, 's': s, 'v': v}
-    return value

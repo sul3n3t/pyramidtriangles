@@ -81,7 +81,7 @@ def test_fuck_your_burn_is_faster_at_a_higher_speed(pyramid):
     assert next(letter_times) == LETTERS_TIME
 
     # Changed while it runs, as from the web page.
-    knob = show.knobs.knobs['Speed']
+    knob = show.knobs.controls['Speed']
     for speed in (knob.max, knob.min, knob.default):
         show.knobs['Speed'] = speed
         assert next(letter_times) == LETTERS_TIME / speed

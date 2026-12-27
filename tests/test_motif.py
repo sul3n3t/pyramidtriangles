@@ -95,7 +95,7 @@ def test_uses_every_color_knob(show_cls, pyramid):
     """With all colors set to black, nothing may stay lit except the white in the middle of the Tetractys triangles."""
     show = show_cls(pyramid)
     black = HSV(0.0, 0.0, 0.0)
-    for name, knob in show.knobs.knobs.items():
+    for name, knob in show.knobs.controls.items():
         if isinstance(knob, HSVKnob):
             show.knobs[name] = black
     lit = set()
