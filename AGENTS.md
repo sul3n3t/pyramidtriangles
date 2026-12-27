@@ -107,8 +107,10 @@ Behavior to rely on:
    designs that are nearly the same, it picks a favorite.
 3. `python -m pyramidtriangles.patterns finish DIRECTORY` checks its reviews and writes `approved.json` and GIFs.
 
-When the artist judges a design or a show, add the verdict to the table in the agent's file. Designs are not shows.
-Write a show for the ones that the artist likes.
+When the artist judges a design or a show, add the verdict to the table in the agent's file. Designs are not shows. For
+each one that the artist likes, copy its entry from `approved.json` into a show that subclasses `PatternShow` in
+`shows/_pattern.py`. Such a show changes when its shape, its movement or `random_options` change, so draw the previews
+again after editing those, and compare.
 
 ## Writing a show
 
