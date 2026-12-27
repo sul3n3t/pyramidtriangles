@@ -152,4 +152,3 @@ Confirm these before relying on them, and delete each one when it is fixed.
   panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
   `xfail` test in `tests/test_pyramid.py`.
 - The simulator ignores the brightness setting.
-- `FuckYourBurn` has its own `Speed` knob, which is the time between frames, so a higher value is slower.

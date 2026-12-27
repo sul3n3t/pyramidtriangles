@@ -8,6 +8,7 @@ import pytest
 from pyramidtriangles.grid import Face, Pyramid
 from pyramidtriangles.shows import load_shows, random_shows
 from pyramidtriangles.shows.cycle_hsv import CycleHSV
+from pyramidtriangles.shows.fuck_your_burn import LETTERS_TIME, FuckYourBurn
 from pyramidtriangles.shows.gears import Gears
 from pyramidtriangles.shows.strobe import Strobe
 from pyramidtriangles.shows.warp import Warp
@@ -63,6 +64,20 @@ def test_cycle_hsv_reaches_second_half():
     """CycleHSV used to crash several thousand frames in. A tiny panel keeps this quick."""
     tiny = build_pyramid(lambda model: Pyramid([Face.build(model, [[0]], rows_per_panel=2)]))
     play(CycleHSV(tiny), 5000)
+
+
+def test_fuck_your_burn_is_faster_at_a_higher_speed(pyramid):
+    """Its speed used to be the time that each pair of letters stays, so a higher speed was slower."""
+    longer_than_a_fade_step = 0.1  # seconds
+    show = FuckYourBurn(pyramid)
+    letter_times = (delay for delay in show.next_frame() if delay > longer_than_a_fade_step)
+    assert next(letter_times) == LETTERS_TIME
+
+    # Changed while it runs, as from the web page.
+    knob = show.knobs.knobs['Speed']
+    for speed in (knob.max, knob.min, knob.default):
+        show.knobs['Speed'] = speed
+        assert next(letter_times) == LETTERS_TIME / speed
 
 
 def test_random_shows_skips_debug_shows():
