@@ -6,15 +6,8 @@ import pytest
 
 from pyramidtriangles import show_runner
 from pyramidtriangles.color import HSV
-from pyramidtriangles.show_runner import (
-    BrightnessCmd,
-    ClearCmd,
-    RunShowCmd,
-    RuntimeCmd,
-    ShowKnobCmd,
-    ShowRunner,
-    SpeedCmd,
-)
+from pyramidtriangles.messages import BrightnessCmd, ClearCmd, RunShowCmd, RuntimeCmd, ShowKnobCmd, SpeedCmd
+from pyramidtriangles.show_runner import ShowRunner
 from pyramidtriangles.shows import Show, ValueKnob
 from pyramidtriangles.shows.warp import Warp
 
