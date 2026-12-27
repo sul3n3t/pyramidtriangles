@@ -469,7 +469,7 @@ def test_higher_speed_shortens_the_time_between_frames(runner, clock, speed):
 def test_status_has_the_values_in_use(runner, playlist):
     def latest_sizes():
         (knob,) = runner.status.knobs
-        return knob['value'].default, knob.get('setting')
+        return knob['value']['default'], knob.get('setting')
 
     runner.next_show('Good')
     assert latest_sizes() == (DEFAULT_SIZE, None)

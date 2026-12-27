@@ -124,7 +124,7 @@ def test_each_color_of_a_pattern_show_matters(show_cls, pyramid):
 
         return [frame.colors for frame in play(new_show, 5.0)]
 
-    names = [name for name, knob in show_cls(pyramid).knobs.knobs.items() if isinstance(knob, HSVKnob)]
+    names = [name for name, knob in show_cls(pyramid).knobs.controls.items() if isinstance(knob, HSVKnob)]
     assert len(names) >= 3
     default = frames()
     assert [name for name in names if frames(name) == default] == []

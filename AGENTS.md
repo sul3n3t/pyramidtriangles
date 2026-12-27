@@ -76,7 +76,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 
 | Path (in `pyramidtriangles/`) | Purpose |
 | --- | --- |
-| `shows/` | One file per show. `shows/__init__.py` has the `Show` base class, the registry and the knobs |
+| `shows/` | One file per show. `shows/__init__.py` has the `Show` base class and the registry, and `shows/_knobs.py` has the knobs |
 | `grid/` | Cells, panels, faces, coordinates, and selectors such as `inset` and `hexagon` |
 | `model/` | Outputs: `sacn_model.py` (hardware), `simulator.py`, `null.py` (nothing) |
 | `patterns/` | Shapes, movements and palettes to combine into new designs, and tools for judging them |
