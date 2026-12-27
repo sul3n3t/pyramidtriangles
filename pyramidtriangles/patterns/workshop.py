@@ -24,7 +24,8 @@ from PIL import Image, ImageDraw
 from ..grid import Pyramid
 from ..preview import draw, play, save_gif
 from ..shows import Show, load_shows
-from .design import Design, DesignShow, random_design
+from ..shows._pattern import DesignShow
+from .design import Design, random_design
 from .measure import SAMPLES_PER_SECOND, Film, Measurements, Signature, distance, measure, panel, record, signature
 
 NEARLY_THE_SAME = 0.3  # largest `distance` between patterns that a person would take for variations of one idea

@@ -2,28 +2,13 @@ from math import exp, tau
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.motifs import beam
+from ..patterns.spots import Spot
 from . import HSVKnob, ValueKnob
-from ._motif import MotifShow, Spot
+from ._motif import MotifShow
 
 COLORS = ('First Beam Color', 'Second Beam Color', 'Third Beam Color')
 LAPS_PER_SECOND = 0.36
-
-
-def beam(spot: Spot) -> int | None:
-    """
-    Tells which of the three beams a cell is on, or None for the hole in the middle.
-
-    The triangle is two rings, each one cell wide. A beam is the outer ring along one side, then the inner ring along
-    the next side. That is what makes the triangle impossible.
-    """
-    ring = min(spot.rows)
-    if ring > 1:
-        return None
-    # A cell in a corner is on two sides of its ring. The outer ring gives it to one of them, and the inner ring to the
-    # other, so that the two parts of each beam touch.
-    neighbor = 1 if ring else 2
-    side = next(n for n in range(3) if spot.rows[n] == ring and spot.rows[(n + neighbor) % 3] != ring)
-    return (side - ring) % 3
 
 
 def lap(spot: Spot) -> float:

@@ -2,17 +2,10 @@ from math import sin
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.blending import blend
+from ..patterns.motifs import on_scale
 from . import HSVKnob
-from ._motif import MotifShow, Spot, blend
-
-SCALE_ROWS = 2
-
-
-def on_scale(spot: Spot) -> bool:
-    """Tells if a cell is on a scale, which is an upright triangle two rows high, or in a gap between scales."""
-    # Rows left over after counting whole scales from each edge. The scales are moved by one row, to center them.
-    left_over = sum((n - 1) % SCALE_ROWS for n in spot.rows)
-    return left_over == (SCALE_ROWS - 1 if spot.is_up else SCALE_ROWS - 2)
+from ._motif import MotifShow
 
 
 class Scales(MotifShow):

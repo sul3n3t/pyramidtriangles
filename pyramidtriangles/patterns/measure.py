@@ -17,7 +17,7 @@ from ..grid import Cell, Pyramid
 from ..model.null import NullModel
 from ..preview import Frame, play
 from ..shows import Show
-from ..shows._motif import spots
+from .spots import spots
 
 SECONDS = 24.0  # enough for a design to reach its third phrase
 SAMPLES_PER_SECOND = 30  # as often as frames are sent to the lights

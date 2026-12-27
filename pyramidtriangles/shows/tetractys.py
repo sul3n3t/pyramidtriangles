@@ -2,23 +2,14 @@ from math import exp
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.blending import blend
+from ..patterns.motifs import SPACING, triangle
 from . import HSVKnob, ValueKnob
-from ._motif import MotifShow, Rows, Spot, blend
+from ._motif import MotifShow
 
 BAR = 4  # beats
-SPACING = 3  # rows between the middles of neighboring triangles
 WHITE = Hex('#ffffff')
 FADE = 1.7  # how fast a triangle fades after it strikes
-
-
-def triangle(spot: Spot) -> Rows | None:
-    """
-    Finds the middle cell of the triangle that a cell belongs to, or None if it is between the triangles.
-
-    Each triangle is a down-pointing cell and the three cells around it.
-    """
-    middles = [spot.rows.move(edge, -1) for edge in range(3)] if spot.is_up else [spot.rows]
-    return next((middle for middle in middles if all(n % SPACING == 0 for n in middle)), None)
 
 
 class Tetractys(MotifShow):

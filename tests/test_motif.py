@@ -7,17 +7,19 @@ import pytest
 
 from pyramidtriangles.color import HSV
 from pyramidtriangles.grid import edge_neighbors
+from pyramidtriangles.patterns.motifs import FRAME, SOLID, SPACING, color_index
+from pyramidtriangles.patterns.spots import Rows, spots
 from pyramidtriangles.shows import HSVKnob
-from pyramidtriangles.shows._motif import MotifShow, Rows, spots
-from pyramidtriangles.shows.cosmati import FRAME, SOLID, Cosmati
+from pyramidtriangles.shows._motif import MotifShow
+from pyramidtriangles.shows.cosmati import Cosmati
 from pyramidtriangles.shows.hemp_leaf import HempLeaf
 from pyramidtriangles.shows.impossible_triangle import ImpossibleTriangle
 from pyramidtriangles.shows.nasrid_birds import NasridBirds
 from pyramidtriangles.shows.reversible_cubes import ReversibleCubes
 from pyramidtriangles.shows.scales import Scales
-from pyramidtriangles.shows.tetractys import BAR, SPACING, Tetractys
+from pyramidtriangles.shows.tetractys import BAR, Tetractys
 from pyramidtriangles.shows.three_commas import ThreeCommas
-from pyramidtriangles.shows.tortoiseshell import Tortoiseshell, color_index
+from pyramidtriangles.shows.tortoiseshell import Tortoiseshell
 from pyramidtriangles.shows.triple_spiral import TripleSpiral
 
 MOTIF_SHOWS = [
