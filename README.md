@@ -39,9 +39,11 @@ To start the lighting software talking to the simulator:
 
     uv run python -X dev go_tri.py --simulator
 
-You can also specify which show to run by using the name of the show:
+You can also specify which shows to run first, by using their names:
 
-    uv run python -X dev go_tri.py --simulator UpDown
+    uv run python -X dev go_tri.py --simulator UpDown Warp
+
+They play once, in that order. After that come the shows in the playlist, or random ones if it is empty.
 
 You can also choose which show is running through the web interface:
 

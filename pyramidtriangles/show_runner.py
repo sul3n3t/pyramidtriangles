@@ -5,6 +5,7 @@ shows, and display frames. The show runner can also modulate overall brightness 
 
 import sqlite3
 import time
+from collections import deque
 from collections.abc import Generator, Iterable, Mapping
 from dataclasses import dataclass
 from logging import getLogger
@@ -26,7 +27,15 @@ MIN_PAUSE = 0.005  # seconds
 
 
 class ShowRunner(Thread):
-    def __init__(self, pyramid: Pyramid, command_queue: Queue, status_queue: Queue, shutdown: Event, max_showtime: int):
+    def __init__(
+        self,
+        pyramid: Pyramid,
+        command_queue: Queue,
+        status_queue: Queue,
+        shutdown: Event,
+        max_showtime: int,
+        first_shows: Iterable[str] = (),
+    ):
         # Set thread name
         super().__init__(name=type(self).__name__)
 
@@ -46,6 +55,8 @@ class ShowRunner(Thread):
         # map of names -> show constructors
         self.shows = dict(load_shows())
         self.random_show_sequence = random_shows()
+        # names of shows to play once, before the playlist
+        self.first_shows = deque(first_shows)
         self.playlist = Playlist()
 
         # show state variables
@@ -135,8 +146,9 @@ class ShowRunner(Thread):
         Sets the next show to run, in priority of:
             1. Show passed as `name` argument
             2. Playlist entry passed as `entry_id` argument
-            3. Next show in playlist
-            4. Show from semi-random sequence generator
+            3. Next of the shows to play first
+            4. Next show in playlist
+            5. Show from semi-random sequence generator
 
         If the entry `entry_id` was deleted, the running show carries on.
 
@@ -144,6 +156,8 @@ class ShowRunner(Thread):
         """
         settings = {}
         show_cls: type[Show] | None = None
+        if name is None and entry_id is None and self.first_shows:
+            name = self.first_shows.popleft()
         if name:
             if name in self.shows:
                 show_cls = self.shows[name]

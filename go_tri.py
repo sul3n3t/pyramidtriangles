@@ -10,6 +10,7 @@ import netifaces
 from pyramidtriangles import shows
 from pyramidtriangles.grid import Orientation, Pyramid
 from pyramidtriangles.model import Model
+from pyramidtriangles.model.null import NullModel
 from pyramidtriangles.model.sacn_model import DEFAULT_FPS, sACN
 from pyramidtriangles.model.simulator import SimulatorModel
 from pyramidtriangles.playlist import Playlist
@@ -51,20 +52,14 @@ class TriangleServer:
             status_queue=self.status_queue,
             shutdown=self.shutdown,
             max_showtime=args.max_time,
+            first_shows=args.shows,
         )
-
-        self.running = False
-
-        if args.shows:
-            logger.info('setting show: %s', args.shows[0])
-            self.runner.next_show(args.shows[0])
 
     def start(self):
         if self.runner.is_alive():
             logger.warning('start() called, but tri_grid is already running!')
             return
         self.runner.start()
-        self.running = True
 
     def stop(self):
         # safe to call multiple times
@@ -102,6 +97,13 @@ def parse_fps(text: str) -> int:
     return fps
 
 
+def parse_show(name: str) -> str:
+    names = [name for name, _ in shows.load_shows()]
+    if name not in names:
+        raise argparse.ArgumentTypeError(f'unknown show {name!r}. Shows: {", ".join(names)}')
+    return name
+
+
 def dump_panels(pyramid: Pyramid):
     for i, face in enumerate(pyramid.faces):
         print(f'Face {i + 1}:')
@@ -134,7 +136,9 @@ if __name__ == '__main__':
 
     parser.add_argument('--list', action='store_true', help='List available shows')
     parser.add_argument('--panels', action='store_true', help='Show face and panel attributes')
-    parser.add_argument('shows', metavar='show_name', type=str, nargs='*', help='name of show (or shows) to run')
+    parser.add_argument(
+        'shows', metavar='show_name', type=parse_show, nargs='*', help='name of show (or shows) to run first, in order'
+    )
     parser.add_argument(
         '--fail-hard',
         action='store_true',
@@ -146,6 +150,10 @@ if __name__ == '__main__':
 
     if args.list:
         logger.info('Available shows: %s', ', '.join([name for (name, cls) in shows.load_shows()]))
+        sys.exit(0)
+
+    if args.panels:
+        dump_panels(Pyramid.build_single(NullModel()))
         sys.exit(0)
 
     if args.simulator:
@@ -175,10 +183,6 @@ if __name__ == '__main__':
         model = sACN(bind, fps=args.fps)
 
     pyramid = Pyramid.build_single(model)
-    if args.panels:
-        dump_panels(pyramid)
-        sys.exit(0)
-
     model.activate(pyramid.cells)
 
     app = TriangleServer(model=model, pyramid=pyramid, args=args)

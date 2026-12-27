@@ -89,7 +89,8 @@ Behavior to rely on:
 
 - A show that raises an error is logged and replaced by the next one. The lights must never stop because of one show.
 - A command that raises an error is logged and skipped. The running show carries on.
-- The next show comes from the playlist, or is random if the playlist is empty.
+- The shows named on the command line play first, once each. After them, the next show comes from the playlist, or is
+  random if the playlist is empty.
 - Every thread shares one SQLite connection behind a lock, and each `Playlist` method is one transaction. To change
   something based on what you read, add a method that does both, rather than calling two.
 - A show from the playlist starts with the settings saved on its entry. Changing them while it runs takes effect the
