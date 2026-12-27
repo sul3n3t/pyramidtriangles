@@ -22,6 +22,7 @@ uv run python -m pytest tests/ -k Warp                # one show
 uv run ruff check --fix                               # lint, and fix what can be fixed safely
 uv run ruff format                                    # format
 uv run python go_tri.py --list                        # list the shows
+uv run python -m pyramidtriangles.preview Warp        # draw a show into previews/Warp.gif, without the simulator
 uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the simulator to be running already
 ```
 
@@ -53,6 +54,8 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 - After you change the dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. The build fails if they
   don't match.
 - The `web-page` job rebuilds `js/build` and fails if it differs from what is committed. The ruleset doesn't require it.
+- A pull request that adds a show must preview it. Commit a GIF from `pyramidtriangles.preview`, and put it in the
+  description by its `raw.githubusercontent.com` address, with the commit in it so that it keeps working after the merge.
 - When you commit a generated file, mark it as `linguist-generated` in `.gitattributes`.
 
 ## How it fits together
@@ -104,6 +107,8 @@ class Example(Show):
 
 - Put it in a new file in `shows/`. Subclassing `Show` registers it, and the tests then run it automatically.
 - `Show, disable=True` hides a show. `Show, debug=True` keeps it out of the random rotation.
+- To draw every cell from the time alone, subclass `MotifShow` in `shows/_motif.py` and write `draw(time)`. It finds how
+  far each cell is from the three edges, and adds a speed knob. A file whose name starts with `_` isn't loaded as a show.
 - `next_frame` must yield a delay above zero. Zero or `None` means that the show is finished. Never call `time.sleep`.
 - A frame is sent when the show yields. `grid.clear()` only draws, so clear and redraw freely. Calling `grid.go()` before
   the frame is finished shows a half-drawn picture.
