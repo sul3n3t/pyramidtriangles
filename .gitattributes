@@ -1,5 +1,4 @@
 # Generated files. GitHub collapses them in diffs and leaves them out of the language statistics.
-/docs/**               linguist-generated
 /js/package-lock.json  linguist-generated
 /js/build/**           linguist-generated
 /previews/**           linguist-generated

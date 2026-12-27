@@ -96,7 +96,9 @@ To go back, set the controller's Update Rate to 30 and start the software with `
 **Strobe and other fast shows flash quickly enough to trigger seizures in people with photosensitive epilepsy.** Warn
 anyone who can see the lights before you run them.
 
-## Generate python documentation
+## Python documentation
+
+The [API docs](https://sul3n3t.github.io/pyramidtriangles/) are published after each merge. To generate them locally:
 
 ```sh
 uv run pdoc --html --skip-errors --force --output-dir /tmp/docs pyramidtriangles

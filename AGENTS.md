@@ -38,8 +38,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 - The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/build`, which is committed
   because Python serves it. Rebuild and commit it when you change `js/src`. `js/README.md` describes the page, its
   endpoints and how to build it, which needs Node 22.13 or newer.
-- API docs are generated from docstrings and published to the `gh-pages` branch after each merge. `docs/` holds an old
-  copy. Don't edit either by hand.
+- API docs are generated from docstrings and published to the `gh-pages` branch after each merge. Don't edit them by hand.
 
 ## Pull requests
 
