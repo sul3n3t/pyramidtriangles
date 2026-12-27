@@ -72,7 +72,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
    commands as they arrive during that wait, so a new show starts right away. A changed setting is drawn with the next
    frame. To stop the thread, call `ShowRunner.stop()`, because setting the shutdown event doesn't end a wait.
 2. `Web` (`web/web.py`), a CherryPy server. It puts command objects such as `RunShowCmd` on `command_queue`, and reads
-   `Status` objects from `status_queue`. It never touches the show directly.
+   `Status` objects from `status_queue`. Both are defined in `messages.py`. It never touches the show directly.
 
 | Path (in `pyramidtriangles/`) | Purpose |
 | --- | --- |

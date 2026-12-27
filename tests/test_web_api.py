@@ -6,8 +6,8 @@ import time
 
 import cherrypy
 
+from pyramidtriangles.messages import BrightnessCmd, RunShowCmd, ShowKnobCmd, SpeedCmd, Status
 from pyramidtriangles.playlist import Playlist
-from pyramidtriangles.show_runner import BrightnessCmd, RunShowCmd, ShowKnobCmd, SpeedCmd, Status
 from pyramidtriangles.web import Web
 
 from . import web_case
