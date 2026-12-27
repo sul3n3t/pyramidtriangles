@@ -6,6 +6,7 @@ import pytest
 
 from pyramidtriangles import show_runner
 from pyramidtriangles.color import HSV
+from pyramidtriangles.show_picker import ShowPicker
 from pyramidtriangles.show_runner import (
     BrightnessCmd,
     ClearCmd,
@@ -72,9 +73,16 @@ class CrashesInInit(Show, disable=True):
 @pytest.fixture
 def runner(pyramid, playlist, monkeypatch):
     monkeypatch.setattr(show_runner, 'FAILURE_PAUSE', 0.001)
-    r = ShowRunner(pyramid=pyramid, command_queue=Queue(), status_queue=Queue(), shutdown=Event(), max_showtime=60)
-    r.shows = {cls.__name__: cls for cls in (Good, Other, LongDelay, Short, CrashesInFrame, CrashesInInit)}
-    r.random_show_sequence = iter(lambda: ('Good', Good), None)
+    r = ShowRunner(
+        pyramid=pyramid,
+        command_queue=Queue(),
+        status_queue=Queue(),
+        shutdown=Event(),
+        max_showtime=60,
+        picker=ShowPicker(),
+    )
+    r.picker.shows = {cls.__name__: cls for cls in (Good, Other, LongDelay, Short, CrashesInFrame, CrashesInInit)}
+    r.picker.random_shows = iter(lambda: ('Good', Good), None)
     yield r
     r.stop()
     if r.is_alive():
@@ -112,7 +120,7 @@ def test_next_show_priority(runner, playlist):
 
 def test_first_shows_play_once_before_the_playlist(runner, playlist):
     playlist.append('Short')
-    runner.first_shows.extend(['Good', 'Other'])
+    runner.picker.first_shows.extend(['Good', 'Other'])
     runner.next_show('LongDelay')  # picking a show doesn't use up the first ones
     played = []
     for _ in range(4):
@@ -195,7 +203,7 @@ def test_playlist_settings_need_the_playlist(runner, playlist):
 
 
 def test_saved_color_reaches_the_panels(runner, playlist):
-    runner.shows['Warp'] = Warp
+    runner.picker.shows['Warp'] = Warp
     green = HSV(120, 1.0, 1.0)
     h, s, v = green.hsv
     add_entry(playlist, 'Warp', {'Base Color': {'h': h, 's': s, 'v': v}})
@@ -352,7 +360,7 @@ def run_frames(runner, clock, delay, drawing_times):
             runner.shutdown.set()
 
     finished = []
-    runner.shows['Slow'] = Slow
+    runner.picker.shows['Slow'] = Slow
     runner.next_show('Slow')
     runner.run()
     return finished

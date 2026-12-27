@@ -14,6 +14,7 @@ from pyramidtriangles.model.null import NullModel
 from pyramidtriangles.model.sacn_model import DEFAULT_FPS, sACN
 from pyramidtriangles.model.simulator import SimulatorModel
 from pyramidtriangles.playlist import Playlist
+from pyramidtriangles.show_picker import ShowPicker
 from pyramidtriangles.show_runner import ShowRunner
 from pyramidtriangles.web import Web
 
@@ -52,7 +53,7 @@ class TriangleServer:
             status_queue=self.status_queue,
             shutdown=self.shutdown,
             max_showtime=args.max_time,
-            first_shows=args.shows,
+            picker=ShowPicker(first_shows=args.shows),
         )
 
     def start(self):

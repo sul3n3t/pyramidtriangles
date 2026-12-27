@@ -3,9 +3,7 @@ ShowRunner is the primary thread. It maintains a status of what show(s) is runni
 shows, and display frames. The show runner can also modulate overall brightness and speed.
 """
 
-import sqlite3
 import time
-from collections import deque
 from collections.abc import Generator, Iterable, Mapping
 from dataclasses import dataclass
 from logging import getLogger
@@ -14,8 +12,8 @@ from threading import Event, Thread
 from typing import Any
 
 from .grid import Pyramid
-from .playlist import Playlist
-from .shows import KnobValue, Show, load_shows, random_shows
+from .show_picker import Pick, ShowPicker
+from .shows import KnobValue, Show
 
 logger = getLogger(__name__)
 
@@ -34,7 +32,7 @@ class ShowRunner(Thread):
         status_queue: Queue,
         shutdown: Event,
         max_showtime: int,
-        first_shows: Iterable[str] = (),
+        picker: ShowPicker,
     ):
         # Set thread name
         super().__init__(name=type(self).__name__)
@@ -43,21 +41,14 @@ class ShowRunner(Thread):
         self.command_queue = command_queue
         self.status_queue = status_queue
         self.shutdown = shutdown
+        self.picker = picker
         self.__max_show_time = max_showtime
 
         # default settings
-        self.__brightness_scale = 1.0
         self.__speed_scale = 1.0
         self.show_start_time = 0.0
         # when the current frame was due, by time.perf_counter()
         self.frame_due = 0.0
-
-        # map of names -> show constructors
-        self.shows = dict(load_shows())
-        self.random_show_sequence = random_shows()
-        # names of shows to play once, before the playlist
-        self.first_shows = deque(first_shows)
-        self.playlist = Playlist()
 
         # show state variables
         self.show: Show | None = None
@@ -143,55 +134,26 @@ class ShowRunner(Thread):
 
     def next_show(self, name: str | None = None, entry_id: int | None = None):
         """
-        Sets the next show to run, in priority of:
-            1. Show passed as `name` argument
-            2. Playlist entry passed as `entry_id` argument
-            3. Next of the shows to play first
-            4. Next show in playlist
-            5. Show from semi-random sequence generator
+        Starts the show called `name`, or the playlist entry `entry_id`, or else the show whose turn it is.
 
         If the entry `entry_id` was deleted, the running show carries on.
-
-        A show from the playlist starts with the settings saved on its entry.
         """
-        settings = {}
-        show_cls: type[Show] | None = None
-        if name is None and entry_id is None and self.first_shows:
-            name = self.first_shows.popleft()
+        pick = None
         if name:
-            if name in self.shows:
-                show_cls = self.shows[name]
-            else:
-                logger.warning('unknown show as argument: %s', name)
-
-        if not show_cls:
-            entry = None
-            try:
-                entry = self.playlist.next() if entry_id is None else self.playlist.play(entry_id)
-            except sqlite3.DatabaseError as e:
-                logger.error('error getting next show from playlist, skipping: %s', e)
-
-            if entry is None and entry_id is not None and self.show:
-                logger.warning('playlist entry %s is gone, keeping the current show', entry_id)
+            pick = self.picker.named(name)
+        elif entry_id is not None:
+            pick = self.picker.entry(entry_id)
+            if pick is None and self.show:
+                logger.warning(f'playlist entry {entry_id} is gone, keeping the current show')
                 return
+        self._start_show(pick or self.picker.next())
 
-            if entry:
-                name = entry.show
-                if name in self.shows:
-                    show_cls = self.shows[name]
-                    settings = entry.settings
-                else:
-                    logger.warning('unknown show from playlist: %s', name)
-
-        if not show_cls:
-            logger.info('choosing random show')
-            (name, show_cls) = next(self.random_show_sequence)
-
+    def _start_show(self, pick: Pick):
         self.clear()
 
-        logger.info('next show: %s', name)
-        self.show = show_cls(self.pyramid)
-        self.show.knobs.apply_settings(settings)
+        logger.info(f'next show: {pick.show.__name__}')
+        self.show = pick.show(self.pyramid)
+        self.show.knobs.apply_settings(pick.settings)
         self.show_start_time = time.perf_counter()
         self.frame_due = self.show_start_time
         self.framegen = self.show.next_frame()
@@ -297,13 +259,12 @@ class ShowRunner(Thread):
 
     @property
     def brightness_scale(self) -> float:
-        return self.__brightness_scale
+        return self.pyramid.brightness
 
     @brightness_scale.setter
     def brightness_scale(self, brightness: float):
         """Sets brightness in [0, 1]."""
-        self.__brightness_scale = min(max(0.0, brightness), 1.0)
-        self.pyramid.face.model.brightness = self.__brightness_scale
+        self.pyramid.brightness = brightness  # which limits it to [0, 1]
         self._send_status()
 
     @property

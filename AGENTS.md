@@ -71,6 +71,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
    it, and waits for the rest of the delay that the show yielded. Drawing time counts as part of the delay. It handles
    commands as they arrive during that wait, so a new show starts right away. A changed setting is drawn with the next
    frame. To stop the thread, call `ShowRunner.stop()`, because setting the shutdown event doesn't end a wait.
+   `ShowPicker` (`show_picker.py`) decides which show is next.
 2. `Web` (`web/web.py`), a CherryPy server. It puts command objects such as `RunShowCmd` on `command_queue`, and reads
    `Status` objects from `status_queue`. It never touches the show directly.
 
