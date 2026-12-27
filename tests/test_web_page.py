@@ -20,8 +20,8 @@ from cherrypy.lib import gctools
 from playwright.sync_api import Error, Page, expect, sync_playwright
 
 from pyramidtriangles.color import HSV
+from pyramidtriangles.messages import BrightnessCmd, RunShowCmd, RuntimeCmd, ShowKnobCmd, SpeedCmd, Status
 from pyramidtriangles.playlist import Playlist
-from pyramidtriangles.show_runner import BrightnessCmd, RunShowCmd, RuntimeCmd, ShowKnobCmd, SpeedCmd, Status
 from pyramidtriangles.shows import HSVKnob, Knobs, ValueKnob, load_shows
 from pyramidtriangles.web import Web
 

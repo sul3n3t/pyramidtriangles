@@ -1,7 +1,7 @@
 import logging
 import time
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from queue import Empty, Queue
 
@@ -10,10 +10,9 @@ import orjson
 
 from ..color import hsv_from_json
 from ..grid import Pyramid
+from ..messages import BrightnessCmd, Command, RunShowCmd, RuntimeCmd, ShowKnobCmd, SpeedCmd, Status
 from ..model.null import NullModel
 from ..playlist import Playlist, Settings
-from ..show_runner import BrightnessCmd, RunShowCmd, RuntimeCmd, ShowKnobCmd, SpeedCmd
-from ..show_runner import Status as ShowRunnerStatus
 from ..shows import load_shows
 
 # Suppressing logging to terminal for cherrypy access logs, which are really noisy.
@@ -35,7 +34,7 @@ class Web:
     to Web to display the current status of what's running.
     """
 
-    def __init__(self, command_queue: Queue, status_queue: Queue[ShowRunnerStatus]):
+    def __init__(self, command_queue: Queue[Command], status_queue: Queue[Status]):
         self.db = Playlist()
 
         status = LatestStatus(status_queue)
@@ -47,7 +46,7 @@ class Web:
         self.shows = Shows(command_queue)
         self.show_knob = ShowKnob(command_queue)
         self.speed = Speed(command_queue, status)
-        self.status = Status(status)
+        self.status = StatusWeb(status)
 
     @staticmethod
     def build_config(config: dict | None = None) -> dict:
@@ -95,7 +94,7 @@ class Brightness:
     Handles requests under /brightness.
     """
 
-    def __init__(self, queue: Queue, status: LatestStatus):
+    def __init__(self, queue: Queue[Command], status: LatestStatus):
         self.queue = queue
         self.status = status
 
@@ -120,7 +119,7 @@ class CycleTime:
     Handles requests under /cycle_time.
     """
 
-    def __init__(self, queue: Queue, status: LatestStatus):
+    def __init__(self, queue: Queue[Command], status: LatestStatus):
         self.queue = queue
         self.status = status
 
@@ -147,7 +146,7 @@ class PlaylistWeb:
     Handles requests under /playlist.
     """
 
-    def __init__(self, queue: Queue, playlist: Playlist):
+    def __init__(self, queue: Queue[Command], playlist: Playlist):
         self.entries = Entry(playlist)
         self.queue = queue
         self.playlist = playlist
@@ -246,8 +245,8 @@ class Entry:
 
 
 @dataclass
-class Show:
-    """Show is a simple object for JSON"""
+class ShowInfo:
+    """What the web page lists for a show"""
 
     name: str
     description: str
@@ -261,9 +260,9 @@ class Shows:
     Handles requests under /shows.
     """
 
-    def __init__(self, queue: Queue):
+    def __init__(self, queue: Queue[Command]):
         self.queue = queue
-        self.shows = [Show(name=name, description=cls.description()) for (name, cls) in load_shows()]
+        self.shows = [ShowInfo(name=name, description=cls.description()) for (name, cls) in load_shows()]
         self.show_names = [show.name for show in self.shows]
 
     def GET(self) -> dict:
@@ -291,7 +290,7 @@ class ShowKnob:
     Handles requests under /show_knob.
     """
 
-    def __init__(self, queue: Queue):
+    def __init__(self, queue: Queue[Command]):
         self.queue = queue
         self.knobs = defaultdict(list)  # if the knob doesn't exist, you'll get []
 
@@ -354,7 +353,7 @@ class Speed:
     Speed exposes the speed multiplier of the ShowRunner to get/set.
     """
 
-    def __init__(self, queue: Queue, status: LatestStatus):
+    def __init__(self, queue: Queue[Command], status: LatestStatus):
         self.queue = queue
         self.status = status
 
@@ -373,7 +372,7 @@ class Speed:
 
 @cherrypy.expose
 @cherrypy.tools.json_out()
-class Status:
+class StatusWeb:
     """
     Handles requests under /status.
 
@@ -392,11 +391,11 @@ class LatestStatus:
     Wraps a Queue of Status updates to supply the most recent status.
     """
 
-    def __init__(self, queue: Queue[ShowRunnerStatus]):
+    def __init__(self, queue: Queue[Status]):
         self.queue = queue
-        self.status: ShowRunnerStatus | None = None
+        self.status: Status | None = None
 
-    def latest(self) -> ShowRunnerStatus | None:
+    def latest(self) -> Status | None:
         while True:
             try:
                 self.status = self.queue.get_nowait()
@@ -404,10 +403,10 @@ class LatestStatus:
                 break
 
         status = self.status
-        now = time.perf_counter()
-        if status:
-            status.seconds_remaining = status.max_show_time - int(now - status.show_start_time)
-        return status
+        if status is None:
+            return None
+        elapsed = int(time.perf_counter() - status.show_start_time)
+        return replace(status, seconds_remaining=status.max_show_time - elapsed)
 
 
 def orjson_processor(entity):
