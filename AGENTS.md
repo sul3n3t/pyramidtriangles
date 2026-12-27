@@ -154,4 +154,3 @@ Confirm these before relying on them, and delete each one when it is fixed.
 - `go_tri.py` always uses `Pyramid.build_single`, which is one panel's data. With the full `Pyramid.build`, the bottom right
   panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
   `xfail` test in `tests/test_pyramid.py`.
-- The simulator ignores the brightness setting.
