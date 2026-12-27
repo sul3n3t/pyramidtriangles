@@ -32,7 +32,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: uv run ruff format --check --output-format=github
 
-  # Python serves the committed build of the web page, so it has to match the source.
   web-page:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -45,8 +44,20 @@ jobs:
           persist-credentials: false
       # The runner image has Node already.
       - run: npm ci
-      - run: npm run build
+      # The checks don't depend on each other, so each one runs even if another fails.
+      - name: Check types, props and accessibility
+        if: ${{ !cancelled() }}
+        run: npm run check
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: npm run format:check
+      # Python serves the committed build, so it has to match the source.
       - name: Check that the committed build is up to date
+        if: ${{ !cancelled() }}
         run: |
+          npm run build
           git add --all --intent-to-add build
           git diff --exit-code --stat build || { echo '::error::Run "npm run build" in js/ and commit js/build'; exit 1; }

@@ -33,7 +33,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
   because `uv run` may need the internet.
 - The web page source is `js/src` (Svelte). `npm run build` in `js/` writes `js/build`, which is committed
   because Python serves it. Rebuild and commit it when you change `js/src`. `js/README.md` describes the page, its
-  endpoints and how to build it, which needs Node 22.12 or newer.
+  endpoints and how to build it, which needs Node 22.13 or newer.
 - API docs are generated from docstrings and published to the `gh-pages` branch after each merge. `docs/` holds an old
   copy. Don't edit either by hand.
 
@@ -53,7 +53,8 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 - That action pins uv by version and checksum. Change both together.
 - After you change the dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lock`. The build fails if they
   don't match.
-- The `web-page` job rebuilds `js/build` and fails if it differs from what is committed. The ruleset doesn't require it.
+- The `web-page` job runs `npm run check`, `npm run lint` and `npm run format:check` in `js/`. It also rebuilds `js/build`
+  and fails if it differs from what is committed. The ruleset doesn't require this job.
 - A pull request that adds a show must preview it. Commit a GIF from `pyramidtriangles.preview`, and put it in the
   description by its `raw.githubusercontent.com` address, with the commit in it so that it keeps working after the merge.
   If the show needs much longer than 8 seconds to get anywhere, add it to `SPEEDS` in that file.
@@ -120,7 +121,8 @@ class Example(Show):
 
 ## Style
 
-Ruff's rules are in `pyproject.toml`, each with a comment on what it is for.
+Ruff's rules are in `pyproject.toml`, each with a comment on what it is for. The web page has its own checks, described in
+`js/README.md`.
 
 - Prefer fixing the code to silencing a rule. If a rule is wrong in one place, use `# noqa: <code> - <reason>`. If it is
   usually wrong here, add it to `ignore` with the reason.
