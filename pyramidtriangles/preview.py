@@ -9,7 +9,7 @@ different, because they also have a white LED and are blurred by the panel.
 
 import argparse
 import random
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from math import ceil, sqrt
 from pathlib import Path
 from typing import NamedTuple
@@ -74,15 +74,19 @@ class Frame(NamedTuple):
     delay: float  # seconds
 
 
-def play(show_cls: type[Show], seconds: float, seed: int = 1) -> Iterator[Frame]:
-    """Runs a show on one panel and returns its frames. The same seed always gives the same frames."""
+def play(new_show: Callable[[Pyramid], Show], seconds: float, seed: int = 1) -> Iterator[Frame]:
+    """
+    Runs a show on one panel and returns its frames.
+
+    `new_show` is usually the class of a show. The same seed always gives the same frames.
+    """
     random.seed(seed)
     model = PanelModel()
     pyramid = Pyramid.build_single(model)
     model.activate(pyramid.cells)
 
     elapsed = 0.0
-    for delay in show_cls(pyramid).next_frame():
+    for delay in new_show(pyramid).next_frame():
         yield Frame(model.colors.copy(), delay)
         elapsed += delay
         if round(elapsed, 6) >= seconds:  # rounded, because adding up delays leaves a tiny error
