@@ -9,7 +9,7 @@
 </script>
 
 <ul>
-  {#each knobs as knob}
+  {#each knobs as knob (knob.name)}
     {const Knob = $derived(components[knob.type])}
     <li>
       <Knob

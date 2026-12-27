@@ -1,6 +1,6 @@
 <script>
-  // One of the gray boxes. `actions` are the buttons next to its title.
-  let { title, actions, children } = $props();
+  // One of the gray boxes. `actions` are optional buttons next to its title.
+  let { title, actions = undefined, children } = $props();
 </script>
 
 <section class="rounded-md bg-gray-800 p-2">
