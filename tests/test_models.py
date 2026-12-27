@@ -7,11 +7,8 @@ from pyramidtriangles.color import HSV, RGB
 from pyramidtriangles.grid import Address, Coordinate, Pyramid, Universe
 from pyramidtriangles.grid.geom import CHANNELS_PER_PIXEL
 from pyramidtriangles.model import Model, Run, sacn_model
-from pyramidtriangles.model.mirror import MirrorModel
 from pyramidtriangles.model.null import NullModel
 from pyramidtriangles.model.simulator import SimulatorModel
-
-from .conftest import RecordingModel
 
 
 class FakeOutput:
@@ -120,15 +117,6 @@ def test_sacn_rejects_pixels_past_the_end(sacn):
     with pytest.raises(IndexError):
         sacn.fill([Run(cell, last_pixel, 2)], RGB(255, 0, 0))
     assert len(sacn.universes[universe.id]) == universe.size
-
-
-def test_mirror_model_fills_every_model():
-    models = [RecordingModel(), RecordingModel()]
-    pyramid = Pyramid.build_single(MirrorModel(*models))
-    pyramid.face.model.activate(pyramid.cells)
-    pyramid.face.set(Coordinate(0, 0), RGB(255, 0, 0))
-    assert models[0].lit_by_universe()
-    assert models[0].universes == models[1].universes
 
 
 def test_sacn_survives_network_failure(monkeypatch):

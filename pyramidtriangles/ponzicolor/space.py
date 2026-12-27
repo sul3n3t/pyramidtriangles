@@ -97,7 +97,6 @@ class LinearRGB:
 
 # Reference white points
 
-D50 = XYZ(0.96422, 1.00000, 0.82521)
 D65 = XYZ(0.95047, 1.00000, 1.08883)
 
 
