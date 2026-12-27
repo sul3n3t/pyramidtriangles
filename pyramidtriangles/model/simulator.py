@@ -18,6 +18,7 @@ class SimulatorModel:
     def __init__(self, hostname: str, port: int):
         self.hostname = hostname
         self.port = port
+        self.brightness = 1.0
 
         self.sock = None
         try:
@@ -33,14 +34,17 @@ class SimulatorModel:
         return f'{SimulatorModel.__name__} ({self.hostname=}, {self.port=})'
 
     def set(self, cell: Cell, addr, color: DisplayColor):
-        # Enqueue a message to simulator, sets address
-        msg = f'{cell.id} {",".join(map(str, color.rgb256))}\n'
-        self.message_queue.put(msg)
+        self._send_color([cell], color)
 
     def fill(self, runs: Iterable[Run], color: DisplayColor):
         # The simulator draws whole cells, so one message is enough for all the pixels of a run.
-        for run in runs:
-            self.set(run.cell, run.address, color)
+        self._send_color((run.cell for run in runs), color)
+
+    def _send_color(self, cells: Iterable[Cell], color: DisplayColor):
+        """Enqueues a message for each cell. They are sent by `go`."""
+        rgb = ','.join(map(str, color.scale(self.brightness).rgb256))
+        for cell in cells:
+            self.message_queue.put(f'{cell.id} {rgb}\n')
 
     def go(self):
         while not self.message_queue.empty() and self.sock is not None:

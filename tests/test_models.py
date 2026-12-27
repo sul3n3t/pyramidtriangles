@@ -174,6 +174,29 @@ def test_simulator_protocol():
             assert lines.readlines() == ['0 1,2,3\n']  # once, not for each of the cell's pixels
 
 
+def test_simulator_dims_colors():
+    """It used to ignore the brightness setting."""
+    with socket.create_server(('127.0.0.1', 0)) as server:
+        server.settimeout(5)
+        model = SimulatorModel('127.0.0.1', port=server.getsockname()[1])
+        assert isinstance(model, Model)
+        connection, _ = server.accept()
+        with connection, connection.makefile() as lines:
+            connection.settimeout(5)
+            pyramid = Pyramid.build_single(model)
+            assert pyramid.brightness == 1.0
+            red, green, blue = 200, 100, 0
+            expected = []
+            # Changed between frames, as from the web page.
+            for brightness in (1.0, 0.5, 0.0, 1.0):
+                pyramid.brightness = brightness
+                pyramid.face.set(Coordinate(10, 10), RGB(red, green, blue))  # apex, which is cell 0
+                pyramid.go()
+                expected.append(f'0 {red * brightness:.0f},{green * brightness:.0f},{blue * brightness:.0f}\n')
+            model.stop()
+            assert lines.readlines() == expected
+
+
 def test_null_model():
     model = NullModel()
     assert isinstance(model, Model)
