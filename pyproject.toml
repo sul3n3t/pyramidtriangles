@@ -3,15 +3,10 @@ name = "pyramidtriangles"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
-    "typing-extensions>=4.16,<5",
     "cherrypy>=18.10,<19",
-    "ipython>=9.19,<10",
-    "numpy>=2.5,<3",
     # Newer versions can stop the lights. From 1.6.4, sacn raises if the network isn't up when the program starts. From
     # 1.9.1, it stops sending for good after one failed packet. See test_sacn_survives_network_failure before upgrading.
     "sacn==1.6.0",
-    "jinja2>=3.1,<4",
-    "spectra>=0.1,<0.2",
     "netifaces>=0.11,<0.12",
     "orjson>=3.13,<4",
 ]
@@ -24,6 +19,7 @@ dev = [
     "ruff>=0.17.8,<0.18",
     "playwright>=1.66,<2",
     "pillow>=12,<13",
+    "numpy>=2.5,<3",
 ]
 
 [tool.uv]
