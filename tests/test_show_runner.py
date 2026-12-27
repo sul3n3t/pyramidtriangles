@@ -1,5 +1,5 @@
 import time
-from queue import Queue
+from queue import Empty, Queue
 from threading import Event
 
 import pytest
@@ -22,6 +22,7 @@ DEFAULT_SIZE = 1
 SAVED_SIZE = 3
 OTHER_SAVED_SIZE = 5
 FRAME_DELAY = 0.001  # seconds
+LONG_DELAY = 60.0  # seconds
 
 
 class Good(Show, disable=True):
@@ -37,6 +38,14 @@ class Good(Show, disable=True):
 
 class Other(Good, disable=True):
     pass
+
+
+class LongDelay(Good, disable=True):
+    """Draws one frame, and the next one long after the test is over."""
+
+    def next_frame(self):
+        while True:
+            yield LONG_DELAY
 
 
 class Short(Good, disable=True):
@@ -64,10 +73,10 @@ class CrashesInInit(Show, disable=True):
 def runner(pyramid, playlist, monkeypatch):
     monkeypatch.setattr(show_runner, 'FAILURE_PAUSE', 0.001)
     r = ShowRunner(pyramid=pyramid, command_queue=Queue(), status_queue=Queue(), shutdown=Event(), max_showtime=60)
-    r.shows = {cls.__name__: cls for cls in (Good, Other, Short, CrashesInFrame, CrashesInInit)}
+    r.shows = {cls.__name__: cls for cls in (Good, Other, LongDelay, Short, CrashesInFrame, CrashesInInit)}
     r.random_show_sequence = iter(lambda: ('Good', Good), None)
     yield r
-    r.shutdown.set()
+    r.stop()
     if r.is_alive():
         r.join(5)
 
@@ -296,12 +305,27 @@ class FakeClock:
         self.waits.append(seconds)
         self.now += seconds
 
+    def get_from(self, queue):
+        """Returns a replacement for queue.get() that waits by this clock."""
+        real_get = queue.get
+
+        def get(block=True, timeout=None):
+            try:
+                return real_get(block=False)
+            except Empty:
+                if block:
+                    self.wait(timeout)
+                raise
+
+        return get
+
 
 @pytest.fixture
 def clock(runner, monkeypatch):
     clock = FakeClock()
     monkeypatch.setattr(show_runner.time, 'perf_counter', clock.perf_counter)
     monkeypatch.setattr(runner.shutdown, 'wait', clock.wait)
+    monkeypatch.setattr(runner.command_queue, 'get', clock.get_from(runner.command_queue))
     return clock
 
 
@@ -313,9 +337,8 @@ def run_frames(runner, clock, delay, drawing_times):
             for drawing_time in drawing_times:
                 finished.append(clock.now + drawing_time)
                 clock.now += drawing_time
-                if len(finished) == len(drawing_times):
-                    runner.shutdown.set()
                 yield delay
+            runner.shutdown.set()
 
     finished = []
     runner.shows['Slow'] = Slow
@@ -355,9 +378,74 @@ def test_frame_after_clearing_gets_its_full_time(runner, clock):
 def test_shutdown_stops_thread(runner):
     runner.start()
     wait_for_show(runner, 'Good')
-    runner.shutdown.set()
+    runner.stop()
     runner.join(5)
     assert not runner.is_alive()
+
+
+def start_waiting(runner, show):
+    """Starts the thread, and returns once it waits for the show's next frame."""
+    drawn = Event()
+    pause = runner._pause
+
+    def pause_after_frame(delay):
+        drawn.set()
+        pause(delay)
+
+    runner._pause = pause_after_frame
+    runner.next_show(show)
+    runner.start()
+    assert drawn.wait(5)
+
+
+def test_stop_does_not_wait_for_the_next_frame(runner):
+    start_waiting(runner, 'LongDelay')
+    runner.stop()
+    runner.join(5)
+    assert not runner.is_alive()
+
+
+def test_picked_show_does_not_wait_for_the_next_frame(runner):
+    start_waiting(runner, 'LongDelay')
+    runner.command_queue.put(SpeedCmd('fast'))  # a bad command doesn't end the wait or the thread
+    runner.command_queue.put(RunShowCmd('Other'))
+    wait_for_show(runner, 'Other')
+
+
+@pytest.mark.parametrize('waiting_for', ['end of show', 'recovery'])
+def test_picked_show_ends_other_waits(runner, monkeypatch, waiting_for):
+    monkeypatch.setattr(show_runner, 'FAILURE_PAUSE', LONG_DELAY)
+    waits = {'end of show': lambda: runner._wait(LONG_DELAY), 'recovery': runner._recover}
+    runner.next_show('Short')
+    runner.command_queue.put(RunShowCmd('Other'))
+    started = time.monotonic()
+    waits[waiting_for]()
+    assert runner.show.name == 'Other'
+    assert time.monotonic() - started < LONG_DELAY / 2
+
+
+def test_commands_do_not_change_when_the_next_frame_is_drawn(runner, clock):
+    delay = 1.0
+    runner.next_show('Good')
+    start, show = clock.now, runner.show
+    for cmd in (BrightnessCmd(0.5), SpeedCmd(2.0), ShowKnobCmd(show='Good', name='Size', value=SAVED_SIZE)):
+        runner.command_queue.put(cmd)
+    runner._pause(delay)
+    assert clock.now == pytest.approx(start + delay)
+    assert runner.show is show
+    assert (runner.brightness_scale, runner.speed_scale) == (0.5, 2.0)
+    assert show.knobs['Size'] == SAVED_SIZE
+
+
+def test_picked_show_draws_right_away_and_keeps_its_delay(runner, clock):
+    delay = 1.0
+    runner.next_show('LongDelay')
+    runner.command_queue.put(RunShowCmd('Good'))
+    picked_at = clock.now
+    runner._pause(LONG_DELAY)
+    assert clock.now == picked_at
+    runner._pause(delay)  # as if the picked show drew its first frame
+    assert clock.now == pytest.approx(picked_at + delay)
 
 
 @pytest.mark.parametrize('speed', [0.5, 1.0, 2.0])

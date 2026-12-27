@@ -90,11 +90,14 @@ class ShowRunner(Thread):
             except Empty:
                 break
         for cmd in msgs:
-            try:
-                self._process_command(cmd)
-            except Exception:
-                # A bad command shouldn't interrupt the running show, or drop the commands after it.
-                logger.exception('failed to process command: %s', cmd)
+            self._try_command(cmd)
+
+    def _try_command(self, cmd):
+        try:
+            self._process_command(cmd)
+        except Exception:
+            # A bad command shouldn't interrupt the running show, or drop the commands after it.
+            logger.exception('failed to process command: %s', cmd)
 
     def _process_command(self, msg):
         match msg:
@@ -118,6 +121,8 @@ class ShowRunner(Thread):
                 if self.show.knobs:
                     self.show.knobs[name] = value
                     self._send_status()  # so that the web page shows the new value
+            case StopCmd():
+                self.shutdown.set()
             case _:
                 logger.warning('ignoring unknown msg: %s', msg)
 
@@ -185,6 +190,29 @@ class ShowRunner(Thread):
         except StopIteration:
             return None
 
+    def stop(self):
+        """Stops the thread, even while it waits for the next frame. Can be called from any thread."""
+        self.shutdown.set()
+        self.command_queue.put(StopCmd())  # wakes the thread
+
+    def _wait(self, seconds: float) -> bool:
+        """
+        Waits, but handles commands as they arrive. A long wait would otherwise make the web page seem stuck.
+
+        Returns early if the thread is stopped or a command starts a show. Returns whether a command started a show.
+        """
+        show = self.show
+        end = time.perf_counter() + seconds
+        while not self.shutdown.is_set() and (remaining := end - time.perf_counter()) > 0:
+            try:
+                cmd = self.command_queue.get(timeout=remaining)
+            except Empty:
+                break
+            self._try_command(cmd)
+            if self.show is not show:
+                return True
+        return False
+
     def _pause(self, delay: float):
         """
         Waits until the next frame is due, `delay` seconds after this frame was due.
@@ -194,7 +222,7 @@ class ShowRunner(Thread):
         """
         now = time.perf_counter()
         self.frame_due = max(self.frame_due + delay, now + min(delay, MIN_PAUSE))
-        self.shutdown.wait(self.frame_due - now)  # like time.sleep(), but can be interrupted
+        self._wait(self.frame_due - now)
 
     def _recover(self):
         """
@@ -202,11 +230,9 @@ class ShowRunner(Thread):
 
         Commands are still handled in between, so that a working show can be picked from the web page.
         """
-        failed_show = self.show
-        while not self.shutdown.wait(FAILURE_PAUSE):
-            self.process_command_queue()
-            if self.show is not failed_show:
-                return  # a command started another show
+        while not self.shutdown.is_set():
+            if self._wait(FAILURE_PAUSE) or self.shutdown.is_set():
+                return
             try:
                 self.next_show()
                 return
@@ -238,8 +264,8 @@ class ShowRunner(Thread):
                         self.next_show()
                 else:
                     logger.info('show is out of frames, waiting...')
-                    self.shutdown.wait(2)
-                    self.next_show()
+                    if not self._wait(2) and not self.shutdown.is_set():
+                        self.next_show()
             except Exception:
                 name = self.show.name if self.show else None
                 logger.exception('unexpected exception in show loop while running %s', name)
@@ -294,6 +320,11 @@ class Status:
 @dataclass(frozen=True)
 class ClearCmd:
     """Clears panels and waits a couple seconds."""
+
+
+@dataclass(frozen=True)
+class StopCmd:
+    """Stops the ShowRunner."""
 
 
 @dataclass(frozen=True)

@@ -59,9 +59,10 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 
 `go_tri.py` starts two things that communicate through queues:
 
-1. `ShowRunner` (`show_runner.py`), a thread that owns the running show. Each loop, it handles queued commands, asks the
-   show for a frame, sends it, and waits for the rest of the delay that the show yielded. Drawing time counts as part of
-   the delay.
+1. `ShowRunner` (`show_runner.py`), a thread that owns the running show. Each loop, it asks the show for a frame, sends
+   it, and waits for the rest of the delay that the show yielded. Drawing time counts as part of the delay. It handles
+   commands as they arrive during that wait, so a new show starts right away. A changed setting is drawn with the next
+   frame. To stop the thread, call `ShowRunner.stop()`, because setting the shutdown event doesn't end a wait.
 2. `Web` (`web/web.py`), a CherryPy server. It puts command objects such as `RunShowCmd` on `command_queue`, and reads
    `Status` objects from `status_queue`. It never touches the show directly.
 
