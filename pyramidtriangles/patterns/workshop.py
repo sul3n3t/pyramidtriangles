@@ -17,7 +17,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from itertools import combinations
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from PIL import Image, ImageDraw
 
@@ -52,8 +52,7 @@ def study(name: str, new_show: Callable[[Pyramid], Show]) -> Pattern:
     return Pattern(name, film, measure(film), signature(film))
 
 
-def _study_design(seed: int) -> tuple[Design, Pattern]:
-    design = random_design(seed)
+def _study_design(design: Design) -> tuple[Design, Pattern]:
     return design, study(design.name, partial(DesignShow, design=design))
 
 
@@ -91,8 +90,22 @@ def save_sheet(pattern: Pattern, path: Path):
     sheet.save(path)
 
 
+def _write(path: Path, data: Any):
+    path.write_text(json.dumps(data, indent=2) + '\n')
+
+
 def _numbers(measurements: Measurements) -> dict[str, float]:
     return {name: round(value, 2) for name, value in measurements._asdict().items()}
+
+
+def _entry(design: Design, pattern: Pattern, shows: list[Pattern]) -> dict[str, Any]:
+    """Describes a design for the critic."""
+    apart, nearest = min((distance(show.signature, pattern.signature), show.name) for show in shows)
+    return {
+        'design': design.to_json(),
+        'measurements': _numbers(pattern.measurements),
+        'nearest_show': {'name': nearest, 'distance': round(apart, 2)},
+    }
 
 
 def make(directory: Path, first_seed: int, count: int, earlier: Path | None = None):
@@ -102,39 +115,32 @@ def make(directory: Path, first_seed: int, count: int, earlier: Path | None = No
     `earlier` is the approved.json of an earlier run. Its designs join this run with their reviews, so that new designs
     are compared with them too.
     """
+    if (directory / 'designs.json').exists():
+        raise SystemExit(f'{directory} already has designs, so pick another directory')
+    seeds = range(first_seed, first_seed + count)
+    approved = json.loads(earlier.read_text()) if earlier else []
+    old_designs = [Design.from_json(item['design']) for item in approved]
+    if taken := {design.name for design in old_designs} & {random_design(seed).name for seed in seeds}:
+        raise SystemExit(f'the earlier run used some of these seeds, so pick others: {", ".join(sorted(taken))}')
+
     directory.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor() as pool:
         shows = list(pool.map(_study_show, [name for name, _ in load_shows()]))
-        designs = list(pool.map(_study_design, range(first_seed, first_seed + count)))
+        old = list(pool.map(_study_design, old_designs))  # again, in case the library has changed
+        new = list(pool.map(_study_design, map(random_design, seeds)))
 
-    kept, dropped = [], []
-    if earlier:
-        kept = json.loads(earlier.read_text())
-        for item in kept:
-            design = Design.from_json(item['design'])
-            pattern = study(design.name, partial(DesignShow, design=design))
-            item['measurements'] = _numbers(pattern.measurements)  # measured again, in case the library has changed
-            save_sheet(pattern, directory / f'{design.name}.png')
-        reviews = {item['design']['name']: item['review'] for item in kept}
-        (directory / 'reviews.json').write_text(json.dumps(reviews, indent=2) + '\n')
-
-    for design, pattern in designs:
-        if problems := pattern.measurements.problems():
-            dropped.append({'name': design.name, 'problems': problems})
-            continue
-        nearest = min(shows, key=lambda show: distance(show.signature, pattern.signature))
-        kept.append(
-            {
-                'design': design.to_json(),
-                'measurements': _numbers(pattern.measurements),
-                'nearest_show': {
-                    'name': nearest.name,
-                    'distance': round(distance(nearest.signature, pattern.signature), 2),
-                },
-            }
-        )
+    dropped = [
+        {'name': design.name, 'problems': problems}
+        for design, pattern in new
+        if (problems := pattern.measurements.problems())
+    ]
+    kept = old + [(design, pattern) for design, pattern in new if not pattern.measurements.problems()]
+    for design, pattern in kept:
         save_sheet(pattern, directory / f'{design.name}.png')
-    (directory / 'designs.json').write_text(json.dumps({'kept': kept, 'dropped': dropped}, indent=2) + '\n')
+
+    if approved:
+        _write(directory / 'reviews.json', {item['design']['name']: item['review'] for item in approved})
+    _write(directory / 'designs.json', {'kept': [_entry(*item, shows) for item in kept], 'dropped': dropped})
     print(f'{count - len(dropped)} of {count} new designs are ready for the critic in {directory}')
 
 
@@ -147,16 +153,20 @@ def look(directory: Path, names: list[str]):
             print(pattern.name, json.dumps(_numbers(pattern.measurements)))
 
 
-def check_review(name: str, review: dict) -> list[str]:
+def check_review(name: str, review: Any) -> list[str]:
     """Lists what is wrong with a review."""
-    scores = [review.get('scores', {}).get(score) for score in SCORES]
-    if not all(isinstance(score, int) and 1 <= score <= 10 for score in scores):
+    if not isinstance(review, dict) or not isinstance(review.get('scores'), dict):
+        return [f'{name}: needs "scores"']
+    scores = [review['scores'].get(score) for score in SCORES]
+    if not all(type(score) is int and 1 <= score <= 10 for score in scores):  # isinstance would accept True
         return [f'{name}: needs a whole number from 1 to 10 for each of {", ".join(SCORES)}']
     if not isinstance(review.get('approved'), bool):
         return [f'{name}: "approved" must be true or false']
     problems = []
     if not review.get('comment'):
         problems.append(f'{name}: needs a comment')
+    if review['approved'] and not review.get('title'):
+        problems.append(f'{name}: is approved without a title')
     if review['approved'] and min(scores) < LOWEST_SCORE:
         problems.append(f'{name}: is approved with a score under {LOWEST_SCORE}')
     if review['approved'] and sum(scores) / len(scores) < LOWEST_AVERAGE:
@@ -168,6 +178,10 @@ def finish(directory: Path):
     """Collects the approved designs, once every design has a review and none of them are nearly the same."""
     kept = {item['design']['name']: item for item in json.loads((directory / 'designs.json').read_text())['kept']}
     reviews = json.loads((directory / 'reviews.json').read_text())
+
+    # Remove the results of an earlier try, so that a design that lost its approval doesn't stay behind.
+    for old in ['approved.json', *(f'{name}.gif' for name in kept)]:
+        (directory / old).unlink(missing_ok=True)
 
     problems = [f'{name}: has no review' for name in kept if name not in reviews]
     problems += [f'{name}: is not one of the designs' for name in reviews if name not in kept]
@@ -189,7 +203,7 @@ def finish(directory: Path):
 
     results = [kept[name] | {'review': reviews[name]} for name in approved]
     results.sort(key=lambda item: -sum(item['review']['scores'].values()))
-    (directory / 'approved.json').write_text(json.dumps(results, indent=2) + '\n')
+    _write(directory / 'approved.json', results)
     for name, (design, _) in approved.items():
         save_gif(play(partial(DesignShow, design=design), 8.0), directory / f'{name}.gif')
     print(f'{len(approved)} approved designs in {directory / "approved.json"}')

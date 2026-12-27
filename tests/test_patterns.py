@@ -132,7 +132,11 @@ def test_finish_collects_approved_designs(tmp_path):
         ({'design-0001': review(scores=GOOD_SCORES | {'color': 11})}, 'whole number from 1 to 10'),
         ({'design-0001': review(scores=GOOD_SCORES | {'color': workshop.LOWEST_SCORE - 1})}, 'score under'),
         ({'design-0001': review(scores=GOOD_SCORES | {'color': workshop.LOWEST_SCORE})}, 'average under'),
+        ({'design-0001': review(scores=GOOD_SCORES | {'color': True})}, 'whole number from 1 to 10'),
         ({'design-0001': review(comment='')}, 'needs a comment'),
+        ({'design-0001': review(title='')}, 'without a title'),
+        ({'design-0001': []}, 'needs "scores"'),
+        ({'design-0001': review(scores=None)}, 'needs "scores"'),
     ],
 )
 def test_finish_refuses_bad_reviews(tmp_path, reviews, problem):
@@ -140,6 +144,39 @@ def test_finish_refuses_bad_reviews(tmp_path, reviews, problem):
     with pytest.raises(SystemExit, match=problem):
         workshop.finish(tmp_path)
     assert not (tmp_path / 'approved.json').exists()
+
+
+def test_finish_forgets_a_withdrawn_approval(tmp_path):
+    design = random_design(1)
+    write_run(tmp_path, [design], {design.name: review()})
+    workshop.finish(tmp_path)
+    write_run(tmp_path, [design], {design.name: review(approved=False)})
+    workshop.finish(tmp_path)
+    assert json.loads((tmp_path / 'approved.json').read_text()) == []
+    assert not list(tmp_path.glob('*.gif'))
+
+
+def test_make_never_mixes_two_runs(tmp_path):
+    write_run(tmp_path, [random_design(1)], {'design-0001': review()})
+    with pytest.raises(SystemExit, match='already has designs'):
+        workshop.make(tmp_path, first_seed=2, count=1)
+
+    workshop.finish(tmp_path)
+    with pytest.raises(SystemExit, match='pick others: design-0001'):
+        workshop.make(tmp_path / 'next', first_seed=0, count=5, earlier=tmp_path / 'approved.json')
+
+
+def test_make_adds_designs_of_an_earlier_run(tmp_path):
+    earlier = random_design(1)
+    write_run(tmp_path, [earlier], {earlier.name: review()})
+    workshop.finish(tmp_path)
+
+    run = tmp_path / 'next'
+    workshop.make(run, first_seed=2, count=3, earlier=tmp_path / 'approved.json')
+    kept = [item['design']['name'] for item in json.loads((run / 'designs.json').read_text())['kept']]
+    assert kept[0] == earlier.name
+    assert all((run / f'{name}.png').exists() for name in kept)
+    assert json.loads((run / 'reviews.json').read_text()) == {earlier.name: review()}
 
 
 def test_finish_refuses_near_duplicates(tmp_path):
