@@ -22,7 +22,8 @@ class FakeOutput:
 class FakeSender:
     """Stands in for sacn.sACNsender, so that tests don't use the network."""
 
-    def __init__(self, **kwargs):
+    def __init__(self, fps, **kwargs):
+        self.fps = fps
         self.outputs = {}
         self.running = False
 
@@ -71,6 +72,12 @@ def test_sacn_sends_colors(sacn):
     sacn.stop()
     assert not sender.running
     assert not sender.outputs
+
+
+def test_sacn_limits_frame_rate(sacn):
+    assert sacn.sender.fps == sacn_model.DEFAULT_FPS
+    faster = sacn_model.DEFAULT_FPS + 1
+    assert sacn_model.sACN('127.0.0.1', fps=faster).sender.fps == faster
 
 
 def test_sacn_rejects_unknown_universe(sacn):
