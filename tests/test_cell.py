@@ -31,7 +31,7 @@ def test_coordinate_symmetry():
 
 def test_cell_attributes():
     geom = Geometry(origin=Coordinate(0, 0), rows=3)
-    triangle = Face(NullModel(), geom, [Panel(geom, Address(Universe(1, 1), 4))])
+    triangle = Face(NullModel(), geom, [Panel(geom.origin, geom.rows, Address(Universe(1, 1), 4))])
 
     assert len(triangle.cells) == 9
 
