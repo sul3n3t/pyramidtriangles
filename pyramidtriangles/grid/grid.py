@@ -187,8 +187,11 @@ class Grid(Mapping[Location, Cell]):
         coordinate = self._normalize_location(loc)
         cell = self._cell(coordinate)
         if cell is None and coordinate in self.geom:
-            # imaginary cell, that is within the grid
-            return Cell(coordinate, Orientation.POINT_UP, [], self.geom, real=False)
+            # Imaginary cell, in the empty space between panels. Every row starts with a cell that points up at x == y,
+            # and then they alternate.
+            points_up = (coordinate.x - coordinate.y) % 2 == 0
+            orientation = Orientation.POINT_UP if points_up else Orientation.POINT_DOWN
+            return Cell(coordinate, orientation, [], self.geom, real=False)
         return cell
 
     def __getitem__(self, loc: Location) -> Cell:

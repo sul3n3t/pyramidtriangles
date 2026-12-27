@@ -3,6 +3,7 @@ import pytest
 from pyramidtriangles.color import RGB
 from pyramidtriangles.grid import Coordinate, Position, edge_neighbors, hexagon, inset
 from pyramidtriangles.grid.face import PIXELS_PER_CELL
+from pyramidtriangles.grid.grid import BLACK
 
 RED = RGB(255, 0, 0)
 RED_RGBW = (255, 0, 0, 0)
@@ -15,11 +16,13 @@ CELLS_PER_PANEL = ROWS_PER_PANEL**2
 PANELS_PER_FACE = [3, 3, 1]
 TOTAL_PANELS = sum(PANELS_PER_FACE)
 
+# The bottom row of a panel has the most cells.
+PANEL_WIDTH = 2 * ROWS_PER_PANEL - 1
+UNIVERSES_PER_PANEL = 11  # a universe only ever holds cells of one panel
+
 # A large face is three panels tall, with nothing in the middle. So its top panel starts two panels up, and is
 # indented by one cell for each row below it.
 TOP_PANEL_LEFT_CORNER = Coordinate(2 * ROWS_PER_PANEL, 2 * ROWS_PER_PANEL)
-# The bottom row of a panel has 2 * ROWS_PER_PANEL - 1 cells, so its last cell is this far from its first.
-TOP_PANEL_RIGHT_CORNER = TOP_PANEL_LEFT_CORNER.adjust(x=2 * ROWS_PER_PANEL - 2)
 
 CELLS_IN_HEXAGON = 6
 
@@ -52,22 +55,59 @@ def test_panel_is_replicated_to_every_panel(full_pyramid):
     assert sum(model.lit_by_universe().values()) == TOTAL_PANELS * PIXELS_PER_CELL
 
 
-@pytest.mark.xfail(strict=True, reason='Face.build() puts the bottom right panel beyond the right edge of the face')
-def test_full_face_panels_fit_within_face(full_pyramid):
-    face = full_pyramid.faces[0]
-    assert all(cell.coordinate in face.geom for cell in face.cells)
+def test_full_face_panels_sit_in_its_corners(full_pyramid):
+    for face in full_pyramid.faces[:2]:
+        assert all(cell.coordinate in face.geom for cell in face.cells)
+        assert {panel.geom.origin for panel in face.panels} == {
+            Coordinate(0, 0),
+            Coordinate(face.geom.width - PANEL_WIDTH, 0),
+            TOP_PANEL_LEFT_CORNER,
+        }
+        # the tips of the three panels are the tips of the face
+        assert sum(cell.is_left_corner for cell in face.cells) == 1
+        assert sum(cell.is_right_corner for cell in face.cells) == 1
+        assert sum(cell.is_top_corner for cell in face.cells) == 1
+
+
+def test_panels_take_universes_from_the_bottom_up(full_pyramid):
+    """This is the order the panels have to be wired in. Moving a panel in the geometry must not change it."""
+    starts = []
+    for face in full_pyramid.faces:
+        panels = sorted(face.panels, key=lambda panel: (panel.geom.origin.y, panel.geom.origin.x))
+        starts.extend(panel.start.universe.id for panel in panels)
+    assert starts == [1 + i * UNIVERSES_PER_PANEL for i in range(TOTAL_PANELS)]
 
 
 def test_face_is_mirrored_to_second_face(full_pyramid):
-    # Uses the bottom left corner of the top panel. The bottom panels aren't mirrored properly, see above.
-    full_pyramid.face.set(TOP_PANEL_LEFT_CORNER, RED)
-
-    model = full_pyramid.face.model
     left, right, _ = full_pyramid.faces
-    assert {model.at(addr) for addr in left[TOP_PANEL_LEFT_CORNER].addresses} == {RED_RGBW}
-    assert {model.at(addr) for addr in right[TOP_PANEL_RIGHT_CORNER].addresses} == {RED_RGBW}
-    # one cell is lit on each of the two faces, and each of its pixels uses only the red channel
-    assert sum(model.lit_by_universe().values()) == 2 * PIXELS_PER_CELL
+    model = full_pyramid.face.model
+    for cell in left.cells:
+        full_pyramid.face.set(cell.coordinate, RED)
+
+        mirrored = right[Coordinate(left.geom.width - 1 - cell.x, cell.y)]
+        assert {model.at(addr) for addr in cell.addresses + mirrored.addresses} == {RED_RGBW}
+        # one cell is lit on each of the two faces, and each of its pixels uses only the red channel
+        assert sum(model.lit_by_universe().values()) == 2 * PIXELS_PER_CELL
+
+        full_pyramid.face.set(cell.coordinate, BLACK)
+
+
+def test_empty_space_on_a_face_keeps_the_pattern_of_cells(full_pyramid):
+    """Each row alternates between cells that point up and down, whether or not a panel is there."""
+    face = full_pyramid.faces[0]
+    for row in range(face.row_count):
+        for col in range(face.geom.row_length(row)):
+            assert face[Position(row, col)].is_up == (col % 2 == 0)
+
+
+def test_hexagon_over_empty_space_is_cut_short(full_pyramid):
+    """A hexagon at the inner edge of a panel only lights the part of it that is on the panel."""
+    face = full_pyramid.face
+    corner = Coordinate(PANEL_WIDTH - 1, 0)  # the inner corner of the bottom left panel
+    # clockwise from the corner: three cells of the hexagon are in the empty space, or past the panel's sloping edge
+    left, above_left = corner.adjust(x=-1), corner.adjust(x=-1, y=1)
+    lit = [cell.coordinate for cell in face.select(hexagon(corner)) if cell.real]
+    assert lit == [corner, above_left, left]
 
 
 def test_clear(pyramid):

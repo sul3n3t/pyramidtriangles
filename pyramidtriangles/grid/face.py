@@ -82,8 +82,8 @@ class Panel(NamedTuple):
 
 
 # a spec for Face.build() corresponding to our real full pyramid sides
-# [0] one panel at the top, [] nothing in the middle, [0, 4] positions of the bottom two panels
-FULL_FACE_SPEC = [[0], [], [0, 4]]
+# [0] one panel at the top, [] nothing in the middle, [0, 2] the first and last places of the bottom row
+FULL_FACE_SPEC = [[0], [], [0, 2]]
 
 
 class Face(Grid):
@@ -104,54 +104,46 @@ class Face(Grid):
         """
         Build a Face from a panel placement spec.
 
-        Each item the spec is a list representing a row (of panels), starting from the top.
+        Each item in the spec is a list representing a row (of panels), starting from the top.
         [[], [], []]  # represents 3 empty rows
 
-        Adding a position to the list indicates a panel exists in that row at that position.
-        [[0], [], [4]]  # represents 3 rows, panel at beginning or first row and a panel at 4th spot of 3rd row.
+        Adding a position to the list places a panel there. Positions count the panels that would fit side by side,
+        point up, from left to right. So the top row has room for one panel, the next for two, and so on.
+        [[0], [], [2]]  # represents 3 rows, with a panel at the top and one in the bottom right corner
+
+        The spec also decides the addresses. Panels take their universes in order, from `start`, row by row from the
+        bottom up and from left to right. Empty places use no universes.
         """
 
         overall_geom = Geometry(origin=Coordinate(0, 0), rows=(len(spec) * rows_per_panel))
-        panel_rows: list[list[Panel]] = [[] for _ in range(len(spec))]
+        panel_rows: list[list[Panel]] = [[] for _ in spec]
         addr = start
 
-        # Work row-by-row, panel-by-panel, generating all panels so we can use
-        # the offset of the previous to generate the next. Later, we'll filter
-        # out ones missing from the spec.
         for r in reversed(range(len(spec))):
-            panel_row = panel_rows[r]
-            panels_in_row = (r + 1) * 2 - 1
+            for position in sorted(set(spec[r])):
+                if not 0 <= position <= r:
+                    raise ValueError(f'panel position {position} does not fit in row {r}, which has room for {r + 1}')
 
-            if r + 1 == len(panel_rows):
-                origin = Coordinate(0, 0)
-            else:
-                leftmost_panel_in_row_below = panel_rows[r + 1][0]
-                origin = leftmost_panel_in_row_below.geom.apex.adjust(+1, +1)
+                origin = cls._panel_origin(len(spec) - 1 - r, position, rows_per_panel)
+                panel = Panel(geom=Geometry(origin=origin, rows=rows_per_panel), start=addr)
+                panel_rows[r].append(panel)
 
-            for i in range(panels_in_row):
-                geom = Geometry(origin=origin, rows=rows_per_panel)
-                panel = Panel(geom=geom, start=addr)
+                highest_universe = max(cell.highest_universe for cell in panel.cells(overall_geom))
+                next_id = highest_universe.id + 1
+                addr = Address(Universe(base=next_id, id=next_id), start.offset)
 
-                panel_row.append(panel)
+        return cls(model, overall_geom, chain.from_iterable(panel_rows))
 
-                origin = origin.adjust(x=(geom.width + 1))
+    @staticmethod
+    def _panel_origin(rows_below: int, position: int, rows_per_panel: int) -> Coordinate:
+        """
+        The bottom left cell of a panel, given how many rows of panels are below it and its position in its own row.
 
-                if i in spec[r]:
-                    # if this panel is included, update the starting address
-                    # of the next panel
-                    highest_universe = max(cell.highest_universe for cell in panel.cells(overall_geom))
-                    next_id = highest_universe.id + 1
-                    universe = Universe(base=next_id, id=next_id)
-                    addr = Address(universe, start.offset)
-
-        # Exclude panels that aren't in the spec
-        real_panels = []
-        for row_spec, row_panels in zip(spec, panel_rows, strict=True):
-            for i, panel in enumerate(row_panels):
-                if i in row_spec:
-                    real_panels.append(panel)
-
-        return Face(model, overall_geom, real_panels)
+        Each row of cells starts one cell further right than the row below it, so each row of panels starts
+        `rows_per_panel` cells further right. Neighbors in a row are twice that far apart, because a panel is
+        2 * rows_per_panel - 1 cells wide at the bottom, and one cell that points down fits between their corners.
+        """
+        return Coordinate(x=(rows_below + 2 * position) * rows_per_panel, y=rows_below * rows_per_panel)
 
     def __init__(self, model: Model, geom: Geometry, panels: Iterable[Panel]):
         self.model = model

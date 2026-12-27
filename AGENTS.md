@@ -148,8 +148,10 @@ Ruff's rules are in `pyproject.toml`, each with a comment on what it is for. The
 
 Confirm these before relying on them, and delete each one when it is fixed.
 
-- `go_tri.py` always uses `Pyramid.build_single`, which is one panel's data. With the full `Pyramid.build`, the bottom right
-  panel of each large face sits outside the face's geometry, so shows that use `pyramid.face` are wrong there. See the
-  `xfail` test in `tests/test_pyramid.py`.
+- `go_tri.py` always uses `Pyramid.build_single`, which is one panel's data. The full `Pyramid.build` has seven panels. It
+  gives them DMX universes in order, each face from the bottom up and from left to right. Nobody has checked that order
+  against the wiring of the real panels.
+- `Tendrils` stays dark on seven panels, because its size is written for one.
+- The back panel of the full pyramid stays dark in shows that use `pyramid.face`, which covers only the two large faces.
 - The simulator ignores the brightness setting.
 - `FuckYourBurn` has its own `Speed` knob, which is the time between frames, so a higher value is slower.

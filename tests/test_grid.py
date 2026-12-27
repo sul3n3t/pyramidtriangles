@@ -128,11 +128,17 @@ def test_build_face():
     assert sorted(p.geom.origin for p in double.panels) == [Coordinate(0, 0), Coordinate(22, 0)]
     assert sorted(p.start.universe.id for p in double.panels) == [1, 12]
 
-    full = Face.build(NullModel(), [[0], [], [0, 4]])
+    full = Face.build(NullModel(), [[0], [], [0, 2]])
     assert len(full.panels) == 3
     assert full.geom.height == 3 * 11
-    assert sorted(p.geom.origin for p in full.panels) == [Coordinate(0, 0), Coordinate(22, 22), Coordinate(88, 0)]
+    assert sorted(p.geom.origin for p in full.panels) == [Coordinate(0, 0), Coordinate(22, 22), Coordinate(44, 0)]
     assert sorted(p.start.universe.id for p in full.panels) == [1, 12, 23]
+
+
+@pytest.mark.parametrize('spec', [[[1]], [[-1]], [[0], [], [0, 4]]])
+def test_build_face_rejects_a_panel_outside_the_face(spec):
+    with raises(ValueError, match='does not fit in row'):
+        Face.build(NullModel(), spec)
 
 
 class CountingColor:
