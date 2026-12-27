@@ -1,3 +1,4 @@
+from ..grid import Coordinate
 from .HelperFunctions import distance
 
 NUM_BIG_TRI = 6
@@ -37,9 +38,9 @@ def min_max_column():
     return min_x * TRI_GEN, (max_x + 2) * TRI_GEN
 
 
-def get_base(strip):
+def get_base(strip) -> Coordinate:
     (big_x, big_y) = get_big_coord(strip)
-    return big_x * TRI_GEN, big_y * TRI_GEN
+    return Coordinate(big_x * TRI_GEN, big_y * TRI_GEN)
 
 
 def get_all_func(get_func):
@@ -50,24 +51,23 @@ def get_all_func(get_func):
     return [coord for tri in range(NUM_BIG_TRI) for coord in get_func(tri)]
 
 
-def center(strip=0):
+def center(strip=0) -> Coordinate:
     """Return a Triangle's center coordinate. Handles point-down triangles too"""
     coeff = 0.4 if point_up(get_big_coord(strip)) else 0.6
-    (x, y) = get_base(strip)
-    return x + TRI_GEN - 1, y + int(coeff * TRI_GEN)
+    return get_base(strip).adjust(x=TRI_GEN - 1, y=int(coeff * TRI_GEN))
 
 
 def all_centers():
     return [center(strip) for strip in range(NUM_BIG_TRI)]
 
 
-def corners(strip=0):
+def corners(strip=0) -> list[Coordinate]:
     """Return the 3 corner coordinates of a Triangle"""
     pad = TRI_GEN - 1
-    (x, y) = get_base(strip)
+    base = get_base(strip)
     if point_up(get_big_coord(strip)):
-        return [(x, y), (x + pad, y + pad), (x + pad + pad, y)]  # L,C,R
-    return [(x, y + pad), (x + pad, y), (x + pad + pad, y + pad)]  # L,C,R
+        return [base, base.adjust(pad, pad), base.adjust(pad + pad, 0)]  # L,C,R
+    return [base.adjust(0, pad), base.adjust(pad, 0), base.adjust(pad + pad, pad)]  # L,C,R
 
 
 def all_corners():
@@ -91,8 +91,8 @@ def all_center_corners():
     return [center_corner(strip) for strip in range(NUM_BIG_TRI)]
 
 
-def neighbors(coord):
-    """Return a list of the three tris neighboring a tuple at a given coordinate"""
+def neighbors(coord: Coordinate) -> list[Coordinate]:
+    """Return a list of the three tris neighboring a given coordinate"""
     (x, y) = coord
 
     if (x + y) % 2 == 0:  # Even
@@ -100,10 +100,10 @@ def neighbors(coord):
     else:
         _neighbors = [(1, 0), (0, 1), (-1, 0)]  # Point down
 
-    return [(x + dx, y + dy) for (dx, dy) in _neighbors]
+    return [coord.adjust(dx, dy) for (dx, dy) in _neighbors]
 
 
-def tri_in_line(coord, direction, distance=0):
+def tri_in_line(coord: Coordinate, direction: int, distance: int = 0) -> list[Coordinate]:
     """
     Return the coord and all pixels in the direction
     along the distance
@@ -115,7 +115,7 @@ def tri_in_line(coord, direction, distance=0):
     return cells
 
 
-def tri_in_direction(coord, direction, distance=1):
+def tri_in_direction(coord: Coordinate, direction: int, distance: int = 1) -> Coordinate:
     r"""
     Return the coordinates of the tri in a direction from a given tri.
     Direction is indicated by an integer
@@ -131,7 +131,7 @@ def tri_in_direction(coord, direction, distance=1):
     return coord
 
 
-def tri_nextdoor(coord, direction):
+def tri_nextdoor(coord: Coordinate, direction: int) -> Coordinate:
     """
     Return the coordinates of the adjacent tri in the given direction
     Even (point up) and odd (point down) tri behave different
@@ -147,15 +147,15 @@ def tri_nextdoor(coord, direction):
     else:
         (dx, dy) = _odds[direction % 6]
 
-    return x + dx, y + dy
+    return coord.adjust(dx, dy)
 
 
-def near_neighbor(coord, center_coord):
+def near_neighbor(coord: Coordinate, center_coord: Coordinate) -> Coordinate:
     """Return the neighbor of coord that is closest to center"""
     return sorted(neighbors(coord), key=lambda cell: distance(cell, center_coord))[0]
 
 
-def get_ring(center_coord, size):
+def get_ring(center_coord: Coordinate, size: int) -> list[Coordinate]:
     """Return a list of coordinates that make up a centered ring"""
     size = 1 + (2 * size)  # For hex shape
 
@@ -168,7 +168,7 @@ def get_ring(center_coord, size):
     return results
 
 
-def tri_shape(start, size):
+def tri_shape(start: Coordinate, size: int) -> list[Coordinate]:
     """
     Return a list of coordinates that make up a triangle
     Triangle's left corner will be the 'start' pixel
@@ -185,7 +185,7 @@ def tri_shape(start, size):
     )
 
 
-def nested_triangles(start):
+def nested_triangles(start: Coordinate) -> list[list[Coordinate]]:
     """
     Return a list of lists of coordinates,
     A list of concentric triangles with the largest first
@@ -203,7 +203,7 @@ def nested_triangles(start):
     return cells
 
 
-def inset_triangles(start, num_triangles=TRI_GEN):
+def inset_triangles(start: Coordinate, num_triangles: int = TRI_GEN) -> list[list[Coordinate]]:
     """
     Return a list of lists of coordinates,
     A list of inset triangles with the largest first

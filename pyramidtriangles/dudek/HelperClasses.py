@@ -1,5 +1,4 @@
 from ..color import RGB
-from ..grid.cell import Coordinate
 from .HelperFunctions import gradient_wheel
 
 
@@ -47,8 +46,7 @@ class Fader:
         self.decrease = change
 
     def draw_fader(self):
-        gw = gradient_wheel(self.color, self.intense)
-        self.grid.set(Coordinate(*self.pos), RGB(*gw))
+        self.grid.set(self.pos, gradient_wheel(self.color, self.intense))
 
     def fade_fader(self):
         if self.growing:
@@ -64,4 +62,4 @@ class Fader:
         return self.growing or self.intense > 0.01
 
     def black_cell(self):
-        self.grid.set(Coordinate(*self.pos), RGB(0, 0, 0))
+        self.grid.set(self.pos, RGB(0, 0, 0))

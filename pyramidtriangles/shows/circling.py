@@ -3,7 +3,7 @@ from random import randint
 from ..color import HSV
 from ..dudek.HelperFunctions import maxColor, randColor, turn_left, turn_right
 from ..dudek.triangle import center, corners, get_ring, near_neighbor, tri_in_direction
-from ..grid import Coordinate, Pyramid
+from ..grid import Pyramid
 from . import Show
 
 
@@ -16,7 +16,7 @@ class Trail:
         self.center = center
 
     def draw_trail(self):
-        self.tri.set(Coordinate(*self.pos), self.color)
+        self.tri.set(self.pos, self.color)
 
     def fade_trail(self):
         self.pos = near_neighbor(self.pos, self.center)
@@ -52,10 +52,9 @@ class Planet:
             self.dir = turn_left(self.dir) if self.rotation == 0 else turn_right(self.dir)
 
     def draw_add_trail(self, color, intense, pos, center):
-        coord = Coordinate(*pos)
-        if coord in self.tri:
+        if pos in self.tri:
             color = HSV(0.5, 1.0, 1.0)
-            self.tri.set(coord, color)
+            self.tri.set(pos, color)
             new_trail = Trail(self.tri, color, intense, pos, center)
             self.trails.append(new_trail)
 

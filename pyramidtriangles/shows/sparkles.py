@@ -33,7 +33,7 @@ class Sparkles(Show):
         cell = choices(self.grid.cells)
         self.faders.add_fader(
             color=randColorRange(self.color, 30),
-            pos=(cell[0].coordinate.x, cell[0].coordinate.y),
+            pos=cell[0].coordinate,
             change=1.0 / randint(3, 10),
             intense=0,
             growing=True,

@@ -1,6 +1,8 @@
 from math import sqrt
 from random import choice, randint
 
+from ..color import RGB, Color
+
 #
 # Constants
 #
@@ -71,7 +73,7 @@ def randColorRange(color, window):
     return (maxColor + color + randint(-window, window)) % maxColor
 
 
-def gradient_wheel(color, intense=1.0):
+def gradient_wheel(color: int, intense: float = 1.0) -> Color:
     """
     Picks a color in which one rgb channel is off and the other two channels revolve around a color wheel.
     """
@@ -103,4 +105,4 @@ def gradient_wheel(color, intense=1.0):
         r = 255
         g = 0
         b = 255 - value
-    return float(r) * float(intense), float(g) * float(intense), float(b) * float(intense)
+    return RGB(float(r) * float(intense), float(g) * float(intense), float(b) * float(intense))

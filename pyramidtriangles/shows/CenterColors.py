@@ -1,13 +1,13 @@
-from ..color import RGB
 from ..dudek.HelperFunctions import gradient_wheel, maxColor, oneIn, randColor
 from ..dudek.triangle import all_left_corners, nested_triangles
-from ..grid import Coordinate, Pyramid
+from ..grid import Pyramid
 from . import Show
 
 
 class CenterColors(Show):
     def __init__(self, pyramid: Pyramid):
         self.tri = pyramid.panel
+        self.nested = [nested_triangles(corner) for corner in all_left_corners()]
         self.time = 0
         self.speed = 0.01
         self.direction = 0
@@ -27,14 +27,12 @@ class CenterColors(Show):
             yield self.speed
 
     def draw_nested_triangles(self):
-        for j, corner in enumerate(all_left_corners()):
-            nested_cells = nested_triangles(corner)
-
+        for j, nested_cells in enumerate(self.nested):
             for i in range(len(nested_cells)):
-                color = RGB(*gradient_wheel(self.color + (i * 10) + (j * 30)))
+                color = gradient_wheel(self.color + (i * 10) + (j * 30))
                 if (i + j + self.direction) % 2:
-                    coord = Coordinate(*nested_cells[i][self.time % len(nested_cells[i])])
+                    coord = nested_cells[i][self.time % len(nested_cells[i])]
                     self.tri.set(coord, color)
                 else:
-                    coord = Coordinate(*nested_cells[i][len(nested_cells[i]) - 1 - (self.time % len(nested_cells[i]))])
+                    coord = nested_cells[i][len(nested_cells[i]) - 1 - (self.time % len(nested_cells[i]))]
                     self.tri.set(coord, color)

@@ -1,6 +1,5 @@
 from math import sin, tau
 
-from ..color import RGB
 from ..dudek.HelperFunctions import gradient_wheel, maxColor, randColor
 from ..dudek.triangle import min_max_column, min_max_row
 from ..grid import Coordinate, Pyramid
@@ -23,7 +22,7 @@ class Waves(Show):
                     sin(tau * (x + self.min_x + self.time) * (y + self.min_y + self.time) / (self.max_y * self.max_x))
                     + 1
                 ) * 0.5
-                self.tri.set(Coordinate(x, y), RGB(*gradient_wheel(self.color + (x * 10), att)))
+                self.tri.set(Coordinate(x, y), gradient_wheel(self.color + (x * 10), att))
 
             self.time += 1
 
