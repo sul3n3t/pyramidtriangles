@@ -2,11 +2,12 @@
 
 import json
 from functools import partial
-from itertools import product
+from itertools import islice, product
 
 import numpy as np
 import pytest
 
+from pyramidtriangles.color import HSV
 from pyramidtriangles.grid import Pyramid
 from pyramidtriangles.model.null import NullModel
 from pyramidtriangles.patterns import workshop
@@ -15,24 +16,40 @@ from pyramidtriangles.patterns.measure import distance, measure, record, signatu
 from pyramidtriangles.patterns.movements import FROM_MIDDLE, MOVEMENTS, Options
 from pyramidtriangles.patterns.palettes import TONES
 from pyramidtriangles.patterns.shapes import BACKGROUND, SHAPES, divide
-from pyramidtriangles.shows import load_shows
+from pyramidtriangles.preview import play
+from pyramidtriangles.shows import HSVKnob, load_shows, random_shows
 from pyramidtriangles.shows._motif import spots
+from pyramidtriangles.shows._pattern import PatternShow
 from pyramidtriangles.shows.random_cells import Random
 from pyramidtriangles.shows.strobe import Strobe
+from pyramidtriangles.shows.three_color_cascade import ThreeColorCascade
 from pyramidtriangles.shows.top_down import TopDown
+from pyramidtriangles.shows.wheel_of_stars import WheelOfStars
 
 SEEDS = range(20)
 GOOD_SHOWS = [
     'Cosmati',
+    'EmberArms',
+    'FoldedBeamsOfLight',
     'HempLeaf',
     'ImpossibleTriangle',
+    'LanternAroundTheMosaic',
+    'LightAroundTheCutTriangle',
     'NasridBirds',
+    'OpeningFlower',
+    'PetalsInTurn',
     'ReversibleCubes',
     'Scales',
+    'SnakeOfStars',
+    'SwayingColumns',
     'Tetractys',
     'ThreeCommas',
     'Tortoiseshell',
     'TripleSpiral',
+    'TumblingMosaicSpiral',
+    'TunnelOfTriangles',
+    'TurningComma',
+    'WheelOfStars',
 ]
 GOOD_SCORES = dict.fromkeys(workshop.SCORES, workshop.LOWEST_AVERAGE)
 
@@ -85,6 +102,39 @@ def test_phrases_keep_a_design_changing():
 
 def test_some_designs_have_phrases_and_some_do_not():
     assert {random_design(seed).phrase > 0 for seed in SEEDS} == {True, False}
+
+
+PATTERN_SHOWS = [cls for _, cls in load_shows() if issubclass(cls, PatternShow)]
+
+
+@pytest.mark.parametrize('show_cls', PATTERN_SHOWS)
+def test_pattern_show_draws_its_design(show_cls):
+    design = partial(DesignShow, design=show_cls.design)
+    assert list(play(show_cls, 5.0)) == list(play(design, 5.0))
+
+
+@pytest.mark.parametrize('show_cls', PATTERN_SHOWS)
+def test_each_color_of_a_pattern_show_matters(show_cls, pyramid):
+    def frames(changed: str = ''):
+        def new_show(pyramid):
+            show = show_cls(pyramid)
+            if changed:
+                show.knobs[changed] = HSV(0.123, 0.456, 0.789)  # none of the designs use it
+            return show
+
+        return [frame.colors for frame in play(new_show, 5.0)]
+
+    names = [name for name, knob in show_cls(pyramid).knobs.knobs.items() if isinstance(knob, HSVKnob)]
+    assert len(names) >= 3
+    default = frames()
+    assert [name for name in names if frames(name) == default] == []
+
+
+def test_three_color_cascade_is_not_in_the_random_rotation():
+    assert ThreeColorCascade in dict(load_shows()).values()
+    rotation = {name for name, _ in islice(random_shows(), 20 * len(load_shows()))}
+    assert ThreeColorCascade.__name__ not in rotation
+    assert WheelOfStars.__name__ in rotation
 
 
 def test_designs_are_not_shows():

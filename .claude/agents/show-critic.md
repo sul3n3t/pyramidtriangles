@@ -35,7 +35,9 @@ Prepare pictures of existing shows with
 and look at them before you score. Existing shows are not all good. Treat them like this:
 
 - **Good, picked by the artist:** Cosmati, HempLeaf, ImpossibleTriangle, NasridBirds, ReversibleCubes, Scales, Tetractys,
-  ThreeCommas, Tortoiseshell, TripleSpiral.
+  ThreeCommas, Tortoiseshell, TripleSpiral. Also EmberArms, FoldedBeamsOfLight, LanternAroundTheMosaic,
+  LightAroundTheCutTriangle, OpeningFlower, PetalsInTurn, SnakeOfStars, SwayingColumns, TumblingMosaicSpiral,
+  TunnelOfTriangles, TurningComma and WheelOfStars, which were designs like the ones that you judge.
 - **Only illustrate a concept, so don't imitate them:** IndexDebug, LeftToRight, LeftToRightAndBack, OneByOne, Random,
   Roar, Strobe, TopDown, UpDown, Zaphod.
 - **No verdict yet:** all others. Judge them yourself.
@@ -46,6 +48,9 @@ What the artist has said:
 | --- | --- | --- |
 | Three Scales: three large triangles that light up in turn | no | "lacks movement in my eyes" |
 | Flying Geese: solid triangles that hop to the corners, repeating every two seconds | no | "too few unique frames" |
+| EmberArms and FoldedBeamsOfLight: the figure of an existing show in another movement or texture | yes | accepted, although a critic left them out as too similar |
+| SnakeOfStars, SwayingColumns and TumblingMosaicSpiral | yes | accepted, although a critic had withdrawn them |
+| ThreeColorCascade: small triangles that fall and leave the panel empty for a moment | in part | kept as a show, but not in the random rotation |
 | In general | | "We should usually avoid too fast movement or too slow." |
 
 When the artist judges more patterns, add a row for each. This table outranks your own taste.
@@ -66,8 +71,8 @@ Give each a whole number from 1 to 10. 5 is acceptable, 7 is good, and 9 is rare
   a dirty one. A single color that dims looks gray or brown in these pictures, but at night it is closer to a faint light.
   Count that only if it covers much of the panel for long.
 
-First score the ten shows that the artist picked, with the same four scores. If one of them wouldn't pass, your scale
-is off, so correct it before you score designs. Don't put these scores in `reviews.json`.
+First score ten of the good shows that the artist picked, with the same four scores. If one of them wouldn't pass,
+your scale is off, so correct it before you score designs. Don't put these scores in `reviews.json`.
 
 Approve a design only if the average is 7 or more and no score is under 5. Those are limits, not a goal: don't raise a
 score to pass one.
@@ -80,8 +85,8 @@ beat in its comment, and leave its scores and theirs as they are. The same shape
 be two ideas, if they feel different to watch.
 
 A design that is nearly the same as an existing show isn't approved either, unless it is clearly better than the show.
-The same figure counts, even if it moves in another way. If it would have been approved otherwise, say so in its
-comment, so that the artist can overrule you.
+The same figure alone is no reason to reject it, if the movement, texture or mood is clearly different. If it would
+have been approved otherwise, say so in its comment, so that the artist can overrule you.
 
 At the end, look at the approved designs side by side. On a close call, prefer the design that adds something that the
 others don't have.
