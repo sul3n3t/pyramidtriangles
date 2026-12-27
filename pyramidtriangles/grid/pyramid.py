@@ -118,33 +118,28 @@ class PanelReplicator(Grid):
 
     faces: list[Face]
 
-    _exemplar_face: Face
-
     def __init__(self, faces: Iterable[Face]):
         self.faces = list(faces)
         if not self.faces:
             raise ValueError('no faces provided to PanelReplicator')
 
         # Coordinates on this panel are also its coordinates on the face, which makes it a simple one to copy from.
-        self._exemplar_face = self.faces[0]
-        exemplar_panel = min(self._exemplar_face.panels, key=lambda panel: panel.corner)
+        exemplar_panel = min(self.faces[0].panels, key=lambda panel: panel.corner)
         if exemplar_panel.corner != Coordinate(0, 0):
             raise ValueError('The first face must have a panel whose corner is <0, 0>')
 
-        self.model = self._exemplar_face.model
+        self.model = self.faces[0].model
         self.geom = exemplar_panel.geom
 
-        self._cells = [cell for cell in self._exemplar_face.cells if cell.coordinate in self.geom]
+        # The cells of the face can't be used here, because their rows and edges are those of the whole face.
+        self._cells = {cell.coordinate: cell for cell in exemplar_panel.cells(self.geom)}
 
     @property
     def cells(self) -> list[Cell]:
-        return list(self._cells)
+        return list(self._cells.values())
 
     def _cell(self, coordinate: Coordinate) -> Cell | None:
-        if coordinate not in self.geom:
-            return None
-
-        return self._exemplar_face._cell(coordinate)
+        return self._cells.get(coordinate)
 
     def pixels(self, sel: Selector, direction: Direction = Direction.NATURAL) -> Iterator[Pixel]:
         for cell in self.select(sel):
