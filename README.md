@@ -67,7 +67,8 @@ between. The panels were driven with a DMXking LeDMX4 PRO.
 1. Put the controller and the computer on the same network. The controller was set up for `192.168.0.*`, with netmask
    `255.255.255.0` and gateway `192.168.0.254`.
 2. Power the controller on, and ping it to check that the computer can reach it.
-3. In the controller's own configuration tool, set it to receive sACN. One panel uses DMX universes 1 to 11.
+3. In the controller's own configuration tool, set it to receive sACN. One panel uses DMX universes 1 to 11. See
+   [Controller settings](#controller-settings).
 4. Start the software, without `--simulator`:
 
        uv run python go_tri.py
@@ -78,6 +79,17 @@ The computer's address is found automatically if it starts with `192.168.0` and 
 pass it with `--bind`:
 
     uv run python go_tri.py --bind 192.168.0.2
+
+### Controller settings
+
+These come from old notes, written when the panels were driven over ArtNet, with four universes. They haven't been checked
+with sACN.
+
+* Connect the controller to a single network, and turn off Wi-Fi on the computer. The results were wrong otherwise.
+* On the **Port** page, choose **DMX OUT** and **LTP**. The notes had doubts about LTP.
+* Give each of the four outputs its start universe, its chipset and its color order.
+* Set each output's pixel count exactly. If it is wrong, the lights bleed over into the next universe.
+* Click **Apply** after each change.
 
 ### Frame rate
 
