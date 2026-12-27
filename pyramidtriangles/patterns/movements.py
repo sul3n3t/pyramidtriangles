@@ -54,7 +54,7 @@ def across(part: Part, options: Options) -> float:
 def subdivide(part: Part, time: float, options: Options) -> float:
     """Cells light up in the order that a triangle is cut into smaller ones, and shimmer in that order too."""
     cycle = 9.0
-    elapsed = time % cycle
+    elapsed = (time - along(part, options) * 1.5 * options.size) % cycle
     level = cut(part.spot.rows, PANEL_ROWS)
     shimmer = 0.7 + 0.3 * cos(elapsed * 2.5 - level * 1.5)
     return ease((elapsed - level * 1.2) * 1.5) * ease(cycle - elapsed) * shimmer
@@ -68,9 +68,12 @@ def invert(part: Part, time: float, options: Options) -> float:
 
 
 def endless_lap(part: Part, time: float, options: Options) -> float:
-    """Two lights with long tails go around the panel, and move in by a ring on each lap."""
-    path = options.turn * part.spot.angle / tau % 1 + min(part.spot.rows)
-    behind = (time * 0.4 - path) % 2
+    """Lights with long tails go around the panel, and move in or out by a ring on each lap."""
+    ring = min(part.spot.rows)
+    if options.direction % 2:
+        ring = 3 - ring  # outwards
+    path = options.turn * part.spot.angle / tau % 1 + ring
+    behind = (time * 0.4 - path) % (6 / (options.arms + 1))  # more arms are closer together
     return exp(-behind * 3 / options.size)
 
 
@@ -84,7 +87,7 @@ def bloom(part: Part, time: float, options: Options) -> float:
 def polyrhythm(part: Part, time: float, options: Options) -> float:
     """Four groups strike 1, 2, 3 and 4 times a bar, and meet on the first beat."""
     bar = 4.0
-    strikes = min(int(along(part, options) * 4), 3) + 1
+    strikes = min(max(int(along(part, options) * 4), 0), 3) + 1
     since_strike = round(time * strikes / bar, 6) % 1 * bar / strikes
     return exp(-since_strike * 1.7)
 
@@ -138,9 +141,10 @@ def _rule_90(seed: int, run: int) -> list[list[bool]]:
 def grow_by_rule(part: Part, time: float, options: Options) -> float:
     """A pattern grows down from the top by a rule (Rule 90), each time a different one, and then clears."""
     run, progress = divmod(time, 4.5)
-    rows = part.spot.rows
-    row = PANEL_ROWS - 1 - rows.bottom  # counted from the top
-    lit = _rule_90(options.seed, int(run))[row][min(rows.left, row)]
+    corner = options.direction % 3
+    rows = part.spot.rows[corner:] + part.spot.rows[:corner]  # turns the panel, to grow from another corner
+    row = PANEL_ROWS - 1 - rows[0]
+    lit = _rule_90(options.seed, int(run))[row][min(rows[1], row)]
     drawn = ease((progress * 5 - row) * 0.8) * ease(((progress - 2.4) * -5 + row) * 0.8 + 1)
     return lit * drawn * (1.0 if part.spot.is_up else 0.4)
 

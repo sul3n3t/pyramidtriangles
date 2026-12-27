@@ -19,7 +19,7 @@ from ..preview import Frame, play
 from ..shows import Show
 from ..shows._motif import spots
 
-SECONDS = 12.0
+SECONDS = 24.0  # enough for a design to reach its third phrase
 SAMPLES_PER_SECOND = 30  # as often as frames are sent to the lights
 VISIBLE = 0.04  # a change in color that can be seen, where black to white is 1
 
@@ -62,7 +62,7 @@ class Measurements(NamedTuple):
     moving: float  # part of the cells that visibly change in half a second
     flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
     pictures: float  # visibly different pictures for each second
-    repeats: float  # seconds until the pattern starts again, or 0 if it doesn't in the first 8 seconds
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn't in the first 16 seconds
     brightness: float  # average, where 1 is all white
     contrast: float  # between the brightest and darkest tenths of the panel
     hues: int  # clearly different hues, out of 12

@@ -70,6 +70,23 @@ def test_design_survives_json(seed):
     assert Design.from_json(json.loads(json.dumps(design.to_json()))) == design
 
 
+def test_design_without_phrases_still_loads():
+    old = random_design(1).to_json()
+    del old['phrase'], old['second']
+    assert Design.from_json(old).phrase == 0
+
+
+def test_phrases_keep_a_design_changing():
+    """The movement alone repeats, and new options in each phrase stop that."""
+    design = random_design(1)._replace(shape='hexagons', movement='whirl', second='whirl', phrase=6.0)
+    assert measure(record(partial(DesignShow, design=design._replace(phrase=0.0)))).repeats > 0
+    assert measure(record(partial(DesignShow, design=design))).repeats == 0
+
+
+def test_some_designs_have_phrases_and_some_do_not():
+    assert {random_design(seed).phrase > 0 for seed in SEEDS} == {True, False}
+
+
 def test_designs_are_not_shows():
     assert 'DesignShow' not in dict(load_shows())
 

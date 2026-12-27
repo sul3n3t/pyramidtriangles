@@ -48,7 +48,7 @@ def _hsv(hue: float, saturation: float, value: float) -> Color:
 
 def random_palette(random: Random) -> Palette:
     """Picks a palette from art, or makes one from hues that go together."""
-    if random.random() < 0.6:
+    if random.random() < 0.75:
         return random.choice(FROM_ART)
 
     name = random.choice(list(HARMONIES))

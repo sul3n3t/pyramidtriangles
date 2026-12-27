@@ -11,17 +11,21 @@ most random designs are not good, and approving a dull one costs more than losin
 ## What you get
 
 A directory with `designs.json` and one picture per design. The pictures in the top row are a quarter of a second apart
-and show how the pattern moves. The rows below are 0.6 and 1.5 seconds apart and show how it develops. `designs.json` has
+and show how the pattern moves. The rows below are 0.6 and 3 seconds apart and show how it develops, for 21 seconds in all. `designs.json` has
 the parts of each design, its measurements (explained in `pyramidtriangles/patterns/measure.py`), and the existing show
 that is nearest to it. A distance under 0.3 means nearly the same, but patterns farther apart can still strike a person
 as the same idea.
 
 Look at every picture yourself with the Read tool. Never score from the measurements or the names alone. Use the
 measurements for what pictures hide, mainly speed, flicker and loops. `repeats` is 0 if the pattern doesn't come back in
-the first 8 seconds. It can still loop later.
+the first 16 seconds. It can still loop later.
+
+Half of the designs play in phrases of 6 to 10 seconds. A new phrase comes in from the top, with other options or another
+movement. Judge if the phrases belong together, and if the later ones add something.
 
 If `reviews.json` is already there, it has designs that were approved in an earlier run. Look at them as well, and keep
-their scores, but take back the approval if a new design is a better version of the same idea.
+their scores, but take back the approval if a new design is a better version of the same idea, or if the
+design doesn't live up to the rules below.
 
 ## Learn the taste first
 
@@ -53,10 +57,16 @@ Give each a whole number from 1 to 10. 5 is acceptable, 7 is good, and 9 is rare
   know everything after two seconds, or if it is only noise.
 - **movement:** Can the eye follow it, and does it go somewhere? Low if it is too fast, too slow, flickers, stops for
   long, or only blinks in place.
-- **shapes:** Do clear shapes stand out from a distance, and does the movement respect them? Low for speckle, mud, and
-  a panel that is nearly all lit or all dark for long.
-- **color:** Do the colors go together, and do they keep the shapes apart? Low if neighbors merge, or if mixing makes
-  gray or brown.
+- **shapes:** Judge the whole picture, not the tiles. Every design is made of tidy tiles, so clean hexagons or triangles
+  alone earn a 5 or 6. Is there one figure, or one pattern all over, that you could describe after a glance from across
+  the street? Does it stay readable in the pictures between the best ones, and does the movement respect it? Low for
+  speckle, mud, patches that look accidental, and a panel that is nearly all lit or all dark for long.
+- **color:** Do the colors go together, and do they keep the shapes apart? Low if neighbors merge, or if two hues mix into
+  a dirty one. A single color that dims looks gray or brown in these pictures, but at night it is closer to a faint light.
+  Count that only if it covers much of the panel for long.
+
+First score the ten shows that Justin picked, with the same four scores. If one of them wouldn't pass, your scale is off,
+so correct it before you score designs. Don't put these scores in `reviews.json`.
 
 Approve a design only if the average is 7 or more and no score is under 5. Those are limits, not a goal: don't raise a
 score to pass one.
@@ -68,8 +78,12 @@ the same shape and movement in other colors or another direction, approve only y
 its comment, and leave its scores and theirs as they are. The same shape with a clearly different movement can be two
 ideas, if they feel different to watch.
 
-A design that is nearly the same as an existing show isn't approved either, unless it is clearly better than the show. If
+A design that is nearly the same as an existing show isn't approved either, unless it is clearly better than the show.
+The same figure counts, even if it moves in another way. If
 it would have been approved otherwise, say so in its comment, so that Justin can overrule you.
+
+At the end, look at the approved designs side by side. On a close call, prefer the design that adds something that the
+others don't have.
 
 ## What to write
 
@@ -91,5 +105,6 @@ If you take back an earlier approval, rewrite that comment to say why.
 Then run `uv run python -m pyramidtriangles.patterns finish DIRECTORY`. It refuses reviews that break the rules above,
 and lists pairs that are nearly the same. Fix those by picking a favorite, and run it again until it succeeds.
 
-Answer with how many designs you looked at and approved, your three favorites with a reason, and any part of the library
-that keeps making bad designs.
+Answer with how many designs you looked at and approved, and your three favorites with a reason. Then list the close
+calls: designs that scored high enough, but are too much like an existing show. End with any part of the library that
+keeps making bad designs.

@@ -33,8 +33,10 @@ SCORES = ('interest', 'movement', 'shapes', 'color')  # each from 1 to 10
 LOWEST_SCORE = 5  # a design with a score under this can't be approved
 LOWEST_AVERAGE = 7
 
+GIF_SECONDS = 20.0
+
 COLUMNS = 8  # pictures in a row of a sheet
-SPACINGS = (0.25, 0.6, 1.5)  # seconds between the pictures in each row
+SPACINGS = (0.25, 0.6, 3.0)  # seconds between the pictures in each row
 LABEL_HEIGHT = 16  # pixels
 
 
@@ -205,7 +207,7 @@ def finish(directory: Path):
     results.sort(key=lambda item: -sum(item['review']['scores'].values()))
     _write(directory / 'approved.json', results)
     for name, (design, _) in approved.items():
-        save_gif(play(partial(DesignShow, design=design), 8.0), directory / f'{name}.gif')
+        save_gif(play(partial(DesignShow, design=design), GIF_SECONDS), directory / f'{name}.gif')
     print(f'{len(approved)} approved designs in {directory / "approved.json"}')
 
 

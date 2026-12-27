@@ -55,9 +55,10 @@ def triangles(spot: Spot) -> Mark:
 
 
 def scales(spot: Spot) -> Mark:
-    """Upright triangles two rows high, and the gaps between them."""
+    """Upright triangles two rows high in three colors, and the gaps between them."""
     is_scale = on_scale(spot)
-    return Mark((is_scale, *((n - 1) // 2 for n in spot.rows)), 0 if is_scale else BACKGROUND)
+    bottom, left, right = ((n - 1) // 2 for n in spot.rows)
+    return Mark((is_scale, bottom, left, right), (left - bottom) % 3 if is_scale else BACKGROUND)
 
 
 def hexagons(spot: Spot) -> Mark:
@@ -114,9 +115,9 @@ def cut_triangles(spot: Spot) -> Mark:
 
 
 def rings(spot: Spot) -> Mark:
-    """Triangles inside each other, each one cell wide."""
+    """Triangles inside each other, each one cell wide. Each has three pieces, so that light can go around it."""
     ring = min(spot.rows)
-    return Mark(ring, ring % 3)
+    return Mark((ring, sectors(spot).piece), ring % 3)
 
 
 def beams(spot: Spot) -> Mark:
