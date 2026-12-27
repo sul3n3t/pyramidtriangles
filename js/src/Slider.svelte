@@ -8,5 +8,14 @@
     {label}
     <output>{value}</output>
   </span>
-  <input class="my-3 cursor-pointer accent-white" type="range" aria-label={label} {min} {max} {step} bind:value {onchange} />
+  <input
+    class="my-3 cursor-pointer accent-white"
+    type="range"
+    aria-label={label}
+    {min}
+    {max}
+    {step}
+    bind:value
+    {onchange}
+  />
 </label>

@@ -12,7 +12,12 @@
   {#each knobs as knob}
     {const Knob = $derived(components[knob.type])}
     <li>
-      <Knob name={knob.name} value={knob.value} setting={knob.setting} onchange={(value) => onchange(knob.name, value)} />
+      <Knob
+        name={knob.name}
+        value={knob.value}
+        setting={knob.setting}
+        onchange={(value) => onchange(knob.name, value)}
+      />
     </li>
   {/each}
 </ul>
