@@ -68,7 +68,7 @@ Things to know about settings:
 
 ## Changing it
 
-It needs Node 22.12 or newer. From this directory:
+It needs Node 24 or newer, or 22.13 or newer in the 22 series. From this directory:
 
 ```sh
 npm ci
@@ -78,11 +78,23 @@ npm run dev
 Start the program as usual too, and open the address that `npm run dev` prints. The page there updates when you save a
 file, and gets its data from the running program at http://localhost:9990.
 
-When you're done, build the page and commit `build/` with your change. CI fails if they don't match.
+When you're done, check the page, build it, and commit `build/` with your change. CI runs the same checks, and also fails
+if the build doesn't match the source.
 
 ```sh
+npm run check   # svelte-check: wrong or missing props, unknown names, broken reactivity, unused CSS, accessibility
+npm run lint    # ESLint: unused code, lists without a key, unsafe HTML
+npm run format  # Prettier, which changes the files
 npm run build
 ```
+
+- `svelte-check` gets its types from `jsconfig.json` and how the code is used. A prop is required unless it has a default,
+  so give optional ones a default. Where it can't work out a type, add a JSDoc comment such as
+  `/** @type {HTMLDialogElement} */`.
+- Prefer fixing the code to silencing a rule. If a rule is wrong in one place, use `svelte-ignore` or `eslint-disable`
+  for that line, with the reason.
+- TypeScript is only here for `svelte-check`. It is held at version 6 because `svelte-check` calls its support for
+  version 7 experimental.
 
 A new endpoint in Python also has to be listed in `vite.config.js`, or `npm run dev` can't reach it.
 

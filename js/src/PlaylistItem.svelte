@@ -12,6 +12,7 @@
 
   let { entryId, show } = $props();
 
+  /** @type {HTMLDialogElement} */
   let dialog;
   let knobs = $state.raw([]);
 
@@ -51,7 +52,6 @@
   <IconButton icon={trash} label="Remove {show}" onclick={() => playlist.remove(entryId)} />
 
   <!-- Escape closes it too, so the keyboard doesn't need the click handler. -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <dialog
     bind:this={dialog}
     class="m-auto w-80 max-w-full rounded-md bg-gray-800 text-white backdrop:bg-black/60"

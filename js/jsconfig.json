@@ -1,0 +1,14 @@
+{
+  // svelte-check reads this. The page is plain JavaScript, so types come from usage, defaults and JSDoc comments.
+  "compilerOptions": {
+    "checkJs": true,
+    "strict": true,
+    "noImplicitAny": false, // otherwise nearly every parameter would need a type
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "esnext",
+    "noEmit": true,
+    "types": ["svelte", "vite/client"]
+  },
+  "include": ["src"]
+}

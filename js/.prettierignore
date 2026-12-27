@@ -1,0 +1,4 @@
+/build/
+/package-lock.json
+# Aligning the wide tables would make them harder to edit.
+*.md
