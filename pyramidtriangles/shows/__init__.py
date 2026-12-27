@@ -15,7 +15,7 @@ from random import choice
 from typing import cast
 
 from ..grid import Pyramid
-from ._knobs import HSVKnob, Knobs, KnobValue, ValueKnob
+from ..knobs import HSVKnob, Knobs, ValueKnob
 
 logger = getLogger(__name__)
 

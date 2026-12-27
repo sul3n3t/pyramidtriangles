@@ -1,7 +1,5 @@
 """
 Knobs are the settings of a show that people can change from the web page while it runs.
-
-The name of this file starts with an underscore so that it isn't loaded as a show.
 """
 
 from collections.abc import Iterator, Mapping
@@ -9,8 +7,8 @@ from dataclasses import dataclass
 from logging import getLogger
 from typing import Any
 
-from ..color import hsv_from_json
-from ..model import DisplayColor
+from .color import hsv_from_json
+from .model import DisplayColor
 
 logger = getLogger(__name__)
 
