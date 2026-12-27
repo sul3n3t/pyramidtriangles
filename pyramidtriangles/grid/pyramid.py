@@ -2,19 +2,16 @@
 Pyramid represents the whole pyramid.
 
 Each show is given the pyramid in its constructor. From there, the show selects
-what "grid" of cells it wants to operate on. That could a panel (copied), a face (copied),
-or each literal face or panel.
+what "grid" of cells it wants to operate on.
 
-# To access a side of the pyramid, which is mirrored on the other side
-grid = pyramid.face
-
-# To access a single panel, with is mirrored on every other panel
+# One panel, which is repeated on every other panel
 grid = pyramid.panel
 
-# Or, it can access the literal first face, with no data mirrored
-first_face = pyramid.faces[0]
-# Then access the first actual triangle panel on the first face, again with no data mirrored
-first_panel = first_face.panels[0]
+# A side of the pyramid, which is mirrored on the other side
+grid = pyramid.face
+
+# The actual first face, with nothing copied
+grid = pyramid.faces[0]
 """
 
 from collections.abc import Iterable, Iterator
@@ -28,23 +25,7 @@ from .grid import BLACK, Grid, Pixel, Selector
 
 class Pyramid:
     """
-    Pyramid represents the whole pyramid.
-
-    Each show is given the pyramid in its constructor.
-    The show can access whichever view of the pyramid they like:
-    - an individual panel, where the image will be replicated on every panel of every face
-    - a face (side) of the pyramid, where the image will be mirrored on the other side
-
-    # To access a side of the pyramid, which is copied to the other side
-    grid = pyramid.face
-
-    # To access a single panel, with the data copied to every other panel
-    grid = pyramid.panel
-
-    # To access the first face, with no data copied
-    first_face = pyramid.faces[0]
-    # Then access the first actual triangle panel on the first face
-    first_panel = first_face.panels[0]
+    Pyramid represents the whole pyramid. The top of this file shows how to choose a grid from it.
     """
 
     faces: list[Face]
