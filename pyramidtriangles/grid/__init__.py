@@ -9,16 +9,21 @@ of the triangles.
 * Grid is an abstract mapping of Location to Cell(s). Grids are also used to lookup or set colors for
 cells. These methods are available on other Grid types.
 
-* Panel is a type of Grid for one large triangle light fixture, with 11 rows.
+* Panel describes where one large triangle light fixture, with 11 rows, is on a face and how it is wired. It is not a
+Grid. To draw on a panel, use `pyramid.panel`.
 
 * Face is a type of Grid for one side of the pyramid. It contains multiple panels with significant
 dead space between them.
 
 * Pyramid represents the whole pyramid with multiple sides. Each panel is accessible, though
-typically shows will address one face or one panel as their canvas. Then the data from that one
-face or one panel will be mirrored to the other faces and panels. Pyramid has attributes
-`pyramid.faces`, `pyramid.face`, and `pyramid.panel` to access these respectively. Every show can
-access the Pyramid.
+typically shows will address one face or one panel as their canvas. Every show can access the Pyramid.
+
+    * `pyramid.panel` is a Grid of one panel. The picture repeats on every panel.
+    * `pyramid.face` is a Grid of one large face. The picture spans its panels, and is mirrored to the other large face.
+    * `pyramid.faces` are the actual faces, each a Grid of its own, with nothing copied.
+
+`go_tri.py` runs a pyramid of one panel for now. There, a panel and a face are the same, so check a new show on the full
+pyramid too. The tests do that with `Pyramid.build`.
 
 ## Triangle cells
 
@@ -57,17 +62,11 @@ self.grid.clear()               # sets all cells to black
 self.grid.clear(HSV(.5,.5,.5))  # sets all cells to a color
 ```
 
-Then the show will start at the triangle apex and color all cells in a vertical line.
+Then the show can color all cells in a vertical line, from the triangle's apex down.
 
 ```
-apex_coordinate = self.grid.geom.apex
-apex_cell = self.grid[apex_coordinate]
-cells_to_paint = [apex_cell]
-curr_cell = apex_cell
-while curr_cell.below:
-    cells_to_paint.append(curr_cell.below)
-    curr_cell = curr_cell.below
-self.grid.set(cells_to_paint, HSV(.6,.6,.6))
+apex = self.grid.geom.apex
+self.grid.set([cell for cell in self.grid.cells if cell.x == apex.x], HSV(.6,.6,.6))
 ```
 
 # Selects

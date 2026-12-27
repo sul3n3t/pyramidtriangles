@@ -1,7 +1,6 @@
 """
 This package contains classes for triangle geometry, doing math for positioning within a triangle
-panel's cells and DMX universes. They are all immutable dataclasses, which amount to tuples with
-functions.
+panel's cells and DMX universes. They are all named tuples with functions.
 
 Coordinate(x,y) and Position(row,col) are two ways to give a location of a cell in a triangle.
 They are different but can both express location equally.

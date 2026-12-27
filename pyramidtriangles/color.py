@@ -14,9 +14,8 @@ The color representation is maintained in HSV internally and translated to RGB a
 Use whichever is more convenient at the time - RGB for familiarity, HSV to fade colors easily.
 
 RGB values range from 0 to 255
-HSV values range from 0.0 to 1.0 *Note the H value has been normalized to range between 0-1 in instead of 0-360 to allow
-for easier cycling of values.
-HSL/HSI values range from 0-360 for H, 0-1 for S/[L|I]
+HSV/HSL/HSI values range from 0.0 to 1.0. An int H is in degrees instead, from 0 to 359, so HSV(1, 1, 1) is one degree
+and HSV(1.0, 1, 1) is a full turn. The `h` and `hsv` attributes are always 0.0 to 1.0.
 
     >>> red = RGB(255, 0 ,0)
     >>> red2 = RGBW(255, 0, 0, 0)
@@ -61,19 +60,19 @@ For example: to gradually dim a color
 
     >>> col = RGB(0,255,0)
     >>> while col.v > 0:
-    ...   print col.rgb
+    ...   print(col.rgb)
     ...   col.v -= 0.1
     ...
     (0, 255, 0)
-    (0, 229, 0)
+    (0, 230, 0)
     (0, 204, 0)
     (0, 178, 0)
     (0, 153, 0)
-    (0, 127, 0)
+    (0, 128, 0)
     (0, 102, 0)
     (0, 76, 0)
     (0, 51, 0)
-    (0, 25, 0)
+    (0, 26, 0)
 
 RGBW
 

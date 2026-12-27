@@ -23,7 +23,7 @@ class Pixel(NamedTuple):
     """
     Pixel represents a pixel within a mini-triangle (Cell).
 
-    The color of a Pixel can be set directly with `pixel(HSV(1,.5,.5))`.
+    The color of a Pixel can be set directly with `pixel(HSV(.5,.5,.5))`.
     However, most shows actually want to set the color of a cell. Pixels are diffused within cells,
     so the effect of lighting individual pixels may not be visible.
     """
@@ -54,19 +54,17 @@ class Grid(Mapping[Location, Cell]):
     len(grid)
 
     # Set all cells in the grid to a single color
-    grid.clear(HSV(1,.5,.5))
+    grid.clear(HSV(.5,.5,.5))
     # Or set all cells to zero
     grid.clear()
 
     # Select a cell by location
     grid[Coordinate(4,3)] or grid.select(Coordinate(4,3))
     grid[Position(0,5)] or grid.select(Position(0,5))
-    grid[42] or grid.select(42)  # cell id 42
 
     # Set a cell by location
     grid.set(Coordinate(4,3), HSV(.5,.2,.5))
     grid.set(Position(0,5), HSV(.5,.2,.5))
-    grid.set(42, HSV(.5,.2,.5))  # cell id 42
 
     # Select multiple cells
     grid.select([Coordinate(4,3), Position(0,5)])
@@ -102,7 +100,7 @@ class Grid(Mapping[Location, Cell]):
         a Position, or a list thereof.
         """
         match sel:
-            case int() | Coordinate() | Position():
+            case Coordinate() | Position():
                 # Shows often draw past the edge, so skip a location off the grid without the cost of an exception.
                 cell = self._find(sel)
                 return [] if cell is None else [cell]

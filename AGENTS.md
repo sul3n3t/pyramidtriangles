@@ -110,12 +110,22 @@ Behavior to rely on:
 When the artist judges a design or a show, add the verdict to the table in the agent's file. Designs are not shows. For
 each one that the artist likes, copy its entry from `approved.json` into a show that subclasses `PatternShow` in
 `shows/_pattern.py`. Such a show changes when its shape, its movement or `random_options` change, so draw the previews
-again after editing those, and compare.
+again after editing those, and compare. Some shapes are defined in the file of the show that they come from, such as
+`leaf()` in `shows/hemp_leaf.py`. Editing one changes that show and every pattern that uses the shape.
 
 ## Writing a show
 
 ```python
+from ..color import HSV
+from ..grid import Pyramid, inset
+from . import HSVKnob, Show
+
+
 class Example(Show):
+    @staticmethod
+    def description() -> str:
+        return 'Triangles shrink toward the middle'  # the web page shows this
+
     def __init__(self, pyramid: Pyramid):
         self.grid = pyramid.panel
         self.knobs.register('Color', HSVKnob(default=HSV(0.5, 1.0, 1.0)))
