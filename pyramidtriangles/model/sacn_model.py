@@ -15,13 +15,18 @@ lazy from ..grid import Address, Cell  # lazy, because grid imports this package
 
 logger = getLogger(__name__)
 
+# The most frames sent each second. DMX can't refresh a full universe more than about 44 times a second, and sACN
+# sources are meant to stay within that.
+DEFAULT_FPS = 44
+
 
 class sACN:
-    def __init__(self, bind_address: str, brightness: float = 1.0):
+    def __init__(self, bind_address: str, brightness: float = 1.0, fps: int = DEFAULT_FPS):
         self.brightness = brightness
         self.sender = sacn.sACNsender(
             bind_address=bind_address,
             universeDiscovery=False,
+            fps=fps,
         )
         # dict of DMX universe to its DMX channels
         self.universes = {}

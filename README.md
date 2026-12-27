@@ -79,6 +79,23 @@ pass it with `--bind`:
 
     uv run python go_tri.py --bind 192.168.0.2
 
+### Frame rate
+
+The software sends up to 44 frames a second, which is about as fast as DMX can refresh a full universe. Change it with
+`--fps`, from 1 to 100. Strobe draws 50 frames a second and CenterColors 100, so a lower limit skips some of their frames.
+The `launch` script passes its options on, so this works on the Raspberry Pi too:
+
+    ./launch --fps 60 Strobe
+
+The controller has a limit of its own. The LeDMX4 PRO updates its pixels 30 times a second by default, whatever it
+receives. To see more than that, raise **Update Rate** on the Settings tab of DMXking's eDMX Configuration utility. The
+manual doesn't give a maximum for this model. Raising either limit has not been tried on the real lights yet.
+
+To go back, set the controller's Update Rate to 30 and start the software with `--fps 30`.
+
+**Strobe and other fast shows flash quickly enough to trigger seizures in people with photosensitive epilepsy.** Warn
+anyone who can see the lights before you run them.
+
 ## Generate python documentation
 
 ```sh
