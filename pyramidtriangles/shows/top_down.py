@@ -11,11 +11,13 @@ class TopDown(Show):
 
     def next_frame(self):
         self.grid.clear()
-        decr = 1.0 / self.grid.geom.height
+        # The top of a large face has no panels, and would leave the lights dark for a while.
+        rows = sorted({cell.row for cell in self.grid.cells})
+        decr = 1.0 / len(rows)
 
         hsv = HSV(1.0, 1, 1)
 
-        for row in range(self.grid.geom.height):
+        for row in rows:
             self.grid.set((c for c in self.grid.cells if c.row == row), hsv)
             self.grid.go()
 

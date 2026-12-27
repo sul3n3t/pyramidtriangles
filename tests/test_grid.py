@@ -22,7 +22,7 @@ from pyramidtriangles.model.null import NullModel
 
 def single_panel_grid(rows):
     geom = Geometry(origin=Coordinate(0, 0), rows=rows)
-    return Face(NullModel(), geom, [Panel(geom, Address(Universe(1, 1), 4))])
+    return Face(NullModel(), geom, [Panel(geom.origin, geom.rows, Address(Universe(1, 1), 4))])
 
 
 def test_triangle_counts():
@@ -122,17 +122,35 @@ def test_build_face():
     assert len(single.panels) == 1
     assert single.geom.height == 11
 
-    double = Face.build(NullModel(), [[], [0, 1]])
+    double = Face.build(NullModel(), [[], [0, 2]])
     assert len(double.panels) == 2
     assert double.geom.height == 2 * 11
-    assert sorted(p.geom.origin for p in double.panels) == [Coordinate(0, 0), Coordinate(22, 0)]
+    assert sorted(p.corner for p in double.panels) == [Coordinate(0, 0), Coordinate(22, 0)]
     assert sorted(p.start.universe.id for p in double.panels) == [1, 12]
 
     full = Face.build(NullModel(), [[0], [], [0, 4]])
     assert len(full.panels) == 3
     assert full.geom.height == 3 * 11
-    assert sorted(p.geom.origin for p in full.panels) == [Coordinate(0, 0), Coordinate(22, 22), Coordinate(88, 0)]
+    assert sorted(p.corner for p in full.panels) == [Coordinate(0, 0), Coordinate(22, 22), Coordinate(44, 0)]
     assert sorted(p.start.universe.id for p in full.panels) == [1, 12, 23]
+
+
+@pytest.mark.parametrize('rows_per_panel', [1, 2, 11])
+def test_every_place_for_a_panel_fills_the_face_once(rows_per_panel):
+    """Panels that point up and down fit together, without gaps or overlaps."""
+    spec = [list(range(2 * row + 1)) for row in range(4)]
+    face = Face.build(NullModel(), spec, rows_per_panel=rows_per_panel)
+    cells = [cell for panel in face.panels for cell in panel.cells(face.geom)]
+    assert len({cell.coordinate for cell in cells}) == len(cells) == face.geom.cell_count
+    assert all(cell.coordinate in face.geom for cell in cells)
+    for cell in cells:
+        assert cell.is_up == (cell.col % 2 == 0)
+
+
+@pytest.mark.parametrize('spec', [[[1]], [[-1]], [[], [3]]])
+def test_build_face_rejects_a_panel_outside_the_face(spec):
+    with raises(ValueError, match='does not fit in row'):
+        Face.build(NullModel(), spec)
 
 
 class CountingColor:
