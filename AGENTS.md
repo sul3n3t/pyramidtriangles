@@ -56,6 +56,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 - The `web-page` job rebuilds `js/build` and fails if it differs from what is committed. The ruleset doesn't require it.
 - A pull request that adds a show must preview it. Commit a GIF from `pyramidtriangles.preview`, and put it in the
   description by its `raw.githubusercontent.com` address, with the commit in it so that it keeps working after the merge.
+  If the show needs much longer than 8 seconds to get anywhere, add it to `SPEEDS` in that file.
 - When you commit a generated file, mark it as `linguist-generated` in `.gitattributes`.
 
 ## How it fits together

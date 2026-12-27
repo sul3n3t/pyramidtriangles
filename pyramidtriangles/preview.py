@@ -23,11 +23,25 @@ from .shows import Show, load_shows
 type RGBTuple = tuple[int, int, int]
 
 BACKGROUND = (0, 0, 0)
+LABEL_COLOR = (160, 160, 160)
 CELL_WIDTH = 16  # pixels
 CELL_HEIGHT = CELL_WIDTH * sqrt(3) / 2
 MARGIN = 4  # pixels
 SMOOTHING = 3  # draw this many times larger, then shrink, for smooth edges
 GAP = 0.06  # part of a cell that is dark, so that neighbors can be told apart
+SHORTEST_FRAME = 2  # hundredths of a second, most browsers slow down frames shorter than this
+
+# Shows that need much longer than a preview to get anywhere. Their GIFs are sped up this many times, and say so.
+SPEEDS = {
+    'Circling': 4,
+    'CycleHSV': 12,
+    'LeftToRight': 8,
+    'LeftToRightAndBack': 16,
+    'MarchingHexes': 8,
+    'Tendrils': 8,
+    'TopDown': 2,
+    'TwoHexes': 8,
+}
 
 
 class PanelModel:
@@ -98,16 +112,20 @@ def draw(colors: dict[Cell, RGBTuple]) -> Image.Image:
     return image.resize(size, Image.Resampling.BOX)
 
 
-def save_gif(frames: Iterable[Frame], path: Path):
-    """Saves frames as a GIF that repeats forever."""
+def save_gif(frames: Iterable[Frame], path: Path, speed: int = 1):
+    """Saves frames as a GIF that repeats forever, and plays `speed` times as fast as the show."""
     images, durations = [], []
     elapsed = 0.0
     shown = 0  # hundredths of a second, the only unit that a GIF has
     for colors, delay in frames:
-        images.append(draw(colors))
-        elapsed += delay
-        # Most browsers slow down frames shorter than this.
-        duration = max(round(elapsed * 100) - shown, 2)
+        elapsed += delay / speed
+        duration = round(elapsed * 100) - shown
+        if duration < SHORTEST_FRAME:
+            continue  # leave this frame out, and give its time to the next one
+        image = draw(colors)
+        if speed > 1:
+            ImageDraw.Draw(image).text((MARGIN, MARGIN), f'{speed}x speed', fill=LABEL_COLOR)
+        images.append(image)
         shown += duration
         durations.append(duration * 10)
 
@@ -135,7 +153,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for name in args.shows:
         path = args.out / f'{name}.gif'
-        save_gif(play(shows[name], args.seconds), path)
+        speed = SPEEDS.get(name, 1)
+        save_gif(play(shows[name], args.seconds * speed), path, speed)
         print(path)
 
 
