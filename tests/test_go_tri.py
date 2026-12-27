@@ -38,16 +38,17 @@ def test_accepts_highest_frame_rate():
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.parametrize('names', [['warp'], ['Rain'], ['Warp', 'Strobe']])
+@pytest.mark.parametrize('names', [['warp'], ['Rain'], ['Warp', 'strobe']])
 def test_rejects_shows_it_cannot_play(names):
-    """It used to play a random show instead of an unknown one, and to ignore every name after the first."""
+    """It used to play a random show instead."""
     result = run_go_tri('--list', *names)
     assert result.returncode != 0
     assert names[-1] in result.stderr
 
 
-def test_accepts_one_show():
-    result = run_go_tri('--list', 'Warp')
+@pytest.mark.parametrize('names', [['Warp'], ['Warp', 'Strobe']])
+def test_accepts_shows(names):
+    result = run_go_tri('--list', *names)
     assert result.returncode == 0, result.stderr
 
 

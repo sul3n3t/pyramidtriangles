@@ -110,6 +110,17 @@ def test_next_show_priority(runner, playlist):
     assert runner.show.name == 'Short'
 
 
+def test_first_shows_play_once_before_the_playlist(runner, playlist):
+    playlist.append('Short')
+    runner.first_shows.extend(['Good', 'Other'])
+    runner.next_show('LongDelay')  # picking a show doesn't use up the first ones
+    played = []
+    for _ in range(4):
+        runner.next_show()
+        played.append(runner.show.name)
+    assert played == ['Good', 'Other', 'Short', 'Short']
+
+
 def test_unknown_show_falls_back(runner, playlist):
     runner.next_show('Missing')
     assert runner.show.name == 'Good'

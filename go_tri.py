@@ -54,11 +54,8 @@ class TriangleServer:
             status_queue=self.status_queue,
             shutdown=self.shutdown,
             max_showtime=args.max_time,
+            first_shows=args.shows,
         )
-
-        if args.show:
-            logger.info(f'setting show: {args.show}')
-            self.runner.next_show(args.show)
 
     def start(self):
         if self.runner.is_alive():
@@ -151,7 +148,9 @@ if __name__ == '__main__':
 
     parser.add_argument('--list', action='store_true', help='List available shows')
     parser.add_argument('--panels', action='store_true', help='Show face and panel attributes')
-    parser.add_argument('show', metavar='show_name', type=parse_show, nargs='?', help='name of the first show to run')
+    parser.add_argument(
+        'shows', metavar='show_name', type=parse_show, nargs='*', help='name of show (or shows) to run first, in order'
+    )
     parser.add_argument(
         '--fail-hard',
         action='store_true',
