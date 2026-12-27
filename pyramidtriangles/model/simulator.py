@@ -10,7 +10,6 @@ from logging import getLogger
 from ..grid import Cell
 from . import DisplayColor, Run
 
-SIM_DEFAULT = (188, 210, 229)  # BCD2E5, "off" color for simulator
 logger = getLogger(__name__)
 
 

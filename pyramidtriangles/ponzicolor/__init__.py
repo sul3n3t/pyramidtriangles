@@ -10,5 +10,4 @@ in CIE perceptual color spaces.
 #
 
 from .color import Color, color, white
-from .scale import Scale
 from .space import HCL, RGB, Lab

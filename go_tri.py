@@ -27,10 +27,8 @@ MAX_FPS = 100
 # The main thread parses commandline arguments and creates a TriangleServer. A threading.Event is created to signal a
 # shutdown to any other threads, allowing them to shutdown gracefully.
 #
-# TriangleServer.start() starts a thread for the ShowRunner.
-# Then TriangleServer may startup with a web server or run headless:
-# 1. TriangleServer.go_web() launches and joins cherrypy, which is multi-threaded itself.
-# 2. TriangleServer.go_headless() joins to the shutdown event and has nothing more to do.
+# TriangleServer.start() starts a thread for the ShowRunner. Then TriangleServer.go_web() launches and joins cherrypy,
+# which is multi-threaded itself.
 
 
 class TriangleServer:
@@ -72,16 +70,6 @@ class TriangleServer:
         # safe to call multiple times
         self.runner.stop()
         self.model.stop()
-
-    def go_headless(self):
-        """Run without the web interface"""
-        logger.info('Running without web interface')
-        try:
-            self.shutdown.wait()
-        except KeyboardInterrupt:
-            logger.info('Exiting on keyboard interrupt')
-
-        self.stop()
 
     def go_web(self):
         """Run with the web interface"""
