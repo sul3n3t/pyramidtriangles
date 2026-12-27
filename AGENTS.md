@@ -171,5 +171,7 @@ Confirm these before relying on them, and delete each one when it is fixed.
 - `go_tri.py` always uses `Pyramid.build_single`, which is one panel's data. The full `Pyramid.build` has seven panels. It
   gives them DMX universes in order: left face, right face, back. A large face goes bottom left, bottom right, then the
   panel above them, which points down. A photo of one lit face agrees with that, but it hasn't been tried on the real panels.
+- The geometry of a face packs the panels edge to edge, but the real frame leaves gaps. In a photo, the two bottom panels
+  are about 1.5 panel widths apart, not 1. A shape that crosses from one panel to another is a few cells out of line.
 - `Tendrils` stays dark on seven panels, because its size is written for one.
 - The back panel of the full pyramid stays dark in shows that use `pyramid.face`, which covers only the two large faces.
