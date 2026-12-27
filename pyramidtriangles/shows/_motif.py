@@ -76,7 +76,7 @@ class Spot(NamedTuple):
 
 
 def spots(grid: Grid) -> list[Spot]:
-    """Finds where each cell of a panel is. This doesn't use `cell.position`, which counts from the top of the face."""
+    """Finds where each cell of a panel is."""
     height = sqrt(3) / 2  # of a cell
     found = []
     for cell in grid.cells:

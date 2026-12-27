@@ -1,7 +1,20 @@
 import pytest
 
 from pyramidtriangles.color import RGB
-from pyramidtriangles.grid import Coordinate, Direction, Orientation, Position, edge_neighbors, hexagon, inset
+from pyramidtriangles.grid import (
+    Coordinate,
+    Direction,
+    Orientation,
+    Position,
+    bottom_edge,
+    edge_neighbors,
+    hexagon,
+    inset,
+    left_edge,
+    on_edge,
+    right_edge,
+    vertex_neighbors,
+)
 from pyramidtriangles.grid.face import PIXELS_PER_CELL
 from pyramidtriangles.grid.grid import BLACK
 
@@ -63,6 +76,21 @@ def test_panel_is_replicated_to_every_panel(full_pyramid):
     full_pyramid.panel.set(Coordinate(0, 0), RED)
     # one cell is lit on each panel, and each of its pixels uses only the red channel
     assert sum(model.lit_by_universe().values()) == TOTAL_PANELS * PIXELS_PER_CELL
+
+
+@pytest.mark.parametrize('select', [on_edge, left_edge, right_edge, bottom_edge, *map(inset, range(ROWS_PER_PANEL))])
+def test_panel_selectors_ignore_the_face_around_it(pyramid, full_pyramid, select):
+    """They used to look for the edges of the whole face, where a panel is only one part."""
+    expected = [cell.coordinate for cell in pyramid.panel.select(select)]
+    assert [cell.coordinate for cell in full_pyramid.panel.select(select)] == expected
+
+
+@pytest.mark.parametrize('near', [edge_neighbors, vertex_neighbors, hexagon])
+def test_panel_neighbors_ignore_the_face_around_it(pyramid, full_pyramid, near):
+    for cell in full_pyramid.panel.cells:
+        for location in (cell.coordinate, cell.position):
+            expected = [found and found.coordinate for found in near(location)(pyramid.panel)]
+            assert [found and found.coordinate for found in near(location)(full_pyramid.panel)] == expected
 
 
 def test_large_faces_match_the_real_frame(full_pyramid):
