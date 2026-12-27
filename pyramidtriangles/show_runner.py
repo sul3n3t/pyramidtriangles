@@ -6,16 +6,25 @@ shows, and display frames. The show runner can also modulate overall brightness 
 import sqlite3
 import time
 from collections import deque
-from collections.abc import Generator, Iterable, Mapping
-from dataclasses import dataclass
+from collections.abc import Generator, Iterable
 from logging import getLogger
 from queue import Empty, Queue
 from threading import Event, Thread
-from typing import Any
 
 from .grid import Pyramid
+from .messages import (
+    BrightnessCmd,
+    ClearCmd,
+    Command,
+    RunShowCmd,
+    RuntimeCmd,
+    ShowKnobCmd,
+    SpeedCmd,
+    Status,
+    StopCmd,
+)
 from .playlist import Playlist
-from .shows import KnobValue, Show, load_shows, random_shows
+from .shows import Show, load_shows, random_shows
 
 logger = getLogger(__name__)
 
@@ -30,8 +39,8 @@ class ShowRunner(Thread):
     def __init__(
         self,
         pyramid: Pyramid,
-        command_queue: Queue,
-        status_queue: Queue,
+        command_queue: Queue[Command],
+        status_queue: Queue[Status],
         shutdown: Event,
         max_showtime: int,
         first_shows: Iterable[str] = (),
@@ -72,7 +81,7 @@ class ShowRunner(Thread):
             self.status_queue.put(status)
 
     @property
-    def status(self):
+    def status(self) -> Status | None:
         """
         Returns the status of the ShowRunner.
         """
@@ -103,14 +112,14 @@ class ShowRunner(Thread):
         for cmd in msgs:
             self._try_command(cmd)
 
-    def _try_command(self, cmd):
+    def _try_command(self, cmd: Command):
         try:
             self._process_command(cmd)
         except Exception:
             # A bad command shouldn't interrupt the running show, or drop the commands after it.
             logger.exception('failed to process command: %s', cmd)
 
-    def _process_command(self, msg):
+    def _process_command(self, msg: Command):
         match msg:
             case ClearCmd():
                 self.clear()
@@ -315,61 +324,3 @@ class ShowRunner(Thread):
         """Sets show speed multiplier in [0.5, 2.0], 1.0 is normal, lower is slower, higher is faster."""
         self.__speed_scale = min(max(0.5, speed), 2.0)
         self._send_status()
-
-
-@dataclass
-class Status:
-    """Represents current status of ShowRunner"""
-
-    show: str
-    show_start_time: float
-    max_show_time: int
-    brightness_scale: float
-    speed_scale: float
-    # {show: [{knob1: {_some values_}}, ...]}
-    knobs: Iterable[Mapping[str, Mapping[str, Any]]]
-    seconds_remaining: int = 0
-
-
-@dataclass(frozen=True)
-class ClearCmd:
-    """Clears panels and waits a couple seconds."""
-
-
-@dataclass(frozen=True)
-class StopCmd:
-    """Stops the ShowRunner."""
-
-
-@dataclass(frozen=True)
-class RunShowCmd:
-    """Run this show now, or this playlist entry, or the next show if neither is given."""
-
-    show: str | None = None
-    entry_id: int | None = None
-
-
-@dataclass(frozen=True)
-class RuntimeCmd:
-    """Change show running time."""
-
-    runtime: int
-
-
-@dataclass(frozen=True)
-class BrightnessCmd:
-    """Change brightness scale in [0, 1]."""
-
-    brightness: float
-
-
-@dataclass(frozen=True)
-class ShowKnobCmd:
-    show: str
-    name: str
-    value: KnobValue
-
-
-@dataclass(frozen=True)
-class SpeedCmd:
-    speed: float

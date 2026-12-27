@@ -2,7 +2,7 @@ import queue
 
 import cherrypy
 
-from pyramidtriangles.show_runner import RunShowCmd, RuntimeCmd
+from pyramidtriangles.messages import RunShowCmd, RuntimeCmd
 from pyramidtriangles.web import Web
 
 from . import web_case
