@@ -16,11 +16,12 @@ grid = pyramid.faces[0]
 
 from collections.abc import Iterable, Iterator
 
-from ..model import DisplayColor, Model
+from ..color import DisplayColor
 from .cell import Cell, Direction, Orientation
 from .face import FULL_FACE_SPEC, Face
 from .geom import Address, Coordinate, Universe
 from .grid import BLACK, Grid, Pixel, Selector
+from .model import Model
 
 
 class Pyramid:

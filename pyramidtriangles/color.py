@@ -83,6 +83,7 @@ To get the (r,g,b,w) tuples back from a Color object, simply call Color.rgbw and
 import colorsys
 from copy import deepcopy
 from math import cos, fmod, radians
+from typing import Protocol, runtime_checkable
 
 __all__ = ['HSI', 'HSL', 'HSV', 'RGB', 'RGBW', 'Color', 'Hex']
 
@@ -465,6 +466,42 @@ def Hex(value: str) -> Color:
     lv = len(value)
     rgb_t = (int(value[i : i + int(lv / 3)], 16) for i in range(0, lv, int(lv / 3)))
     return RGB(*rgb_t)
+
+
+@runtime_checkable
+class DisplayColor(Protocol):
+    """
+    Duck type for displayable color. Basically a type interface.
+
+    Any color type should implement these methods, which are used for display, configuration, and brightness scaling.
+    """
+
+    @property
+    def rgb256(self) -> tuple[int, int, int]:
+        """
+        Emit an RGB triple in [0-255]. Used by the simulator model.
+        """
+        return 0, 0, 0
+
+    @property
+    def rgbw256(self) -> tuple[int, int, int, int]:
+        """
+        Emit an RGBW quadruple in [0-255].
+        """
+        return 0, 0, 0, 0
+
+    @property
+    def hsv(self) -> tuple[float, float, float]:
+        """
+        Returns an HSV representation. Used for HSV show knobs.
+        """
+        return 0.0, 0.0, 0.0
+
+    def scale(self, factor: float) -> DisplayColor:
+        """
+        Scales the brightness by a factor in [0,1].
+        """
+        return self
 
 
 class Color:
