@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.patterns.movements API documentation</title>
+<meta name="description" content="Movements that work with any shape …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.patterns.movements</code></h1>
+</header>
+<section id="section-intro">
+<p>Movements that work with any shape.</p>
+<p>A movement is a function that says how brightly a cell is lit at a time, from 0 to 1. Add one to MOVEMENTS, and designs
+can use it. Write it for a medium speed, because a design has a tempo of its own that <code>time</code> is multiplied by.</p>
+<p>Most movements treat all cells of a piece alike, so that the shape stays easy to see.</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="pyramidtriangles.patterns.movements.across"><code class="name flex">
+<span>def <span class="ident">across</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def across(part: Part, options: Options) -&gt; float:
+    &#34;&#34;&#34;Tells how far a piece is to the side of the movement, in cells. It is 0 in the middle.&#34;&#34;&#34;
+    angle = options.direction % 3 * tau / 3
+    return part.x * cos(angle) + part.y * sin(angle)</code></pre>
+</details>
+<div class="desc"><p>Tells how far a piece is to the side of the movement, in cells. It is 0 in the middle.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.along"><code class="name flex">
+<span>def <span class="ident">along</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def along(part: Part, options: Options) -&gt; float:
+    &#34;&#34;&#34;Tells how far a piece is in the direction of the movement, from 0 to 1.&#34;&#34;&#34;
+    if options.direction == FROM_MIDDLE:
+        return hypot(part.x, part.y) / TO_CORNER
+    angle = options.direction * tau / 3 - tau / 4
+    return (part.x * cos(angle) + part.y * sin(angle) + TO_EDGE) / HEIGHT</code></pre>
+</details>
+<div class="desc"><p>Tells how far a piece is in the direction of the movement, from 0 to 1.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.bloom"><code class="name flex">
+<span>def <span class="ident">bloom</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def bloom(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;Pieces open from their middles, one after another, and close again.&#34;&#34;&#34;
+    cycle = 5.0
+    age = (time - along(part, options) * 2.5 * options.size) % cycle
+    return ease((age - part.reach * 0.5) * 1.5) * ease(cycle - 0.4 - age)</code></pre>
+</details>
+<div class="desc"><p>Pieces open from their middles, one after another, and close again.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.counter_scroll"><code class="name flex">
+<span>def <span class="ident">counter_scroll</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def counter_scroll(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;Neighboring bands slide in opposite directions.&#34;&#34;&#34;
+    band = int(along(part, options) * PANEL_ROWS / 2)
+    way = 1 if band % 2 else -1
+    return ease(0.5 + 0.9 * cos(across(part, options) * 1.3 / options.size + way * time * 1.8))</code></pre>
+</details>
+<div class="desc"><p>Neighboring bands slide in opposite directions.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.endless_lap"><code class="name flex">
+<span>def <span class="ident">endless_lap</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def endless_lap(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;Lights with long tails go around the panel, and move in or out by a ring on each lap.&#34;&#34;&#34;
+    ring = min(part.spot.rows)
+    if options.direction % 2:
+        ring = 3 - ring  # outwards
+    path = options.turn * part.spot.angle / tau % 1 + ring
+    behind = (time * 0.4 - path) % (6 / (options.arms + 1))  # more arms are closer together
+    return exp(-behind * 3 / options.size)</code></pre>
+</details>
+<div class="desc"><p>Lights with long tails go around the panel, and move in or out by a ring on each lap.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.grow_by_rule"><code class="name flex">
+<span>def <span class="ident">grow_by_rule</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def grow_by_rule(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;A pattern grows down from the top by a rule (Rule 90), each time a different one, and then clears.&#34;&#34;&#34;
+    run, progress = divmod(time, 4.5)
+    corner = options.direction % 3
+    rows = part.spot.rows[corner:] + part.spot.rows[:corner]  # turns the panel, to grow from another corner
+    row = PANEL_ROWS - 1 - rows[0]
+    lit = _rule_90(options.seed, int(run))[row][min(rows[1], row)]
+    drawn = ease((progress * 5 - row) * 0.8) * ease(((progress - 2.4) * -5 + row) * 0.8 + 1)
+    return lit * drawn * (1.0 if part.spot.is_up else 0.4)</code></pre>
+</details>
+<div class="desc"><p>A pattern grows down from the top by a rule (Rule 90), each time a different one, and then clears.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.hop"><code class="name flex">
+<span>def <span class="ident">hop</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def hop(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;Every third row of pieces is lit, and hops to the next one. After six hops, it hops towards another corner.&#34;&#34;&#34;
+    options = options._replace(direction=(options.direction + int(time * 1.2) // 6) % 3)
+    row = int(along(part, options) * PANEL_ROWS / 2)
+    hops, progress = divmod(time * 1.2, 1)
+    landing = ease((progress - 0.5) * 2)
+    lit = (row - int(hops)) % 3 == 0
+    lit_next = (row - int(hops) - 1) % 3 == 0
+    return lit * (1 - landing) + lit_next * landing</code></pre>
+</details>
+<div class="desc"><p>Every third row of pieces is lit, and hops to the next one. After six hops, it hops towards another corner.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.invert"><code class="name flex">
+<span>def <span class="ident">invert</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def invert(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;A wave switches each piece on, and the next wave switches it off.&#34;&#34;&#34;
+    half = 1.8
+    elapsed = (time - along(part, options) * 2.5 * options.size) % (2 * half)
+    return ease(elapsed * 2) if elapsed &lt; half else 1 - ease((elapsed - half) * 2)</code></pre>
+</details>
+<div class="desc"><p>A wave switches each piece on, and the next wave switches it off.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.pass_around"><code class="name flex">
+<span>def <span class="ident">pass_around</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def pass_around(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;A light goes around inside each piece, a little later in pieces that are farther along.&#34;&#34;&#34;
+    laps = time * 0.4 - along(part, options) * 0.8 - part.turn * options.turn
+    return exp(-(laps % 1) * 2.5)</code></pre>
+</details>
+<div class="desc"><p>A light goes around inside each piece, a little later in pieces that are farther along.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.polyrhythm"><code class="name flex">
+<span>def <span class="ident">polyrhythm</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def polyrhythm(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;Four groups strike 1, 2, 3 and 4 times a bar, and meet on the first beat.&#34;&#34;&#34;
+    bar = 4.0
+    strikes = min(max(int(along(part, options) * 4), 0), 3) + 1
+    since_strike = round(time * strikes / bar, 6) % 1 * bar / strikes
+    return exp(-since_strike * 1.7)</code></pre>
+</details>
+<div class="desc"><p>Four groups strike 1, 2, 3 and 4 times a bar, and meet on the first beat.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.ripple"><code class="name flex">
+<span>def <span class="ident">ripple</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def ripple(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;Smooth waves pass over the pieces.&#34;&#34;&#34;
+    return ease(0.5 + 0.7 * sin(time * 1.6 - along(part, options) * tau * 1.3 / options.size))</code></pre>
+</details>
+<div class="desc"><p>Smooth waves pass over the pieces.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.slither"><code class="name flex">
+<span>def <span class="ident">slither</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def slither(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;A bright body winds through the panel like a snake, with glints on its back.&#34;&#34;&#34;
+    distance = along(part, options) * PANEL_ROWS
+    middle = 2.6 * sin(distance * 0.55 / options.size + time * 1.7) * options.turn
+    body = min(max(1.25 - abs(across(part, options) - middle) / 3.2, 0.0), 1.0)
+    glint = (0.5 + 0.5 * sin(distance * 1.1 + time * 4)) ** 6
+    return body * (0.7 + 0.3 * glint)</code></pre>
+</details>
+<div class="desc"><p>A bright body winds through the panel like a snake, with glints on its back.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.subdivide"><code class="name flex">
+<span>def <span class="ident">subdivide</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def subdivide(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;Cells light up in the order that a triangle is cut into smaller ones, and shimmer in that order too.&#34;&#34;&#34;
+    cycle = 9.0
+    elapsed = (time - along(part, options) * 1.5 * options.size) % cycle
+    level = cut(part.spot.rows, PANEL_ROWS)
+    shimmer = 0.7 + 0.3 * cos(elapsed * 2.5 - level * 1.5)
+    return ease((elapsed - level * 1.2) * 1.5) * ease(cycle - elapsed) * shimmer</code></pre>
+</details>
+<div class="desc"><p>Cells light up in the order that a triangle is cut into smaller ones, and shimmer in that order too.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.whirl"><code class="name flex">
+<span>def <span class="ident">whirl</span></span>(<span>part: <a title="pyramidtriangles.patterns.shapes.Part" href="shapes.html#pyramidtriangles.patterns.shapes.Part">Part</a>,<br>time: float,<br>options: <a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def whirl(part: Part, time: float, options: Options) -&gt; float:
+    &#34;&#34;&#34;Curved arms turn around the middle of the panel.&#34;&#34;&#34;
+    angle = atan2(part.y, part.x) * options.arms - hypot(part.x, part.y) * 1.1 / options.size * options.turn
+    return ease(0.5 + 0.8 * cos(angle - time * 1.5 * options.turn))</code></pre>
+</details>
+<div class="desc"><p>Curved arms turn around the middle of the panel.</p></div>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="pyramidtriangles.patterns.movements.Options"><code class="flex name class">
+<span>class <span class="ident">Options</span></span>
+<span>(</span><span>direction: int = 0, turn: int = 1, size: float = 1.0, arms: int = 3, seed: int = 0)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Options(NamedTuple):
+    &#34;&#34;&#34;Choices that a movement can use to look different each time.&#34;&#34;&#34;
+
+    direction: int = 0  # 0 to 2 point at a corner, top first, and FROM_MIDDLE is outwards
+    turn: int = 1  # 1 is clockwise, -1 is counterclockwise
+    size: float = 1.0  # of the waves, about 0.6 to 1.6
+    arms: int = 3  # 1 to 3
+    seed: int = 0</code></pre>
+</details>
+<div class="desc"><p>Choices that a movement can use to look different each time.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.patterns.movements.Options.arms"><code class="name">var <span class="ident">arms</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Options(NamedTuple):
+    &#34;&#34;&#34;Choices that a movement can use to look different each time.&#34;&#34;&#34;
+
+    direction: int = 0  # 0 to 2 point at a corner, top first, and FROM_MIDDLE is outwards
+    turn: int = 1  # 1 is clockwise, -1 is counterclockwise
+    size: float = 1.0  # of the waves, about 0.6 to 1.6
+    arms: int = 3  # 1 to 3
+    seed: int = 0</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 3</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.Options.direction"><code class="name">var <span class="ident">direction</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Options(NamedTuple):
+    &#34;&#34;&#34;Choices that a movement can use to look different each time.&#34;&#34;&#34;
+
+    direction: int = 0  # 0 to 2 point at a corner, top first, and FROM_MIDDLE is outwards
+    turn: int = 1  # 1 is clockwise, -1 is counterclockwise
+    size: float = 1.0  # of the waves, about 0.6 to 1.6
+    arms: int = 3  # 1 to 3
+    seed: int = 0</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 0</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.Options.seed"><code class="name">var <span class="ident">seed</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Options(NamedTuple):
+    &#34;&#34;&#34;Choices that a movement can use to look different each time.&#34;&#34;&#34;
+
+    direction: int = 0  # 0 to 2 point at a corner, top first, and FROM_MIDDLE is outwards
+    turn: int = 1  # 1 is clockwise, -1 is counterclockwise
+    size: float = 1.0  # of the waves, about 0.6 to 1.6
+    arms: int = 3  # 1 to 3
+    seed: int = 0</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 4</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.Options.size"><code class="name">var <span class="ident">size</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Options(NamedTuple):
+    &#34;&#34;&#34;Choices that a movement can use to look different each time.&#34;&#34;&#34;
+
+    direction: int = 0  # 0 to 2 point at a corner, top first, and FROM_MIDDLE is outwards
+    turn: int = 1  # 1 is clockwise, -1 is counterclockwise
+    size: float = 1.0  # of the waves, about 0.6 to 1.6
+    arms: int = 3  # 1 to 3
+    seed: int = 0</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 2</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.movements.Options.turn"><code class="name">var <span class="ident">turn</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Options(NamedTuple):
+    &#34;&#34;&#34;Choices that a movement can use to look different each time.&#34;&#34;&#34;
+
+    direction: int = 0  # 0 to 2 point at a corner, top first, and FROM_MIDDLE is outwards
+    turn: int = 1  # 1 is clockwise, -1 is counterclockwise
+    size: float = 1.0  # of the waves, about 0.6 to 1.6
+    arms: int = 3  # 1 to 3
+    seed: int = 0</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 1</p></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles.patterns" href="index.html">pyramidtriangles.patterns</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.patterns.movements.across" href="#pyramidtriangles.patterns.movements.across">across</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.along" href="#pyramidtriangles.patterns.movements.along">along</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.bloom" href="#pyramidtriangles.patterns.movements.bloom">bloom</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.counter_scroll" href="#pyramidtriangles.patterns.movements.counter_scroll">counter_scroll</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.endless_lap" href="#pyramidtriangles.patterns.movements.endless_lap">endless_lap</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.grow_by_rule" href="#pyramidtriangles.patterns.movements.grow_by_rule">grow_by_rule</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.hop" href="#pyramidtriangles.patterns.movements.hop">hop</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.invert" href="#pyramidtriangles.patterns.movements.invert">invert</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.pass_around" href="#pyramidtriangles.patterns.movements.pass_around">pass_around</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.polyrhythm" href="#pyramidtriangles.patterns.movements.polyrhythm">polyrhythm</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.ripple" href="#pyramidtriangles.patterns.movements.ripple">ripple</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.slither" href="#pyramidtriangles.patterns.movements.slither">slither</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.subdivide" href="#pyramidtriangles.patterns.movements.subdivide">subdivide</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.whirl" href="#pyramidtriangles.patterns.movements.whirl">whirl</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="pyramidtriangles.patterns.movements.Options" href="#pyramidtriangles.patterns.movements.Options">Options</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.patterns.movements.Options.arms" href="#pyramidtriangles.patterns.movements.Options.arms">arms</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.Options.direction" href="#pyramidtriangles.patterns.movements.Options.direction">direction</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.Options.seed" href="#pyramidtriangles.patterns.movements.Options.seed">seed</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.Options.size" href="#pyramidtriangles.patterns.movements.Options.size">size</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.movements.Options.turn" href="#pyramidtriangles.patterns.movements.Options.turn">turn</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

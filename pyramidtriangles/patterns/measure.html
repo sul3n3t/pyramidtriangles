@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.patterns.measure API documentation</title>
+<meta name="description" content="Puts numbers on how a pattern moves and looks, and on how alike two patterns are …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.patterns.measure</code></h1>
+</header>
+<section id="section-intro">
+<p>Puts numbers on how a pattern moves and looks, and on how alike two patterns are.</p>
+<p>The numbers can't tell if a pattern is good. They catch what still pictures hide, such as flicker, and they rule out
+patterns that are plainly too fast, too slow or too empty before the critic looks at the rest.</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="pyramidtriangles.patterns.measure.distance"><code class="name flex">
+<span>def <span class="ident">distance</span></span>(<span>a: <a title="pyramidtriangles.patterns.measure.Signature" href="#pyramidtriangles.patterns.measure.Signature">Signature</a>,<br>b: <a title="pyramidtriangles.patterns.measure.Signature" href="#pyramidtriangles.patterns.measure.Signature">Signature</a>) ‑> float</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def distance(a: Signature, b: Signature) -&gt; float:
+    &#34;&#34;&#34;
+    Tells how different two patterns are: 0 is the same, and 1 has nothing in common.
+
+    Patterns that are the same after turning or mirroring the panel count as the same. Colors count for little, because
+    they are easy to change.
+    &#34;&#34;&#34;
+    colors = np.abs(a.colors - b.colors).sum() / 2
+    size = np.linalg.norm(a.edges) * np.linalg.norm(b.edges)
+    best = 1.0
+    for turned in _symmetries():
+        rows, columns = np.ix_(turned, turned)
+        shape = 1 - (a.edges * b.edges[rows, columns]).sum() / max(size, 1e-6)
+        movement = (
+            _difference(a.together, b.together[rows, columns]) + _difference(a.following, b.following[rows, columns])
+        ) / 2
+        best = min(best, 0.4 * shape + 0.4 * movement + 0.2 * colors)
+    return float(best)</code></pre>
+</details>
+<div class="desc"><p>Tells how different two patterns are: 0 is the same, and 1 has nothing in common.</p>
+<p>Patterns that are the same after turning or mirroring the panel count as the same. Colors count for little, because
+they are easy to change.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.film"><code class="name flex">
+<span>def <span class="ident">film</span></span>(<span>frames: Iterable[<a title="pyramidtriangles.preview.Frame" href="../preview.html#pyramidtriangles.preview.Frame">Frame</a>]) ‑> Film</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def film(frames: Iterable[Frame]) -&gt; Film:
+    &#34;&#34;&#34;Samples frames at a steady rate, so that shows with different delays can be compared.&#34;&#34;&#34;
+    cells, _ = panel()
+    frames = list(frames)
+    pictures = np.array([[frame.colors[cell] for cell in cells] for frame in frames]) / 255
+    ends = np.cumsum([frame.delay for frame in frames])
+    times = np.arange(ceil(ends[-1] * SAMPLES_PER_SECOND - 1e-6)) / SAMPLES_PER_SECOND
+    return pictures[np.searchsorted(ends - 1e-6, times, side=&#39;right&#39;).clip(max=len(frames) - 1)]</code></pre>
+</details>
+<div class="desc"><p>Samples frames at a steady rate, so that shows with different delays can be compared.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.hue_weights"><code class="name flex">
+<span>def <span class="ident">hue_weights</span></span>(<span>colors: numpy.ndarray) ‑> numpy.ndarray</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def hue_weights(colors: np.ndarray) -&gt; np.ndarray:
+    &#34;&#34;&#34;Adds up the light in each twelfth of the color wheel, starting at red. Grays and dim colors don&#39;t count.&#34;&#34;&#34;
+    high, low = colors.max(axis=1), colors.min(axis=1)
+    vivid = high - low &gt; 0.15
+    red, green, blue = colors[vivid].T
+    high, chroma = high[vivid], (high - low)[vivid]
+    # The hue is a number from 0 to 6: which channel is the highest, and which way the other two lean.
+    hue = np.select(
+        [high == red, high == green],
+        [(green - blue) / chroma % 6, (blue - red) / chroma + 2],
+        (red - green) / chroma + 4,
+    )
+    return np.bincount((hue * 2).round().astype(int) % 12, weights=chroma, minlength=12)</code></pre>
+</details>
+<div class="desc"><p>Adds up the light in each twelfth of the color wheel, starting at red. Grays and dim colors don't count.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.measure"><code class="name flex">
+<span>def <span class="ident">measure</span></span>(<span>film: Film) ‑> <a title="pyramidtriangles.patterns.measure.Measurements" href="#pyramidtriangles.patterns.measure.Measurements">Measurements</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def measure(film: Film) -&gt; Measurements:
+    seconds = len(film) / SAMPLES_PER_SECOND
+    light = film @ LUMINANCE
+    half = SAMPLES_PER_SECOND // 2
+    steps = np.abs(np.diff(film, axis=0)).mean(axis=2)
+
+    # A picture counts as new when a few cells have visibly changed since the last one that counted.
+    pictures, last = 1, film[0]
+    for now in film[1:]:
+        if (np.abs(now - last).max(axis=1) &gt; 2 * VISIBLE).sum() &gt;= 3:
+            pictures += 1
+            last = now
+
+    order = np.sort(light, axis=1)
+    tenth = light.shape[1] // 10
+    return Measurements(
+        speed=float(steps.sum() / seconds / film.shape[1]),
+        moving=float((np.abs(film[half:] - film[:-half]).max(axis=2) &gt; VISIBLE).mean()),
+        flicker=_flicker(light),
+        pictures=pictures / seconds,
+        repeats=_repeats(film),
+        brightness=float(light.mean()),
+        contrast=float((order[:, -tenth:].mean(axis=1) - order[:, :tenth].mean(axis=1)).mean()),
+        hues=_hues(film),
+        region=float(np.mean([_regions(picture) for picture in film[::30]])),
+    )</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.panel"><code class="name flex">
+<span>def <span class="ident">panel</span></span>(<span>) ‑> tuple[list[<a title="pyramidtriangles.grid.cell.Cell" href="../grid/cell.html#pyramidtriangles.grid.cell.Cell">Cell</a>], numpy.ndarray]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@cache  # The panel never changes, and every pattern is measured on it.
+def panel() -&gt; tuple[list[Cell], np.ndarray]:
+    &#34;&#34;&#34;Returns the cells of a panel from top to bottom, and the pairs of cells that share a side.&#34;&#34;&#34;
+    cells = sorted(Pyramid.build_single(NullModel()).panel.cells, key=lambda cell: cell.position)
+    index = {cell.position: i for i, cell in enumerate(cells)}
+    pairs = []
+    for i, cell in enumerate(cells):
+        neighbors = [cell.right]
+        if cell.is_up:
+            neighbors.append(cell.below)  # only up cells have a side at the bottom
+        pairs += [(i, index[neighbor]) for neighbor in neighbors if neighbor is not None]
+    return cells, np.array(pairs)</code></pre>
+</details>
+<div class="desc"><p>Returns the cells of a panel from top to bottom, and the pairs of cells that share a side.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.record"><code class="name flex">
+<span>def <span class="ident">record</span></span>(<span>new_show: Callable[[<a title="pyramidtriangles.grid.pyramid.Pyramid" href="../grid/pyramid.html#pyramidtriangles.grid.pyramid.Pyramid">Pyramid</a>], <a title="pyramidtriangles.shows.Show" href="../shows/index.html#pyramidtriangles.shows.Show">Show</a>],<br>seconds: float = 24.0) ‑> Film</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def record(new_show: Callable[[Pyramid], Show], seconds: float = SECONDS) -&gt; Film:
+    &#34;&#34;&#34;Runs a show and samples it.&#34;&#34;&#34;
+    return film(play(new_show, seconds))[: round(seconds * SAMPLES_PER_SECOND)]</code></pre>
+</details>
+<div class="desc"><p>Runs a show and samples it.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.signature"><code class="name flex">
+<span>def <span class="ident">signature</span></span>(<span>film: Film) ‑> <a title="pyramidtriangles.patterns.measure.Signature" href="#pyramidtriangles.patterns.measure.Signature">Signature</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def signature(film: Film) -&gt; Signature:
+    cells, pairs = panel()
+    edges = np.zeros((len(cells), len(cells)))
+    difference = np.abs(film[:, pairs[:, 0]] - film[:, pairs[:, 1]]).max(axis=2).mean(axis=0)
+    edges[pairs[:, 0], pairs[:, 1]] = edges[pairs[:, 1], pairs[:, 0]] = difference
+
+    light = film @ LUMINANCE
+    light = light - light.mean(axis=0)
+    spread = np.sqrt((light**2).sum(axis=0))
+    light /= np.where(spread &gt; 1e-6, spread, np.inf)  # a cell that never changes goes with no other cell
+
+    pixels = film[::15].reshape(-1, 3)
+    weights = np.append(hue_weights(pixels), pixels.min(axis=1).sum())
+    half = SAMPLES_PER_SECOND // 2
+    return Signature(edges, light.T @ light, light[:-half].T @ light[half:], weights / max(weights.sum(), 1e-6))</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="pyramidtriangles.patterns.measure.Measurements"><code class="flex name class">
+<span>class <span class="ident">Measurements</span></span>
+<span>(</span><span>speed: float,<br>moving: float,<br>flicker: float,<br>pictures: float,<br>repeats: float,<br>brightness: float,<br>contrast: float,<br>hues: int,<br>region: float)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Measurements(speed, moving, flicker, pictures, repeats, brightness, contrast, hues, region)</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.patterns.measure.Measurements.brightness"><code class="name">var <span class="ident">brightness</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 5</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Measurements.contrast"><code class="name">var <span class="ident">contrast</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 6</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Measurements.flicker"><code class="name">var <span class="ident">flicker</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 2</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Measurements.hues"><code class="name">var <span class="ident">hues</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 7</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Measurements.moving"><code class="name">var <span class="ident">moving</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 1</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Measurements.pictures"><code class="name">var <span class="ident">pictures</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 3</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Measurements.region"><code class="name">var <span class="ident">region</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 8</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Measurements.repeats"><code class="name">var <span class="ident">repeats</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 4</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Measurements.speed"><code class="name">var <span class="ident">speed</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Measurements(NamedTuple):
+    speed: float  # how much the colors change each second, on average over the panel
+    moving: float  # part of the cells that visibly change in half a second
+    flicker: float  # times a second that the busiest quarter of the cells turn clearly brighter and darker again
+    pictures: float  # visibly different pictures for each second
+    repeats: float  # seconds until the pattern starts again, or 0 if it doesn&#39;t in the first 16 seconds
+    brightness: float  # average, where 1 is all white
+    contrast: float  # between the brightest and darkest tenths of the panel
+    hues: int  # clearly different hues, out of 12
+    region: float  # cells in an average patch of one color
+
+    def problems(self) -&gt; list[str]:
+        &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+        found = []
+        for name, (low, high) in LIMITS.items():
+            value = getattr(self, name)
+            if value &lt; low:
+                found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+            if value &gt; high:
+                found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+        if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+            found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+        return found</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 0</p></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.patterns.measure.Measurements.problems"><code class="name flex">
+<span>def <span class="ident">problems</span></span>(<span>self) ‑> list[str]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def problems(self) -&gt; list[str]:
+    &#34;&#34;&#34;Lists reasons not to show the pattern to the critic. Empty if there are none.&#34;&#34;&#34;
+    found = []
+    for name, (low, high) in LIMITS.items():
+        value = getattr(self, name)
+        if value &lt; low:
+            found.append(f&#39;{name} {value:.2f} is under {low}&#39;)
+        if value &gt; high:
+            found.append(f&#39;{name} {value:.2f} is over {high}&#39;)
+    if 0 &lt; self.repeats &lt; SHORTEST_LOOP:
+        found.append(f&#39;repeats every {self.repeats:.1f} seconds&#39;)
+    return found</code></pre>
+</details>
+<div class="desc"><p>Lists reasons not to show the pattern to the critic. Empty if there are none.</p></div>
+</dd>
+</dl>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Signature"><code class="flex name class">
+<span>class <span class="ident">Signature</span></span>
+<span>(</span><span>edges: numpy.ndarray,<br>together: numpy.ndarray,<br>following: numpy.ndarray,<br>colors: numpy.ndarray)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Signature(NamedTuple):
+    &#34;&#34;&#34;What to compare two patterns by. It doesn&#39;t depend on when a pattern starts.&#34;&#34;&#34;
+
+    edges: np.ndarray  # how different each cell is from each neighbor, which outlines the shape
+    together: np.ndarray  # for each pair of cells, how much they get brighter and darker together
+    following: np.ndarray  # the same, but the second cell half a second later, which shows the direction
+    colors: np.ndarray  # part of the light in each hue, and in white</code></pre>
+</details>
+<div class="desc"><p>What to compare two patterns by. It doesn't depend on when a pattern starts.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.patterns.measure.Signature.colors"><code class="name">var <span class="ident">colors</span> : numpy.ndarray</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Signature(NamedTuple):
+    &#34;&#34;&#34;What to compare two patterns by. It doesn&#39;t depend on when a pattern starts.&#34;&#34;&#34;
+
+    edges: np.ndarray  # how different each cell is from each neighbor, which outlines the shape
+    together: np.ndarray  # for each pair of cells, how much they get brighter and darker together
+    following: np.ndarray  # the same, but the second cell half a second later, which shows the direction
+    colors: np.ndarray  # part of the light in each hue, and in white</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 3</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Signature.edges"><code class="name">var <span class="ident">edges</span> : numpy.ndarray</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Signature(NamedTuple):
+    &#34;&#34;&#34;What to compare two patterns by. It doesn&#39;t depend on when a pattern starts.&#34;&#34;&#34;
+
+    edges: np.ndarray  # how different each cell is from each neighbor, which outlines the shape
+    together: np.ndarray  # for each pair of cells, how much they get brighter and darker together
+    following: np.ndarray  # the same, but the second cell half a second later, which shows the direction
+    colors: np.ndarray  # part of the light in each hue, and in white</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 0</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Signature.following"><code class="name">var <span class="ident">following</span> : numpy.ndarray</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Signature(NamedTuple):
+    &#34;&#34;&#34;What to compare two patterns by. It doesn&#39;t depend on when a pattern starts.&#34;&#34;&#34;
+
+    edges: np.ndarray  # how different each cell is from each neighbor, which outlines the shape
+    together: np.ndarray  # for each pair of cells, how much they get brighter and darker together
+    following: np.ndarray  # the same, but the second cell half a second later, which shows the direction
+    colors: np.ndarray  # part of the light in each hue, and in white</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 2</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.measure.Signature.together"><code class="name">var <span class="ident">together</span> : numpy.ndarray</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Signature(NamedTuple):
+    &#34;&#34;&#34;What to compare two patterns by. It doesn&#39;t depend on when a pattern starts.&#34;&#34;&#34;
+
+    edges: np.ndarray  # how different each cell is from each neighbor, which outlines the shape
+    together: np.ndarray  # for each pair of cells, how much they get brighter and darker together
+    following: np.ndarray  # the same, but the second cell half a second later, which shows the direction
+    colors: np.ndarray  # part of the light in each hue, and in white</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 1</p></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles.patterns" href="index.html">pyramidtriangles.patterns</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.patterns.measure.distance" href="#pyramidtriangles.patterns.measure.distance">distance</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.film" href="#pyramidtriangles.patterns.measure.film">film</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.hue_weights" href="#pyramidtriangles.patterns.measure.hue_weights">hue_weights</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.measure" href="#pyramidtriangles.patterns.measure.measure">measure</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.panel" href="#pyramidtriangles.patterns.measure.panel">panel</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.record" href="#pyramidtriangles.patterns.measure.record">record</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.signature" href="#pyramidtriangles.patterns.measure.signature">signature</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="pyramidtriangles.patterns.measure.Measurements" href="#pyramidtriangles.patterns.measure.Measurements">Measurements</a></code></h4>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.brightness" href="#pyramidtriangles.patterns.measure.Measurements.brightness">brightness</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.contrast" href="#pyramidtriangles.patterns.measure.Measurements.contrast">contrast</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.flicker" href="#pyramidtriangles.patterns.measure.Measurements.flicker">flicker</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.hues" href="#pyramidtriangles.patterns.measure.Measurements.hues">hues</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.moving" href="#pyramidtriangles.patterns.measure.Measurements.moving">moving</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.pictures" href="#pyramidtriangles.patterns.measure.Measurements.pictures">pictures</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.problems" href="#pyramidtriangles.patterns.measure.Measurements.problems">problems</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.region" href="#pyramidtriangles.patterns.measure.Measurements.region">region</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.repeats" href="#pyramidtriangles.patterns.measure.Measurements.repeats">repeats</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Measurements.speed" href="#pyramidtriangles.patterns.measure.Measurements.speed">speed</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="pyramidtriangles.patterns.measure.Signature" href="#pyramidtriangles.patterns.measure.Signature">Signature</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.patterns.measure.Signature.colors" href="#pyramidtriangles.patterns.measure.Signature.colors">colors</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Signature.edges" href="#pyramidtriangles.patterns.measure.Signature.edges">edges</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Signature.following" href="#pyramidtriangles.patterns.measure.Signature.following">following</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.measure.Signature.together" href="#pyramidtriangles.patterns.measure.Signature.together">together</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

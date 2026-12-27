@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.color API documentation</title>
+<meta name="description" content="Color …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.color</code></h1>
+</header>
+<section id="section-intro">
+<p>Color</p>
+<p>Color class that allows you to initialize a color in any of HSV, HSL, HSI, RGB, Hex color spaces.
+Once initialized,
+the corresponding RGBW values are calculated and you may modify the object in RGB or HSV color spaces( ie: by re-setting
+any component of HSV or RGB (ie, just resetting the R value) and all RGB/HSV/RGBW values will be recalculated.
+As of now, you can not work in RGBW directly as we have not written the conversions from RGBW back to one of the
+standard color spaces. (annoying, but so it goes).</p>
+<p>The main goal of this class is to translate various color spaces into RGBW for use in RGBW pixels.</p>
+<p>The color representation is maintained in HSV internally and translated to RGB and RGBW.
+Use whichever is more convenient at the time - RGB for familiarity, HSV to fade colors easily.</p>
+<p>RGB values range from 0 to 255
+HSV/HSL/HSI values range from 0.0 to 1.0. An int H is in degrees instead, from 0 to 359, so HSV(1, 1, 1) is one degree
+and HSV(1.0, 1, 1) is a full turn. The <code>h</code> and <code>hsv</code> attributes are always 0.0 to 1.0.</p>
+<pre><code>&gt;&gt;&gt; red = RGB(255, 0 ,0)
+&gt;&gt;&gt; red2 = RGBW(255, 0, 0, 0)
+&gt;&gt;&gt; green = HSV(0.33, 1.0, 1.0)
+&gt;&gt;&gt; green2 = RGBW(5, 254, 0, 0)
+&gt;&gt;&gt; fuchsia = RGB(180, 48, 229)
+&gt;&gt;&gt; fuchsia2 = RGBW(130, 0, 182, 47)
+</code></pre>
+<p>Colors may also be specified as hexadecimal string:</p>
+<pre><code>&gt;&gt;&gt; blue  = Hex('#0000ff')
+</code></pre>
+<p>Both RGB and HSV components are available as attributes
+and may be set.</p>
+<pre><code>&gt;&gt;&gt; red.rgb_r
+255
+
+&gt;&gt;&gt; red.rgb_g = 128
+&gt;&gt;&gt; red.rgb
+(255, 128, 0)
+
+&gt;&gt;&gt; red.hsv
+(0.08366013071895424, 1.0, 1.0)
+</code></pre>
+<p>These objects are mutable, so you may want to make a
+copy before changing a Color that may be shared</p>
+<pre><code>&gt;&gt;&gt; red = RGB(255,0,0)
+&gt;&gt;&gt; purple = red.copy()
+&gt;&gt;&gt; purple.rgb_b = 255
+&gt;&gt;&gt; red.rgb
+(255, 0, 0)
+&gt;&gt;&gt; purple.rgb
+(255, 0, 255)
+</code></pre>
+<p>Brightness can be adjusted by setting the 'v' property, even
+when you're working in RGB.</p>
+<p>For example: to gradually dim a color
+(ranges from 0.0 to 1.0)</p>
+<pre><code>&gt;&gt;&gt; col = RGB(0,255,0)
+&gt;&gt;&gt; while col.v &gt; 0:
+...   print(col.rgb)
+...   col.v -= 0.1
+...
+(0, 255, 0)
+(0, 230, 0)
+(0, 204, 0)
+(0, 178, 0)
+(0, 153, 0)
+(0, 128, 0)
+(0, 102, 0)
+(0, 76, 0)
+(0, 51, 0)
+(0, 26, 0)
+</code></pre>
+<p>RGBW</p>
+<p>To get the (r,g,b,w) tuples back from a Color object, simply call Color.rgbw and you will return the (r,g,b,w) tuple.</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="pyramidtriangles.color.HSI"><code class="name flex">
+<span>def <span class="ident">HSI</span></span>(<span>hue: int | float, saturation: float, intensity: float) ‑> <a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def HSI(hue: int | float, saturation: float, intensity: float) -&gt; Color:
+    &#34;&#34;&#34;
+    Create new HSI color.
+
+    Accepts hue as int in range [0, 360] or float in range [0, 1].
+    &#34;&#34;&#34;
+    if isinstance(hue, int):
+        if not 0 &lt;= hue &lt; 360:
+            raise ValueError(f&#39;int hue {hue} must be in [0, 360]&#39;)
+        hue = (hue % 360) / 360
+    elif isinstance(hue, float):
+        if not 0.0 &lt;= hue &lt;= 1.0:
+            raise ValueError(f&#39;float hue {hue} must be in [0, 1]&#39;)
+    else:
+        raise ValueError(f&#39;Unexpected hue type {type(hue).__name__}&#39;)
+
+    if not 0.0 &lt;= saturation &lt;= 1.0:
+        raise ValueError(f&#39;saturation {saturation} must be in [0, 1]&#39;)
+
+    if not 0.0 &lt;= intensity &lt;= 1.0:
+        raise ValueError(f&#39;intensity {intensity} must be in [0, 1]&#39;)
+
+    return RGB(*hsi_to_rgb(hue, saturation, intensity))</code></pre>
+</details>
+<div class="desc"><p>Create new HSI color.</p>
+<p>Accepts hue as int in range [0, 360] or float in range [0, 1].</p></div>
+</dd>
+<dt id="pyramidtriangles.color.HSL"><code class="name flex">
+<span>def <span class="ident">HSL</span></span>(<span>hue: int | float, saturation: float, lightness: float) ‑> <a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def HSL(hue: int | float, saturation: float, lightness: float) -&gt; Color:
+    &#34;&#34;&#34;
+    Create new HSL color
+
+    Accepts hue as int in range [0, 360] or float in range [0, 1].
+    &#34;&#34;&#34;
+    if isinstance(hue, int):
+        if not 0 &lt;= hue &lt; 360:
+            raise ValueError(f&#39;hue {hue} must be in [0, 360]&#39;)
+        hue = (hue % 360) / 360
+    elif isinstance(hue, float):
+        if not 0.0 &lt;= hue &lt;= 1.0:
+            raise ValueError(f&#39;hue {hue} must be in [0, 1]&#39;)
+    else:
+        raise ValueError(f&#39;Unexpected hue type {type(hue).__name__}&#39;)
+
+    if not 0.0 &lt;= saturation &lt;= 1.0:
+        raise ValueError(f&#39;saturation {saturation} must be in [0, 1]&#39;)
+
+    if not 0.0 &lt;= lightness &lt;= 1.0:
+        raise ValueError(f&#39;lightness {lightness} must be in [0, 1]&#39;)
+
+    return Color(hsl_to_hsv(hue, saturation, lightness))</code></pre>
+</details>
+<div class="desc"><p>Create new HSL color</p>
+<p>Accepts hue as int in range [0, 360] or float in range [0, 1].</p></div>
+</dd>
+<dt id="pyramidtriangles.color.HSV"><code class="name flex">
+<span>def <span class="ident">HSV</span></span>(<span>hue: int | float, saturation: float, value: float) ‑> <a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def HSV(hue: int | float, saturation: float, value: float) -&gt; Color:
+    &#34;&#34;&#34;
+    Create a new HSV color
+
+    Accepts hue as int in range [0, 360] or float in range [0, 1].
+    &#34;&#34;&#34;
+    if isinstance(hue, int):
+        if not 0 &lt;= hue &lt;= 360:
+            raise ValueError(f&#39;hue {hue} must be in [0, 360]&#39;)
+        hue = (hue % 360) / 360  # Convert to range [0, 1]
+    elif isinstance(hue, float):
+        if not 0.0 &lt;= hue &lt;= 1.0:
+            raise ValueError(f&#39;hue {hue} must be in [0, 1]&#39;)
+    else:
+        raise ValueError(f&#39;Unexpected hue type {type(hue).__name__}&#39;)
+
+    if not 0.0 &lt;= saturation &lt;= 1.0:
+        raise ValueError(f&#39;saturation {saturation} must be in [0, 1]&#39;)
+
+    if not 0.0 &lt;= value &lt;= 1.0:
+        raise ValueError(f&#39;value {value} must be in [0, 1]&#39;)
+
+    return Color((hue, saturation, value))</code></pre>
+</details>
+<div class="desc"><p>Create a new HSV color</p>
+<p>Accepts hue as int in range [0, 360] or float in range [0, 1].</p></div>
+</dd>
+<dt id="pyramidtriangles.color.Hex"><code class="name flex">
+<span>def <span class="ident">Hex</span></span>(<span>value: str) ‑> <a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def Hex(value: str) -&gt; Color:
+    &#34;&#34;&#34;Create a new Color from a hex string&#34;&#34;&#34;
+    value = value.lstrip(&#39;#&#39;)
+    lv = len(value)
+    rgb_t = (int(value[i : i + int(lv / 3)], 16) for i in range(0, lv, int(lv / 3)))
+    return RGB(*rgb_t)</code></pre>
+</details>
+<div class="desc"><p>Create a new Color from a hex string</p></div>
+</dd>
+<dt id="pyramidtriangles.color.RGB"><code class="name flex">
+<span>def <span class="ident">RGB</span></span>(<span>r, g, b) ‑> <a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def RGB(r, g, b) -&gt; Color:
+    &#34;&#34;&#34;Create a new RGB color&#34;&#34;&#34;
+    for val in [r, g, b]:
+        if not 0 &lt;= val &lt;= 255:
+            raise ValueError(f&#39;argument {val} must be in [0, 255]&#39;)
+
+    return Color(rgb_to_hsv(r, g, b))</code></pre>
+</details>
+<div class="desc"><p>Create a new RGB color</p></div>
+</dd>
+<dt id="pyramidtriangles.color.RGBW"><code class="name flex">
+<span>def <span class="ident">RGBW</span></span>(<span>r, g, b, w) ‑> <a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def RGBW(r, g, b, w) -&gt; Color:
+    &#34;&#34;&#34;Create a new RGBW color&#34;&#34;&#34;
+    for val in [r, g, b, w]:
+        if not 0 &lt;= val &lt;= 255:
+            raise ValueError(f&#39;argument {val} must be in [0, 255]&#39;)
+
+    return Color(rgbw_to_hsv(r, g, b, w))</code></pre>
+</details>
+<div class="desc"><p>Create a new RGBW color</p></div>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="pyramidtriangles.color.Color"><code class="flex name class">
+<span>class <span class="ident">Color</span></span>
+<span>(</span><span>hsv: tuple[float, float, float])</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Color:
+    hsv_t: list[float]
+
+    def __init__(self, hsv: tuple[float, float, float]):
+        &#34;&#34;&#34;
+        Creates a native HSV Color. Raises ValueError unless hsv is three values in [0, 1].
+        &#34;&#34;&#34;
+        self._set_hsv(hsv)
+
+    def __repr__(self) -&gt; str:
+        return f&#39;rgb={self.rgb} hsv={self.hsv}&#39;
+
+    def copy(self) -&gt; Color:
+        return deepcopy(self)
+
+    def _set_hsv(self, hsv: tuple[float, float, float]) -&gt; None:
+        if len(hsv) != 3 or not all(0.0 &lt;= t &lt;= 1.0 for t in hsv):
+            raise ValueError(f&#34;invalid HSV tuple &#39;{hsv}&#39;&#34;)
+
+        # converts to a list for component reassignment
+        self.hsv_t = list(hsv)
+
+    @property
+    def rgbw(self) -&gt; tuple[int, int, int, int]:
+        &#34;&#34;&#34;returns an RGBW tuple in [0, 255].&#34;&#34;&#34;
+        return hsv_to_rgbw(*self.hsv_t)
+
+    @property
+    def rgbw256(self) -&gt; tuple[int, int, int, int]:
+        &#34;&#34;&#34;
+        Alias for rgbw(self)
+        &#34;&#34;&#34;
+        return self.rgbw
+
+    @property
+    def rgb(self) -&gt; tuple[int, int, int]:
+        &#34;&#34;&#34;returns an RGB tuple in [0, 255].&#34;&#34;&#34;
+        return hsv_to_rgb(*self.hsv_t)
+
+    @property
+    def rgb256(self) -&gt; tuple[int, int, int]:
+        &#34;&#34;&#34;
+        Alias for rgb(self)
+        &#34;&#34;&#34;
+        return self.rgb
+
+    @property
+    def hsv(self) -&gt; tuple[float, float, float]:
+        &#34;&#34;&#34;returns a hsv[0.0-1.0] tuple&#34;&#34;&#34;
+        return self.hsv_t[0], self.hsv_t[1], self.hsv_t[2]
+
+    @property
+    def hex(self) -&gt; str:
+        &#34;&#34;&#34;returns a hexadecimal string&#34;&#34;&#34;
+        return &#39;#{:02x}{:02x}{:02x}&#39;.format(*self.rgb)
+
+    @property
+    def hsl(self) -&gt; tuple[int, float, float]:
+        &#34;&#34;&#34;returns an HSL tuple ([0, 360], [0, 1], [0, 1]).&#34;&#34;&#34;
+        (h, s, lightness) = hsv_to_hsl(*self.hsv_t)
+        return round(h * 360), s, lightness
+
+    &#34;&#34;&#34;
+    Properties representing individual HSV components
+    Adjusting &#39;H&#39; shifts the color around the color wheel
+    Adjusting &#39;S&#39; adjusts the saturation of the color
+    Adjusting &#39;V&#39; adjusts the brightness/intensity of the color
+    &#34;&#34;&#34;
+
+    @property
+    def h(self) -&gt; float:
+        return self.hsv_t[0]
+
+    @h.setter
+    def h(self, val: float):
+        v = clamp(val, 0.0, 1.0)
+        self.hsv_t[0] = round(v, 8)
+
+    @property
+    def s(self) -&gt; float:
+        return self.hsv_t[1]
+
+    @s.setter
+    def s(self, val: float):
+        v = clamp(val, 0.0, 1.0)
+        self.hsv_t[1] = round(v, 8)
+
+    @property
+    def v(self) -&gt; float:
+        return self.hsv_t[2]
+
+    @v.setter
+    def v(self, val: float):
+        v = clamp(val, 0.0, 1.0)
+        self.hsv_t[2] = round(v, 8)
+
+    &#34;&#34;&#34;
+    Properties representing individual RGB components
+    &#34;&#34;&#34;
+
+    @property
+    def rgb_r(self) -&gt; int:
+        return self.rgb[0]
+
+    @rgb_r.setter
+    def rgb_r(self, r: int):
+        _, g, b = self.rgb
+        self._set_hsv(rgb_to_hsv(r, g, b))
+
+    @property
+    def rgb_g(self) -&gt; int:
+        return self.rgb[1]
+
+    @rgb_g.setter
+    def rgb_g(self, g: int):
+        r, _, b = self.rgb
+        self._set_hsv(rgb_to_hsv(r, g, b))
+
+    @property
+    def rgb_b(self) -&gt; int:
+        return self.rgb[2]
+
+    @rgb_b.setter
+    def rgb_b(self, b: int):
+        r, g, _ = self.rgb
+        self._set_hsv(rgb_to_hsv(r, g, b))
+
+    def scale(self, factor: float) -&gt; Color:
+        &#34;&#34;&#34;
+        Scales the brightness by a factor in [0,1].
+        &#34;&#34;&#34;
+        factor = clamp(factor, 0.0, 1.0)
+        (h, s, v) = self.hsv
+        return Color((h, s, v * factor))</code></pre>
+</details>
+<div class="desc"><p>Creates a native HSV Color. Raises ValueError unless hsv is three values in [0, 1].</p></div>
+<h3>Class variables</h3>
+<dl>
+<dt id="pyramidtriangles.color.Color.hsv_t"><code class="name">var <span class="ident">hsv_t</span> : list[float]</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+</dl>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.color.Color.h"><code class="name">prop <span class="ident">h</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def h(self) -&gt; float:
+    return self.hsv_t[0]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.hex"><code class="name">prop <span class="ident">hex</span> : str</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def hex(self) -&gt; str:
+    &#34;&#34;&#34;returns a hexadecimal string&#34;&#34;&#34;
+    return &#39;#{:02x}{:02x}{:02x}&#39;.format(*self.rgb)</code></pre>
+</details>
+<div class="desc"><p>returns a hexadecimal string</p></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.hsl"><code class="name">prop <span class="ident">hsl</span> : tuple[int, float, float]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def hsl(self) -&gt; tuple[int, float, float]:
+    &#34;&#34;&#34;returns an HSL tuple ([0, 360], [0, 1], [0, 1]).&#34;&#34;&#34;
+    (h, s, lightness) = hsv_to_hsl(*self.hsv_t)
+    return round(h * 360), s, lightness</code></pre>
+</details>
+<div class="desc"><p>returns an HSL tuple ([0, 360], [0, 1], [0, 1]).</p></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.hsv"><code class="name">prop <span class="ident">hsv</span> : tuple[float, float, float]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def hsv(self) -&gt; tuple[float, float, float]:
+    &#34;&#34;&#34;returns a hsv[0.0-1.0] tuple&#34;&#34;&#34;
+    return self.hsv_t[0], self.hsv_t[1], self.hsv_t[2]</code></pre>
+</details>
+<div class="desc"><p>returns a hsv[0.0-1.0] tuple</p></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.rgb"><code class="name">prop <span class="ident">rgb</span> : tuple[int, int, int]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def rgb(self) -&gt; tuple[int, int, int]:
+    &#34;&#34;&#34;returns an RGB tuple in [0, 255].&#34;&#34;&#34;
+    return hsv_to_rgb(*self.hsv_t)</code></pre>
+</details>
+<div class="desc"><p>returns an RGB tuple in [0, 255].</p></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.rgb256"><code class="name">prop <span class="ident">rgb256</span> : tuple[int, int, int]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def rgb256(self) -&gt; tuple[int, int, int]:
+    &#34;&#34;&#34;
+    Alias for rgb(self)
+    &#34;&#34;&#34;
+    return self.rgb</code></pre>
+</details>
+<div class="desc"><p>Alias for rgb(self)</p></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.rgb_b"><code class="name">prop <span class="ident">rgb_b</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def rgb_b(self) -&gt; int:
+    return self.rgb[2]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.rgb_g"><code class="name">prop <span class="ident">rgb_g</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def rgb_g(self) -&gt; int:
+    return self.rgb[1]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.rgb_r"><code class="name">prop <span class="ident">rgb_r</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def rgb_r(self) -&gt; int:
+    return self.rgb[0]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.rgbw"><code class="name">prop <span class="ident">rgbw</span> : tuple[int, int, int, int]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def rgbw(self) -&gt; tuple[int, int, int, int]:
+    &#34;&#34;&#34;returns an RGBW tuple in [0, 255].&#34;&#34;&#34;
+    return hsv_to_rgbw(*self.hsv_t)</code></pre>
+</details>
+<div class="desc"><p>returns an RGBW tuple in [0, 255].</p></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.rgbw256"><code class="name">prop <span class="ident">rgbw256</span> : tuple[int, int, int, int]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def rgbw256(self) -&gt; tuple[int, int, int, int]:
+    &#34;&#34;&#34;
+    Alias for rgbw(self)
+    &#34;&#34;&#34;
+    return self.rgbw</code></pre>
+</details>
+<div class="desc"><p>Alias for rgbw(self)</p></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.s"><code class="name">prop <span class="ident">s</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def s(self) -&gt; float:
+    return self.hsv_t[1]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.v"><code class="name">prop <span class="ident">v</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def v(self) -&gt; float:
+    return self.hsv_t[2]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.color.Color.copy"><code class="name flex">
+<span>def <span class="ident">copy</span></span>(<span>self) ‑> <a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def copy(self) -&gt; Color:
+    return deepcopy(self)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.color.Color.scale"><code class="name flex">
+<span>def <span class="ident">scale</span></span>(<span>self, factor: float) ‑> <a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def scale(self, factor: float) -&gt; Color:
+    &#34;&#34;&#34;
+    Scales the brightness by a factor in [0,1].
+    &#34;&#34;&#34;
+    factor = clamp(factor, 0.0, 1.0)
+    (h, s, v) = self.hsv
+    return Color((h, s, v * factor))</code></pre>
+</details>
+<div class="desc"><p>Scales the brightness by a factor in [0,1].</p></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles" href="index.html">pyramidtriangles</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.color.HSI" href="#pyramidtriangles.color.HSI">HSI</a></code></li>
+<li><code><a title="pyramidtriangles.color.HSL" href="#pyramidtriangles.color.HSL">HSL</a></code></li>
+<li><code><a title="pyramidtriangles.color.HSV" href="#pyramidtriangles.color.HSV">HSV</a></code></li>
+<li><code><a title="pyramidtriangles.color.Hex" href="#pyramidtriangles.color.Hex">Hex</a></code></li>
+<li><code><a title="pyramidtriangles.color.RGB" href="#pyramidtriangles.color.RGB">RGB</a></code></li>
+<li><code><a title="pyramidtriangles.color.RGBW" href="#pyramidtriangles.color.RGBW">RGBW</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="pyramidtriangles.color.Color" href="#pyramidtriangles.color.Color">Color</a></code></h4>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.color.Color.copy" href="#pyramidtriangles.color.Color.copy">copy</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.h" href="#pyramidtriangles.color.Color.h">h</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.hex" href="#pyramidtriangles.color.Color.hex">hex</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.hsl" href="#pyramidtriangles.color.Color.hsl">hsl</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.hsv" href="#pyramidtriangles.color.Color.hsv">hsv</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.hsv_t" href="#pyramidtriangles.color.Color.hsv_t">hsv_t</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.rgb" href="#pyramidtriangles.color.Color.rgb">rgb</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.rgb256" href="#pyramidtriangles.color.Color.rgb256">rgb256</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.rgb_b" href="#pyramidtriangles.color.Color.rgb_b">rgb_b</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.rgb_g" href="#pyramidtriangles.color.Color.rgb_g">rgb_g</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.rgb_r" href="#pyramidtriangles.color.Color.rgb_r">rgb_r</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.rgbw" href="#pyramidtriangles.color.Color.rgbw">rgbw</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.rgbw256" href="#pyramidtriangles.color.Color.rgbw256">rgbw256</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.s" href="#pyramidtriangles.color.Color.s">s</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.scale" href="#pyramidtriangles.color.Color.scale">scale</a></code></li>
+<li><code><a title="pyramidtriangles.color.Color.v" href="#pyramidtriangles.color.Color.v">v</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

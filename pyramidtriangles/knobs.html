@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.knobs API documentation</title>
+<meta name="description" content="Knobs are the settings of a show that people can change from the web page while it runs.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.knobs</code></h1>
+</header>
+<section id="section-intro">
+<p>Knobs are the settings of a show that people can change from the web page while it runs.</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="pyramidtriangles.knobs.HSVKnob"><code class="flex name class">
+<span>class <span class="ident">HSVKnob</span></span>
+<span>(</span><span>default: pyramidtriangles.color.DisplayColor)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@dataclass(frozen=True)
+class HSVKnob:
+    &#34;&#34;&#34;
+    Configurable knob for an HSV value.
+    &#34;&#34;&#34;
+
+    default: DisplayColor
+
+    def check(self, value: KnobValue) -&gt; DisplayColor:
+        if not isinstance(value, DisplayColor):
+            raise TypeError(f&#39;{value!r} is not a color&#39;)
+        return value
+
+    def from_json(self, value: JSONValue) -&gt; DisplayColor:
+        if not isinstance(value, dict):
+            raise TypeError(f&#39;{value!r} is not an object with h, s and v&#39;)
+        return hsv_from_json(value)
+
+    def to_json(self) -&gt; dict[str, JSONValue]:
+        return {&#39;default&#39;: _value_to_json(self.default)}</code></pre>
+</details>
+<div class="desc"><p>Configurable knob for an HSV value.</p></div>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.knobs.HSVKnob.default"><code class="name">var <span class="ident">default</span> : pyramidtriangles.color.DisplayColor</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.knobs.HSVKnob.check"><code class="name flex">
+<span>def <span class="ident">check</span></span>(<span>self, value: KnobValue) ‑> pyramidtriangles.color.DisplayColor</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def check(self, value: KnobValue) -&gt; DisplayColor:
+    if not isinstance(value, DisplayColor):
+        raise TypeError(f&#39;{value!r} is not a color&#39;)
+    return value</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.knobs.HSVKnob.from_json"><code class="name flex">
+<span>def <span class="ident">from_json</span></span>(<span>self, value: JSONValue) ‑> pyramidtriangles.color.DisplayColor</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def from_json(self, value: JSONValue) -&gt; DisplayColor:
+    if not isinstance(value, dict):
+        raise TypeError(f&#39;{value!r} is not an object with h, s and v&#39;)
+    return hsv_from_json(value)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.knobs.HSVKnob.to_json"><code class="name flex">
+<span>def <span class="ident">to_json</span></span>(<span>self) ‑> dict[str, pyramidtriangles.knobs.JSONValue]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def to_json(self) -&gt; dict[str, JSONValue]:
+    return {&#39;default&#39;: _value_to_json(self.default)}</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+</dd>
+<dt id="pyramidtriangles.knobs.Knobs"><code class="flex name class">
+<span>class <span class="ident">Knobs</span></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Knobs(Mapping[str, KnobValue]):
+    &#34;&#34;&#34;
+    The knobs of one show, at `show.knobs`. It maps the name of each knob to its current value.
+
+    self.knobs.register(&#39;Chaos&#39;, ValueKnob(...))  # Add a knob
+    self.knobs[&#39;Chaos&#39;]                           # Get its current value
+    self.knobs[&#39;Chaos&#39;] = 11                      # Set its value, which can be an int, float or color
+    self.knobs.controls[&#39;Chaos&#39;].max              # Get the knob itself
+
+    Only use it from the thread that runs the show. The web page&#39;s changes reach that thread as commands.
+    &#34;&#34;&#34;
+
+    def __init__(self):
+        self.controls: dict[str, Knob] = {}
+        self._current: dict[str, KnobValue] = {}
+        # What the web page shows for each knob. It is JSON from the start, because shows may change a color that they
+        # got from here, and that isn&#39;t what the person chose.
+        self._json: dict[str, dict[str, Any]] = {}
+
+    def register(self, name: str, knob: Knob):
+        &#34;&#34;&#34;
+        Register a knob. Each show automatically has a Knobs as `self.knobs`.
+
+        In a show, you might register a knob with:
+
+        self.knobs.register(&#39;Base Color&#39;, HSVKnob(default=HSV(351.0/360.0, 1.0, 1.0)))
+
+        or
+
+        self.knobs.register(&#39;Low Saturation&#39;, ValueKnob(default=0.8, min=0.0, max=1.0, step=0.05))
+        &#34;&#34;&#34;
+        if not name:
+            raise ValueError(&#39;Cannot register knob with empty name&#39;)
+        if name in self.controls:
+            raise ValueError(f&#34;Knob with name &#39;{name}&#39; already registered&#34;)
+
+        self.controls[name] = knob
+        self._current[name] = knob.default
+        self._json[name] = {&#39;name&#39;: name, &#39;value&#39;: knob.to_json(), &#39;type&#39;: type(knob).__name__}
+
+    def __getitem__(self, name: str) -&gt; KnobValue:
+        return self._current[name]
+
+    def __setitem__(self, name: str, value: KnobValue):
+        &#34;&#34;&#34;Sets a knob&#39;s value. Raises TypeError if the knob doesn&#39;t take that type. An unknown name is ignored.&#34;&#34;&#34;
+        if name not in self.controls:
+            logger.warning(f&#34;no knob is named &#39;{name}&#39;&#34;)
+            return
+        value = self.controls[name].check(value)
+        self._current[name] = value
+        self._json[name][&#39;setting&#39;] = _value_to_json(value)
+
+    def __len__(self) -&gt; int:
+        return len(self.controls)
+
+    def __iter__(self) -&gt; Iterator[str]:
+        return iter(self.controls)
+
+    def apply_settings(self, settings: Mapping[str, JSONValue]):
+        &#34;&#34;&#34;
+        Sets knobs from the settings saved on a playlist entry, where colors are {h, s, v} objects.
+
+        A setting that doesn&#39;t fit a knob is logged and skipped, so that a bad one can&#39;t stop the show.
+        &#34;&#34;&#34;
+        for name, value in settings.items():
+            if name not in self.controls:
+                logger.warning(f&#34;skipping setting &#39;{name}&#39;: no knob has that name&#34;)
+                continue
+            try:
+                self[name] = self.controls[name].from_json(value)
+            except (TypeError, ValueError) as e:
+                logger.warning(f&#34;skipping setting &#39;{name}&#39;: {e}&#34;)
+
+    @property
+    def json_array(self) -&gt; list[dict[str, Any]]:
+        &#34;&#34;&#34;
+        Creates a JSON array of configured knobs, their default values, and the values they were set to, if any.
+
+        For example:
+
+        [{
+          name: &#39;Color&#39;,
+          value: {
+            default: {
+              h: 1.0,
+              s: 1.0,
+              v: 1.0,
+            },
+          },
+          type: &#39;HSVKnob&#39;,
+          setting: {
+            h: 0.5,
+            s: 1.0,
+            v: 1.0,
+          },
+        },
+        ...]
+
+        Actual JSON encoding is left to cherrypy as part of a larger message.
+        &#34;&#34;&#34;
+        return [dict(knob) for knob in self._json.values()]</code></pre>
+</details>
+<div class="desc"><p>The knobs of one show, at <code>show.knobs</code>. It maps the name of each knob to its current value.</p>
+<p>self.knobs.register('Chaos', ValueKnob(&hellip;))
+# Add a knob
+self.knobs['Chaos']
+# Get its current value
+self.knobs['Chaos'] = 11
+# Set its value, which can be an int, float or color
+self.knobs.controls['Chaos'].max
+# Get the knob itself</p>
+<p>Only use it from the thread that runs the show. The web page's changes reach that thread as commands.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>collections.abc.Mapping</li>
+<li>collections.abc.Collection</li>
+<li>collections.abc.Sized</li>
+<li>collections.abc.Iterable</li>
+<li>collections.abc.Container</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.knobs.Knobs.json_array"><code class="name">prop <span class="ident">json_array</span> : list[dict[str, typing.Any]]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def json_array(self) -&gt; list[dict[str, Any]]:
+    &#34;&#34;&#34;
+    Creates a JSON array of configured knobs, their default values, and the values they were set to, if any.
+
+    For example:
+
+    [{
+      name: &#39;Color&#39;,
+      value: {
+        default: {
+          h: 1.0,
+          s: 1.0,
+          v: 1.0,
+        },
+      },
+      type: &#39;HSVKnob&#39;,
+      setting: {
+        h: 0.5,
+        s: 1.0,
+        v: 1.0,
+      },
+    },
+    ...]
+
+    Actual JSON encoding is left to cherrypy as part of a larger message.
+    &#34;&#34;&#34;
+    return [dict(knob) for knob in self._json.values()]</code></pre>
+</details>
+<div class="desc"><p>Creates a JSON array of configured knobs, their default values, and the values they were set to, if any.</p>
+<p>For example:</p>
+<p>[{
+name: 'Color',
+value: {
+default: {
+h: 1.0,
+s: 1.0,
+v: 1.0,
+},
+},
+type: 'HSVKnob',
+setting: {
+h: 0.5,
+s: 1.0,
+v: 1.0,
+},
+},
+&hellip;]</p>
+<p>Actual JSON encoding is left to cherrypy as part of a larger message.</p></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.knobs.Knobs.apply_settings"><code class="name flex">
+<span>def <span class="ident">apply_settings</span></span>(<span>self, settings: Mapping[str, pyramidtriangles.knobs.JSONValue])</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def apply_settings(self, settings: Mapping[str, JSONValue]):
+    &#34;&#34;&#34;
+    Sets knobs from the settings saved on a playlist entry, where colors are {h, s, v} objects.
+
+    A setting that doesn&#39;t fit a knob is logged and skipped, so that a bad one can&#39;t stop the show.
+    &#34;&#34;&#34;
+    for name, value in settings.items():
+        if name not in self.controls:
+            logger.warning(f&#34;skipping setting &#39;{name}&#39;: no knob has that name&#34;)
+            continue
+        try:
+            self[name] = self.controls[name].from_json(value)
+        except (TypeError, ValueError) as e:
+            logger.warning(f&#34;skipping setting &#39;{name}&#39;: {e}&#34;)</code></pre>
+</details>
+<div class="desc"><p>Sets knobs from the settings saved on a playlist entry, where colors are {h, s, v} objects.</p>
+<p>A setting that doesn't fit a knob is logged and skipped, so that a bad one can't stop the show.</p></div>
+</dd>
+<dt id="pyramidtriangles.knobs.Knobs.register"><code class="name flex">
+<span>def <span class="ident">register</span></span>(<span>self, name: str, knob: Knob)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def register(self, name: str, knob: Knob):
+    &#34;&#34;&#34;
+    Register a knob. Each show automatically has a Knobs as `self.knobs`.
+
+    In a show, you might register a knob with:
+
+    self.knobs.register(&#39;Base Color&#39;, HSVKnob(default=HSV(351.0/360.0, 1.0, 1.0)))
+
+    or
+
+    self.knobs.register(&#39;Low Saturation&#39;, ValueKnob(default=0.8, min=0.0, max=1.0, step=0.05))
+    &#34;&#34;&#34;
+    if not name:
+        raise ValueError(&#39;Cannot register knob with empty name&#39;)
+    if name in self.controls:
+        raise ValueError(f&#34;Knob with name &#39;{name}&#39; already registered&#34;)
+
+    self.controls[name] = knob
+    self._current[name] = knob.default
+    self._json[name] = {&#39;name&#39;: name, &#39;value&#39;: knob.to_json(), &#39;type&#39;: type(knob).__name__}</code></pre>
+</details>
+<div class="desc"><p>Register a knob. Each show automatically has a Knobs as <code>self.knobs</code>.</p>
+<p>In a show, you might register a knob with:</p>
+<p>self.knobs.register('Base Color', HSVKnob(default=HSV(351.0/360.0, 1.0, 1.0)))</p>
+<p>or</p>
+<p>self.knobs.register('Low Saturation', ValueKnob(default=0.8, min=0.0, max=1.0, step=0.05))</p></div>
+</dd>
+</dl>
+</dd>
+<dt id="pyramidtriangles.knobs.ValueKnob"><code class="flex name class">
+<span>class <span class="ident">ValueKnob</span></span>
+<span>(</span><span>default: Number, min: Number, max: Number, step: Number)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@dataclass(frozen=True)
+class ValueKnob:
+    &#34;&#34;&#34;
+    Configurable knob for an int or float value.
+    &#34;&#34;&#34;
+
+    default: Number
+    min: Number
+    max: Number
+    step: Number
+
+    def check(self, value: KnobValue) -&gt; Number:
+        &#34;&#34;&#34;
+        Limits a value to [min, max], and to a whole number if the knob moves in whole steps.
+
+        Values can come from outside the web page. One out of range could crash or hang a show.
+        &#34;&#34;&#34;
+        if not isinstance(value, (int, float)):
+            raise TypeError(f&#39;{value!r} is not a number&#39;)
+        value = min(max(value, self.min), self.max)
+        return round(value) if isinstance(self.step, int) else value
+
+    def from_json(self, value: JSONValue) -&gt; Number:
+        return self.check(value)
+
+    def to_json(self) -&gt; dict[str, JSONValue]:
+        return {&#39;default&#39;: self.default, &#39;min&#39;: self.min, &#39;max&#39;: self.max, &#39;step&#39;: self.step}</code></pre>
+</details>
+<div class="desc"><p>Configurable knob for an int or float value.</p></div>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.knobs.ValueKnob.default"><code class="name">var <span class="ident">default</span> : Number</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+<dt id="pyramidtriangles.knobs.ValueKnob.max"><code class="name">var <span class="ident">max</span> : Number</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+<dt id="pyramidtriangles.knobs.ValueKnob.min"><code class="name">var <span class="ident">min</span> : Number</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+<dt id="pyramidtriangles.knobs.ValueKnob.step"><code class="name">var <span class="ident">step</span> : Number</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.knobs.ValueKnob.check"><code class="name flex">
+<span>def <span class="ident">check</span></span>(<span>self, value: KnobValue) ‑> Number</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def check(self, value: KnobValue) -&gt; Number:
+    &#34;&#34;&#34;
+    Limits a value to [min, max], and to a whole number if the knob moves in whole steps.
+
+    Values can come from outside the web page. One out of range could crash or hang a show.
+    &#34;&#34;&#34;
+    if not isinstance(value, (int, float)):
+        raise TypeError(f&#39;{value!r} is not a number&#39;)
+    value = min(max(value, self.min), self.max)
+    return round(value) if isinstance(self.step, int) else value</code></pre>
+</details>
+<div class="desc"><p>Limits a value to [min, max], and to a whole number if the knob moves in whole steps.</p>
+<p>Values can come from outside the web page. One out of range could crash or hang a show.</p></div>
+</dd>
+<dt id="pyramidtriangles.knobs.ValueKnob.from_json"><code class="name flex">
+<span>def <span class="ident">from_json</span></span>(<span>self, value: JSONValue) ‑> Number</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def from_json(self, value: JSONValue) -&gt; Number:
+    return self.check(value)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.knobs.ValueKnob.to_json"><code class="name flex">
+<span>def <span class="ident">to_json</span></span>(<span>self) ‑> dict[str, pyramidtriangles.knobs.JSONValue]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def to_json(self) -&gt; dict[str, JSONValue]:
+    return {&#39;default&#39;: self.default, &#39;min&#39;: self.min, &#39;max&#39;: self.max, &#39;step&#39;: self.step}</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles" href="index.html">pyramidtriangles</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="pyramidtriangles.knobs.HSVKnob" href="#pyramidtriangles.knobs.HSVKnob">HSVKnob</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.knobs.HSVKnob.check" href="#pyramidtriangles.knobs.HSVKnob.check">check</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.HSVKnob.default" href="#pyramidtriangles.knobs.HSVKnob.default">default</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.HSVKnob.from_json" href="#pyramidtriangles.knobs.HSVKnob.from_json">from_json</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.HSVKnob.to_json" href="#pyramidtriangles.knobs.HSVKnob.to_json">to_json</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="pyramidtriangles.knobs.Knobs" href="#pyramidtriangles.knobs.Knobs">Knobs</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.knobs.Knobs.apply_settings" href="#pyramidtriangles.knobs.Knobs.apply_settings">apply_settings</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.Knobs.json_array" href="#pyramidtriangles.knobs.Knobs.json_array">json_array</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.Knobs.register" href="#pyramidtriangles.knobs.Knobs.register">register</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="pyramidtriangles.knobs.ValueKnob" href="#pyramidtriangles.knobs.ValueKnob">ValueKnob</a></code></h4>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.knobs.ValueKnob.check" href="#pyramidtriangles.knobs.ValueKnob.check">check</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.ValueKnob.default" href="#pyramidtriangles.knobs.ValueKnob.default">default</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.ValueKnob.from_json" href="#pyramidtriangles.knobs.ValueKnob.from_json">from_json</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.ValueKnob.max" href="#pyramidtriangles.knobs.ValueKnob.max">max</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.ValueKnob.min" href="#pyramidtriangles.knobs.ValueKnob.min">min</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.ValueKnob.step" href="#pyramidtriangles.knobs.ValueKnob.step">step</a></code></li>
+<li><code><a title="pyramidtriangles.knobs.ValueKnob.to_json" href="#pyramidtriangles.knobs.ValueKnob.to_json">to_json</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

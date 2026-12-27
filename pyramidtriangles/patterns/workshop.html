@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.patterns.workshop API documentation</title>
+<meta name="description" content="Makes designs, prepares them for the critic, and collects the ones that it approves …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.patterns.workshop</code></h1>
+</header>
+<section id="section-intro">
+<p>Makes designs, prepares them for the critic, and collects the ones that it approves.</p>
+<pre><code>uv run python -m pyramidtriangles.patterns make DIRECTORY --count 100   # designs that the critic should look at
+uv run python -m pyramidtriangles.patterns look DIRECTORY Warp Scales   # the same for existing shows
+uv run python -m pyramidtriangles.patterns finish DIRECTORY             # after the critic has written its reviews
+</code></pre>
+<p><code><a title="pyramidtriangles.patterns.workshop.make" href="#pyramidtriangles.patterns.workshop.make">make()</a></code> writes DIRECTORY/designs.json, and a sheet of pictures for each design that has no obvious problem. The critic
+writes DIRECTORY/reviews.json. <code><a title="pyramidtriangles.patterns.workshop.finish" href="#pyramidtriangles.patterns.workshop.finish">finish()</a></code> checks the reviews, stops if two approved designs are nearly the same, and
+writes DIRECTORY/approved.json and a GIF of each approved design.</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="pyramidtriangles.patterns.workshop.check_review"><code class="name flex">
+<span>def <span class="ident">check_review</span></span>(<span>name: str, review: Any) ‑> list[str]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def check_review(name: str, review: Any) -&gt; list[str]:
+    &#34;&#34;&#34;Lists what is wrong with a review.&#34;&#34;&#34;
+    if not isinstance(review, dict) or not isinstance(review.get(&#39;scores&#39;), dict):
+        return [f&#39;{name}: needs &#34;scores&#34;&#39;]
+    scores = [review[&#39;scores&#39;].get(score) for score in SCORES]
+    if not all(type(score) is int and 1 &lt;= score &lt;= 10 for score in scores):  # isinstance would accept True
+        return [f&#39;{name}: needs a whole number from 1 to 10 for each of {&#34;, &#34;.join(SCORES)}&#39;]
+    if not isinstance(review.get(&#39;approved&#39;), bool):
+        return [f&#39;{name}: &#34;approved&#34; must be true or false&#39;]
+    problems = []
+    if not review.get(&#39;comment&#39;):
+        problems.append(f&#39;{name}: needs a comment&#39;)
+    if review[&#39;approved&#39;] and not review.get(&#39;title&#39;):
+        problems.append(f&#39;{name}: is approved without a title&#39;)
+    if review[&#39;approved&#39;] and min(scores) &lt; LOWEST_SCORE:
+        problems.append(f&#39;{name}: is approved with a score under {LOWEST_SCORE}&#39;)
+    if review[&#39;approved&#39;] and sum(scores) / len(scores) &lt; LOWEST_AVERAGE:
+        problems.append(f&#39;{name}: is approved with an average under {LOWEST_AVERAGE}&#39;)
+    return problems</code></pre>
+</details>
+<div class="desc"><p>Lists what is wrong with a review.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.finish"><code class="name flex">
+<span>def <span class="ident">finish</span></span>(<span>directory: pathlib.Path)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def finish(directory: Path):
+    &#34;&#34;&#34;Collects the approved designs, once every design has a review and none of them are nearly the same.&#34;&#34;&#34;
+    kept = {item[&#39;design&#39;][&#39;name&#39;]: item for item in json.loads((directory / &#39;designs.json&#39;).read_text())[&#39;kept&#39;]}
+    reviews = json.loads((directory / &#39;reviews.json&#39;).read_text())
+
+    # Remove the results of an earlier try, so that a design that lost its approval doesn&#39;t stay behind.
+    for old in [&#39;approved.json&#39;, *(f&#39;{name}.gif&#39; for name in kept)]:
+        (directory / old).unlink(missing_ok=True)
+
+    problems = [f&#39;{name}: has no review&#39; for name in kept if name not in reviews]
+    problems += [f&#39;{name}: is not one of the designs&#39; for name in reviews if name not in kept]
+    for name, review in reviews.items():
+        problems += check_review(name, review)
+
+    approved = {}
+    if not problems:
+        names = [name for name, review in reviews.items() if review[&#39;approved&#39;]]
+        for name in names:
+            design = Design.from_json(kept[name][&#39;design&#39;])
+            approved[name] = (design, study(name, partial(DesignShow, design=design)))
+        for (first, (_, a)), (second, (_, b)) in combinations(approved.items(), 2):
+            apart = distance(a.signature, b.signature)
+            if apart &lt; NEARLY_THE_SAME:
+                problems.append(f&#39;{first} and {second}: are nearly the same ({apart:.2f} apart), so pick a favorite&#39;)
+    if problems:
+        raise SystemExit(&#39;\n&#39;.join(problems))
+
+    results = [kept[name] | {&#39;review&#39;: reviews[name]} for name in approved]
+    results.sort(key=lambda item: -sum(item[&#39;review&#39;][&#39;scores&#39;].values()))
+    _write(directory / &#39;approved.json&#39;, results)
+    for name, (design, _) in approved.items():
+        save_gif(play(partial(DesignShow, design=design), GIF_SECONDS), directory / f&#39;{name}.gif&#39;)
+    print(f&#39;{len(approved)} approved designs in {directory / &#34;approved.json&#34;}&#39;)</code></pre>
+</details>
+<div class="desc"><p>Collects the approved designs, once every design has a review and none of them are nearly the same.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.look"><code class="name flex">
+<span>def <span class="ident">look</span></span>(<span>directory: pathlib.Path, names: list[str])</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def look(directory: Path, names: list[str]):
+    &#34;&#34;&#34;Prepares existing shows for the critic, to compare designs with or to learn from.&#34;&#34;&#34;
+    directory.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor() as pool:
+        for pattern in pool.map(_study_show, names):
+            save_sheet(pattern, directory / f&#39;{pattern.name}.png&#39;)
+            print(pattern.name, json.dumps(_numbers(pattern.measurements)))</code></pre>
+</details>
+<div class="desc"><p>Prepares existing shows for the critic, to compare designs with or to learn from.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.main"><code class="name flex">
+<span>def <span class="ident">main</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest=&#39;command&#39;, required=True)
+    make_parser = commands.add_parser(&#39;make&#39;, help=&#39;make designs for the critic&#39;)
+    make_parser.add_argument(&#39;directory&#39;, type=Path)
+    make_parser.add_argument(&#39;--count&#39;, type=int, default=100)
+    make_parser.add_argument(&#39;--first-seed&#39;, type=int, default=0, help=&#39;use a new one to get new designs&#39;)
+    make_parser.add_argument(&#39;--earlier&#39;, type=Path, help=&#39;approved.json of a run to compare with&#39;)
+    look_parser = commands.add_parser(&#39;look&#39;, help=&#39;prepare existing shows for the critic&#39;)
+    look_parser.add_argument(&#39;directory&#39;, type=Path)
+    look_parser.add_argument(&#39;shows&#39;, nargs=&#39;+&#39;, metavar=&#39;SHOW&#39;)
+    finish_parser = commands.add_parser(&#39;finish&#39;, help=&#39;collect the designs that the critic approved&#39;)
+    finish_parser.add_argument(&#39;directory&#39;, type=Path)
+    args = parser.parse_args()
+
+    match args.command:
+        case &#39;make&#39;:
+            make(args.directory, args.first_seed, args.count, args.earlier)
+        case &#39;look&#39;:
+            if unknown := set(args.shows) - set(dict(load_shows())):
+                parser.error(f&#39;unknown shows: {&#34;, &#34;.join(sorted(unknown))}&#39;)
+            look(args.directory, args.shows)
+        case &#39;finish&#39;:
+            finish(args.directory)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.make"><code class="name flex">
+<span>def <span class="ident">make</span></span>(<span>directory: pathlib.Path,<br>first_seed: int,<br>count: int,<br>earlier: pathlib.Path | None = None)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def make(directory: Path, first_seed: int, count: int, earlier: Path | None = None):
+    &#34;&#34;&#34;
+    Makes designs from consecutive seeds, and keeps those without an obvious problem.
+
+    `earlier` is the approved.json of an earlier run. Its designs join this run with their reviews, so that new designs
+    are compared with them too.
+    &#34;&#34;&#34;
+    if (directory / &#39;designs.json&#39;).exists():
+        raise SystemExit(f&#39;{directory} already has designs, so pick another directory&#39;)
+    seeds = range(first_seed, first_seed + count)
+    approved = json.loads(earlier.read_text()) if earlier else []
+    old_designs = [Design.from_json(item[&#39;design&#39;]) for item in approved]
+    if taken := {design.name for design in old_designs} &amp; {random_design(seed).name for seed in seeds}:
+        raise SystemExit(f&#39;the earlier run used some of these seeds, so pick others: {&#34;, &#34;.join(sorted(taken))}&#39;)
+
+    directory.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor() as pool:
+        shows = list(pool.map(_study_show, [name for name, _ in load_shows()]))
+        old = list(pool.map(_study_design, old_designs))  # again, in case the library has changed
+        new = list(pool.map(_study_design, map(random_design, seeds)))
+
+    dropped = [
+        {&#39;name&#39;: design.name, &#39;problems&#39;: problems}
+        for design, pattern in new
+        if (problems := pattern.measurements.problems())
+    ]
+    kept = old + [(design, pattern) for design, pattern in new if not pattern.measurements.problems()]
+    for design, pattern in kept:
+        save_sheet(pattern, directory / f&#39;{design.name}.png&#39;)
+
+    if approved:
+        _write(directory / &#39;reviews.json&#39;, {item[&#39;design&#39;][&#39;name&#39;]: item[&#39;review&#39;] for item in approved})
+    _write(directory / &#39;designs.json&#39;, {&#39;kept&#39;: [_entry(*item, shows) for item in kept], &#39;dropped&#39;: dropped})
+    print(f&#39;{count - len(dropped)} of {count} new designs are ready for the critic in {directory}&#39;)</code></pre>
+</details>
+<div class="desc"><p>Makes designs from consecutive seeds, and keeps those without an obvious problem.</p>
+<p><code>earlier</code> is the approved.json of an earlier run. Its designs join this run with their reviews, so that new designs
+are compared with them too.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.save_sheet"><code class="name flex">
+<span>def <span class="ident">save_sheet</span></span>(<span>pattern: <a title="pyramidtriangles.patterns.workshop.Pattern" href="#pyramidtriangles.patterns.workshop.Pattern">Pattern</a>,<br>path: pathlib.Path)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def save_sheet(pattern: Pattern, path: Path):
+    &#34;&#34;&#34;
+    Saves pictures of a pattern for the critic.
+
+    The pictures in the top row are close together, to see how it moves. Those in the bottom row are far apart, to see
+    how it develops.
+    &#34;&#34;&#34;
+    cells, _ = panel()
+    rows = []
+    for spacing in SPACINGS:
+        samples = [round(i * spacing * SAMPLES_PER_SECOND) for i in range(COLUMNS)]
+        pictures = [
+            draw(
+                {cell: tuple(round(c * 255) for c in color) for cell, color in zip(cells, pattern.film[i], strict=True)}
+            )
+            for i in samples
+        ]
+        rows.append((spacing, pictures))
+
+    width, height = rows[0][1][0].size
+    sheet = Image.new(&#39;RGB&#39;, (width * COLUMNS, (height + LABEL_HEIGHT) * len(rows)))
+    canvas = ImageDraw.Draw(sheet)
+    for row, (spacing, pictures) in enumerate(rows):
+        top = row * (height + LABEL_HEIGHT)
+        for column, picture in enumerate(pictures):
+            canvas.text((column * width + 4, top + 2), f&#39;{pattern.name}  {column * spacing:.2f} s&#39;, fill=&#39;white&#39;)
+            sheet.paste(picture, (column * width, top + LABEL_HEIGHT))
+    sheet.save(path)</code></pre>
+</details>
+<div class="desc"><p>Saves pictures of a pattern for the critic.</p>
+<p>The pictures in the top row are close together, to see how it moves. Those in the bottom row are far apart, to see
+how it develops.</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.study"><code class="name flex">
+<span>def <span class="ident">study</span></span>(<span>name: str,<br>new_show: Callable[[<a title="pyramidtriangles.grid.pyramid.Pyramid" href="../grid/pyramid.html#pyramidtriangles.grid.pyramid.Pyramid">Pyramid</a>], <a title="pyramidtriangles.shows.Show" href="../shows/index.html#pyramidtriangles.shows.Show">Show</a>]) ‑> <a title="pyramidtriangles.patterns.workshop.Pattern" href="#pyramidtriangles.patterns.workshop.Pattern">Pattern</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def study(name: str, new_show: Callable[[Pyramid], Show]) -&gt; Pattern:
+    film = record(new_show)
+    return Pattern(name, film, measure(film), signature(film))</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="pyramidtriangles.patterns.workshop.Pattern"><code class="flex name class">
+<span>class <span class="ident">Pattern</span></span>
+<span>(</span><span>name: str,<br>film: Film,<br>measurements: <a title="pyramidtriangles.patterns.measure.Measurements" href="measure.html#pyramidtriangles.patterns.measure.Measurements">Measurements</a>,<br>signature: <a title="pyramidtriangles.patterns.measure.Signature" href="measure.html#pyramidtriangles.patterns.measure.Signature">Signature</a>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pattern(NamedTuple):
+    &#34;&#34;&#34;A design or an existing show, after it was measured.&#34;&#34;&#34;
+
+    name: str
+    film: Film
+    measurements: Measurements
+    signature: Signature</code></pre>
+</details>
+<div class="desc"><p>A design or an existing show, after it was measured.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.patterns.workshop.Pattern.film"><code class="name">var <span class="ident">film</span> : Film</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pattern(NamedTuple):
+    &#34;&#34;&#34;A design or an existing show, after it was measured.&#34;&#34;&#34;
+
+    name: str
+    film: Film
+    measurements: Measurements
+    signature: Signature</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 1</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.Pattern.measurements"><code class="name">var <span class="ident">measurements</span> : <a title="pyramidtriangles.patterns.measure.Measurements" href="measure.html#pyramidtriangles.patterns.measure.Measurements">Measurements</a></code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pattern(NamedTuple):
+    &#34;&#34;&#34;A design or an existing show, after it was measured.&#34;&#34;&#34;
+
+    name: str
+    film: Film
+    measurements: Measurements
+    signature: Signature</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 2</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.Pattern.name"><code class="name">var <span class="ident">name</span> : str</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pattern(NamedTuple):
+    &#34;&#34;&#34;A design or an existing show, after it was measured.&#34;&#34;&#34;
+
+    name: str
+    film: Film
+    measurements: Measurements
+    signature: Signature</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 0</p></div>
+</dd>
+<dt id="pyramidtriangles.patterns.workshop.Pattern.signature"><code class="name">var <span class="ident">signature</span> : <a title="pyramidtriangles.patterns.measure.Signature" href="measure.html#pyramidtriangles.patterns.measure.Signature">Signature</a></code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pattern(NamedTuple):
+    &#34;&#34;&#34;A design or an existing show, after it was measured.&#34;&#34;&#34;
+
+    name: str
+    film: Film
+    measurements: Measurements
+    signature: Signature</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 3</p></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles.patterns" href="index.html">pyramidtriangles.patterns</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.patterns.workshop.check_review" href="#pyramidtriangles.patterns.workshop.check_review">check_review</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.finish" href="#pyramidtriangles.patterns.workshop.finish">finish</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.look" href="#pyramidtriangles.patterns.workshop.look">look</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.main" href="#pyramidtriangles.patterns.workshop.main">main</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.make" href="#pyramidtriangles.patterns.workshop.make">make</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.save_sheet" href="#pyramidtriangles.patterns.workshop.save_sheet">save_sheet</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.study" href="#pyramidtriangles.patterns.workshop.study">study</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="pyramidtriangles.patterns.workshop.Pattern" href="#pyramidtriangles.patterns.workshop.Pattern">Pattern</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.patterns.workshop.Pattern.film" href="#pyramidtriangles.patterns.workshop.Pattern.film">film</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.Pattern.measurements" href="#pyramidtriangles.patterns.workshop.Pattern.measurements">measurements</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.Pattern.name" href="#pyramidtriangles.patterns.workshop.Pattern.name">name</a></code></li>
+<li><code><a title="pyramidtriangles.patterns.workshop.Pattern.signature" href="#pyramidtriangles.patterns.workshop.Pattern.signature">signature</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

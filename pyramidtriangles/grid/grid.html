@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.grid.grid API documentation</title>
+<meta name="description" content="">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.grid.grid</code></h1>
+</header>
+<section id="section-intro">
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="pyramidtriangles.grid.grid.Grid"><code class="flex name class">
+<span>class <span class="ident">Grid</span></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Grid(Mapping[Location, Cell]):
+    &#34;&#34;&#34;
+    Grid represents our triangular cells in a coordinate system.
+    It maps from a location, like Coordinate(x,y) to a mini-triangle Cell.
+
+    Grid is a super class and may be implemented by a single panel, or an entire side of the pyramid (a face).
+
+    As a mapping of locations to cells, here are some examples of how to use a grid.
+
+    # Get row count
+    grid.row_count == 11
+    # Get cell count
+    len(grid)
+
+    # Set all cells in the grid to a single color
+    grid.clear(HSV(.5,.5,.5))
+    # Or set all cells to zero
+    grid.clear()
+
+    # Select a cell by location
+    grid[Coordinate(4,3)] or grid.select(Coordinate(4,3))
+    grid[Position(0,5)] or grid.select(Position(0,5))
+
+    # Set a cell by location
+    grid.set(Coordinate(4,3), HSV(.5,.2,.5))
+    grid.set(Position(0,5), HSV(.5,.2,.5))
+
+    # Select multiple cells
+    grid.select([Coordinate(4,3), Position(0,5)])
+
+    # Set multiple cells
+    grid.set([Coordinate(4,3), Position(0,5)], HSV(.5,.2,.5))
+
+    # Flush the grid&#39;s color data to the underlying model
+    grid.go()
+    &#34;&#34;&#34;
+
+    geom: Geometry
+    model: Model
+
+    @property
+    def row_count(self) -&gt; int:
+        return self.geom.rows
+
+    @property
+    @abstractmethod
+    def cells(self) -&gt; list[Cell]:
+        raise NotImplementedError
+
+    @abstractmethod
+    def _cell(self, coordinate: Coordinate) -&gt; Cell | None:
+        raise NotImplementedError
+
+    def select(self, sel: Selector) -&gt; Iterable[Cell]:
+        &#34;&#34;&#34;
+        Select cells within the grid.
+
+        The selector `sel` may be a query (like `inset(1)`), a Coordinate,
+        a Position, or a list thereof.
+        &#34;&#34;&#34;
+        match sel:
+            case Coordinate() | Position():
+                # Shows often draw past the edge, so skip a location off the grid without the cost of an exception.
+                cell = self._find(sel)
+                return [] if cell is None else [cell]
+            case Cell():
+                return [sel]
+            case Iterable() if not isinstance(sel, str):
+                return chain.from_iterable([self.select(s) for s in sel])
+            case _ if callable(sel):
+                return list(sel(self))
+            case _:
+                raise TypeError(f&#39;invalid Cell selector {sel!r}&#39;)
+
+    def pixels(self, sel: Selector, direction: Direction = Direction.NATURAL) -&gt; Iterator[Pixel]:
+        &#34;&#34;&#34;
+        Yield the settable pixels of one or more cells.
+        &#34;&#34;&#34;
+
+        for cell in self.select(sel):
+            for addr in cell.pixel_addresses(direction):
+                yield Pixel(cell, addr, self.model)
+
+    def set(self, sel: Selector, color: DisplayColor):
+        self.model.fill((run for cell in self.select(sel) for run in self._runs(cell)), color)
+
+    @cached_property
+    def insets(self) -&gt; dict[int, list[Cell]]:
+        &#34;&#34;&#34;
+        The insets that the `inset` selector has found so far, by distance. A grid&#39;s cells never change.
+
+        An inset is a ring of cells in the shape of a triangle, `distance` cells in from the grid&#39;s edges. Distance 0 is
+        the outer edge itself.
+        &#34;&#34;&#34;
+        return {}
+
+    @cached_property
+    def _run_cache(self) -&gt; dict[Coordinate, tuple[Cell, list[Run]]]:
+        return {}
+
+    def _runs(self, cell: Cell) -&gt; list[Run]:
+        &#34;&#34;&#34;
+        The pixels that `set` changes for a cell, as runs of neighboring addresses.
+
+        They never change, so they are worked out once.
+        &#34;&#34;&#34;
+        cached_cell, runs = self._run_cache.get(cell.coordinate, (None, []))
+        # A cell from another grid can have the same coordinate, but other addresses.
+        if cached_cell is not cell:
+            # Join each pixel to the run before it if their addresses touch. A cell usually becomes one run on each
+            # panel that shows it, or two where the cell continues in the next universe.
+            runs = []
+            for pixel in self.pixels(cell):
+                if runs and runs[-1].end == pixel.address:
+                    runs[-1] = runs[-1]._replace(length=runs[-1].length + 1)
+                else:
+                    runs.append(Run(pixel.cell, pixel.address, 1))
+            self._run_cache[cell.coordinate] = (cell, runs)
+        return runs
+
+    def clear(self, color: DisplayColor = BLACK):
+        &#34;&#34;&#34;
+        Set every cell to one color, black by default.
+
+        Nothing is sent until `go()` or the end of the frame. Sending here would flash black before the show draws.
+        &#34;&#34;&#34;
+        self.set(self.cells, color)
+
+    def go(self):
+        &#34;&#34;&#34;
+        Flush the underlying model (render its current state).
+        &#34;&#34;&#34;
+        self.model.go()
+
+    def _normalize_location(self, loc: Location) -&gt; Coordinate:
+        if isinstance(loc, Coordinate):
+            return loc
+        if isinstance(loc, Position):
+            return Coordinate.from_pos(loc, self.geom)
+        raise TypeError(f&#39;invalid Grid location {loc!r}&#39;)
+
+    def _find(self, loc: Location) -&gt; Cell | None:
+        &#34;&#34;&#34;Returns the cell at a location, or None if it is off the grid.&#34;&#34;&#34;
+        coordinate = self._normalize_location(loc)
+        cell = self._cell(coordinate)
+        if cell is None and coordinate in self.geom:
+            # Imaginary cell, in the empty space between panels. Every row starts with a cell that points up at x == y,
+            # and then they alternate.
+            points_up = (coordinate.x - coordinate.y) % 2 == 0
+            orientation = Orientation.POINT_UP if points_up else Orientation.POINT_DOWN
+            return Cell(coordinate, orientation, [], self.geom, real=False)
+        return cell
+
+    def __getitem__(self, loc: Location) -&gt; Cell:
+        cell = self._find(loc)
+        if cell is None:
+            raise KeyError(f&#39;{loc} is not within {self.geom}&#39;)
+        return cell
+
+    def __contains__(self, loc: Location) -&gt; bool:
+        return self._find(loc) is not None
+
+    def __iter__(self):
+        return (cell.coordinate for cell in self.cells)
+
+    def __len__(self) -&gt; int:
+        return len(self.cells)
+
+    def __repr__(self):
+        return f&#39;&lt;{Grid.__name__} {self.row_count=} {self.model=}&gt;&#39;</code></pre>
+</details>
+<div class="desc"><p>Grid represents our triangular cells in a coordinate system.
+It maps from a location, like Coordinate(x,y) to a mini-triangle Cell.</p>
+<p>Grid is a super class and may be implemented by a single panel, or an entire side of the pyramid (a face).</p>
+<p>As a mapping of locations to cells, here are some examples of how to use a grid.</p>
+<h1 id="get-row-count">Get row count</h1>
+<p>grid.row_count == 11</p>
+<h1 id="get-cell-count">Get cell count</h1>
+<p>len(grid)</p>
+<h1 id="set-all-cells-in-the-grid-to-a-single-color">Set all cells in the grid to a single color</h1>
+<p>grid.clear(HSV(.5,.5,.5))</p>
+<h1 id="or-set-all-cells-to-zero">Or set all cells to zero</h1>
+<p>grid.clear()</p>
+<h1 id="select-a-cell-by-location">Select a cell by location</h1>
+<p>grid[Coordinate(4,3)] or grid.select(Coordinate(4,3))
+grid[Position(0,5)] or grid.select(Position(0,5))</p>
+<h1 id="set-a-cell-by-location">Set a cell by location</h1>
+<p>grid.set(Coordinate(4,3), HSV(.5,.2,.5))
+grid.set(Position(0,5), HSV(.5,.2,.5))</p>
+<h1 id="select-multiple-cells">Select multiple cells</h1>
+<p>grid.select([Coordinate(4,3), Position(0,5)])</p>
+<h1 id="set-multiple-cells">Set multiple cells</h1>
+<p>grid.set([Coordinate(4,3), Position(0,5)], HSV(.5,.2,.5))</p>
+<h1 id="flush-the-grids-color-data-to-the-underlying-model">Flush the grid's color data to the underlying model</h1>
+<p>grid.go()</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>collections.abc.Mapping</li>
+<li>collections.abc.Collection</li>
+<li>collections.abc.Sized</li>
+<li>collections.abc.Iterable</li>
+<li>collections.abc.Container</li>
+</ul>
+<h3>Subclasses</h3>
+<ul class="hlist">
+<li><a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a></li>
+<li><a title="pyramidtriangles.grid.pyramid.FaceReplicator" href="pyramid.html#pyramidtriangles.grid.pyramid.FaceReplicator">FaceReplicator</a></li>
+<li><a title="pyramidtriangles.grid.pyramid.PanelReplicator" href="pyramid.html#pyramidtriangles.grid.pyramid.PanelReplicator">PanelReplicator</a></li>
+</ul>
+<h3>Class variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.grid.Grid.geom"><code class="name">var <span class="ident">geom</span> : <a title="pyramidtriangles.grid.geom.Geometry" href="geom.html#pyramidtriangles.grid.geom.Geometry">Geometry</a></code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Grid.model"><code class="name">var <span class="ident">model</span> : <a title="pyramidtriangles.grid.model.Model" href="model.html#pyramidtriangles.grid.model.Model">Model</a></code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+</dl>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.grid.Grid.cells"><code class="name">prop <span class="ident">cells</span> : list[<a title="pyramidtriangles.grid.cell.Cell" href="cell.html#pyramidtriangles.grid.cell.Cell">Cell</a>]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+@abstractmethod
+def cells(self) -&gt; list[Cell]:
+    raise NotImplementedError</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Grid.insets"><code class="name">var <span class="ident">insets</span> : dict[int, list[<a title="pyramidtriangles.grid.cell.Cell" href="cell.html#pyramidtriangles.grid.cell.Cell">Cell</a>]]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@cached_property
+def insets(self) -&gt; dict[int, list[Cell]]:
+    &#34;&#34;&#34;
+    The insets that the `inset` selector has found so far, by distance. A grid&#39;s cells never change.
+
+    An inset is a ring of cells in the shape of a triangle, `distance` cells in from the grid&#39;s edges. Distance 0 is
+    the outer edge itself.
+    &#34;&#34;&#34;
+    return {}</code></pre>
+</details>
+<div class="desc"><p>The insets that the <code>inset</code> selector has found so far, by distance. A grid's cells never change.</p>
+<p>An inset is a ring of cells in the shape of a triangle, <code>distance</code> cells in from the grid's edges. Distance 0 is
+the outer edge itself.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Grid.row_count"><code class="name">prop <span class="ident">row_count</span> : int</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def row_count(self) -&gt; int:
+    return self.geom.rows</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.grid.grid.Grid.clear"><code class="name flex">
+<span>def <span class="ident">clear</span></span>(<span>self,<br>color: pyramidtriangles.color.DisplayColor = rgb=(0, 0, 0) hsv=(0.0, 0, 0))</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def clear(self, color: DisplayColor = BLACK):
+    &#34;&#34;&#34;
+    Set every cell to one color, black by default.
+
+    Nothing is sent until `go()` or the end of the frame. Sending here would flash black before the show draws.
+    &#34;&#34;&#34;
+    self.set(self.cells, color)</code></pre>
+</details>
+<div class="desc"><p>Set every cell to one color, black by default.</p>
+<p>Nothing is sent until <code>go()</code> or the end of the frame. Sending here would flash black before the show draws.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Grid.go"><code class="name flex">
+<span>def <span class="ident">go</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def go(self):
+    &#34;&#34;&#34;
+    Flush the underlying model (render its current state).
+    &#34;&#34;&#34;
+    self.model.go()</code></pre>
+</details>
+<div class="desc"><p>Flush the underlying model (render its current state).</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Grid.pixels"><code class="name flex">
+<span>def <span class="ident">pixels</span></span>(<span>self,<br>sel: Selector,<br>direction: <a title="pyramidtriangles.grid.cell.Direction" href="cell.html#pyramidtriangles.grid.cell.Direction">Direction</a> = 0) ‑> Iterator[<a title="pyramidtriangles.grid.grid.Pixel" href="#pyramidtriangles.grid.grid.Pixel">Pixel</a>]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def pixels(self, sel: Selector, direction: Direction = Direction.NATURAL) -&gt; Iterator[Pixel]:
+    &#34;&#34;&#34;
+    Yield the settable pixels of one or more cells.
+    &#34;&#34;&#34;
+
+    for cell in self.select(sel):
+        for addr in cell.pixel_addresses(direction):
+            yield Pixel(cell, addr, self.model)</code></pre>
+</details>
+<div class="desc"><p>Yield the settable pixels of one or more cells.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Grid.select"><code class="name flex">
+<span>def <span class="ident">select</span></span>(<span>self, sel: Selector) ‑> Iterable[<a title="pyramidtriangles.grid.cell.Cell" href="cell.html#pyramidtriangles.grid.cell.Cell">Cell</a>]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def select(self, sel: Selector) -&gt; Iterable[Cell]:
+    &#34;&#34;&#34;
+    Select cells within the grid.
+
+    The selector `sel` may be a query (like `inset(1)`), a Coordinate,
+    a Position, or a list thereof.
+    &#34;&#34;&#34;
+    match sel:
+        case Coordinate() | Position():
+            # Shows often draw past the edge, so skip a location off the grid without the cost of an exception.
+            cell = self._find(sel)
+            return [] if cell is None else [cell]
+        case Cell():
+            return [sel]
+        case Iterable() if not isinstance(sel, str):
+            return chain.from_iterable([self.select(s) for s in sel])
+        case _ if callable(sel):
+            return list(sel(self))
+        case _:
+            raise TypeError(f&#39;invalid Cell selector {sel!r}&#39;)</code></pre>
+</details>
+<div class="desc"><p>Select cells within the grid.</p>
+<p>The selector <code>sel</code> may be a query (like <code>inset(1)</code>), a Coordinate,
+a Position, or a list thereof.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Grid.set"><code class="name flex">
+<span>def <span class="ident">set</span></span>(<span>self, sel: Selector, color: pyramidtriangles.color.DisplayColor)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def set(self, sel: Selector, color: DisplayColor):
+    self.model.fill((run for cell in self.select(sel) for run in self._runs(cell)), color)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Pixel"><code class="flex name class">
+<span>class <span class="ident">Pixel</span></span>
+<span>(</span><span>cell: <a title="pyramidtriangles.grid.cell.Cell" href="cell.html#pyramidtriangles.grid.cell.Cell">Cell</a>,<br>address: <a title="pyramidtriangles.grid.geom.Address" href="geom.html#pyramidtriangles.grid.geom.Address">Address</a>,<br>model: <a title="pyramidtriangles.grid.model.Model" href="model.html#pyramidtriangles.grid.model.Model">Model</a>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pixel(NamedTuple):
+    &#34;&#34;&#34;
+    Pixel represents a pixel within a mini-triangle (Cell).
+
+    The color of a Pixel can be set directly with `pixel(HSV(.5,.5,.5))`.
+    However, most shows actually want to set the color of a cell. Pixels are diffused within cells,
+    so the effect of lighting individual pixels may not be visible.
+    &#34;&#34;&#34;
+
+    cell: Cell
+    address: Address
+    model: Model
+
+    def set(self, color: DisplayColor):
+        self.model.set(self.cell, self.address, color)
+
+    def __call__(self, color: DisplayColor):
+        self.set(color)</code></pre>
+</details>
+<div class="desc"><p>Pixel represents a pixel within a mini-triangle (Cell).</p>
+<p>The color of a Pixel can be set directly with <code>pixel(HSV(.5,.5,.5))</code>.
+However, most shows actually want to set the color of a cell. Pixels are diffused within cells,
+so the effect of lighting individual pixels may not be visible.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.grid.Pixel.address"><code class="name">var <span class="ident">address</span> : <a title="pyramidtriangles.grid.geom.Address" href="geom.html#pyramidtriangles.grid.geom.Address">Address</a></code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pixel(NamedTuple):
+    &#34;&#34;&#34;
+    Pixel represents a pixel within a mini-triangle (Cell).
+
+    The color of a Pixel can be set directly with `pixel(HSV(.5,.5,.5))`.
+    However, most shows actually want to set the color of a cell. Pixels are diffused within cells,
+    so the effect of lighting individual pixels may not be visible.
+    &#34;&#34;&#34;
+
+    cell: Cell
+    address: Address
+    model: Model
+
+    def set(self, color: DisplayColor):
+        self.model.set(self.cell, self.address, color)
+
+    def __call__(self, color: DisplayColor):
+        self.set(color)</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 1</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Pixel.cell"><code class="name">var <span class="ident">cell</span> : <a title="pyramidtriangles.grid.cell.Cell" href="cell.html#pyramidtriangles.grid.cell.Cell">Cell</a></code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pixel(NamedTuple):
+    &#34;&#34;&#34;
+    Pixel represents a pixel within a mini-triangle (Cell).
+
+    The color of a Pixel can be set directly with `pixel(HSV(.5,.5,.5))`.
+    However, most shows actually want to set the color of a cell. Pixels are diffused within cells,
+    so the effect of lighting individual pixels may not be visible.
+    &#34;&#34;&#34;
+
+    cell: Cell
+    address: Address
+    model: Model
+
+    def set(self, color: DisplayColor):
+        self.model.set(self.cell, self.address, color)
+
+    def __call__(self, color: DisplayColor):
+        self.set(color)</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 0</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.grid.Pixel.model"><code class="name">var <span class="ident">model</span> : <a title="pyramidtriangles.grid.model.Model" href="model.html#pyramidtriangles.grid.model.Model">Model</a></code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pixel(NamedTuple):
+    &#34;&#34;&#34;
+    Pixel represents a pixel within a mini-triangle (Cell).
+
+    The color of a Pixel can be set directly with `pixel(HSV(.5,.5,.5))`.
+    However, most shows actually want to set the color of a cell. Pixels are diffused within cells,
+    so the effect of lighting individual pixels may not be visible.
+    &#34;&#34;&#34;
+
+    cell: Cell
+    address: Address
+    model: Model
+
+    def set(self, color: DisplayColor):
+        self.model.set(self.cell, self.address, color)
+
+    def __call__(self, color: DisplayColor):
+        self.set(color)</code></pre>
+</details>
+<div class="desc"><p>Alias for field number 2</p></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.grid.grid.Pixel.set"><code class="name flex">
+<span>def <span class="ident">set</span></span>(<span>self, color: pyramidtriangles.color.DisplayColor)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def set(self, color: DisplayColor):
+    self.model.set(self.cell, self.address, color)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles.grid" href="index.html">pyramidtriangles.grid</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="pyramidtriangles.grid.grid.Grid" href="#pyramidtriangles.grid.grid.Grid">Grid</a></code></h4>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.grid.grid.Grid.cells" href="#pyramidtriangles.grid.grid.Grid.cells">cells</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.clear" href="#pyramidtriangles.grid.grid.Grid.clear">clear</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.geom" href="#pyramidtriangles.grid.grid.Grid.geom">geom</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.go" href="#pyramidtriangles.grid.grid.Grid.go">go</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.insets" href="#pyramidtriangles.grid.grid.Grid.insets">insets</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.model" href="#pyramidtriangles.grid.grid.Grid.model">model</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.pixels" href="#pyramidtriangles.grid.grid.Grid.pixels">pixels</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.row_count" href="#pyramidtriangles.grid.grid.Grid.row_count">row_count</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.select" href="#pyramidtriangles.grid.grid.Grid.select">select</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.set" href="#pyramidtriangles.grid.grid.Grid.set">set</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="pyramidtriangles.grid.grid.Pixel" href="#pyramidtriangles.grid.grid.Pixel">Pixel</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.grid.grid.Pixel.address" href="#pyramidtriangles.grid.grid.Pixel.address">address</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Pixel.cell" href="#pyramidtriangles.grid.grid.Pixel.cell">cell</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Pixel.model" href="#pyramidtriangles.grid.grid.Pixel.model">model</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Pixel.set" href="#pyramidtriangles.grid.grid.Pixel.set">set</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

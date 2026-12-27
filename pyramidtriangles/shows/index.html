@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.shows API documentation</title>
+<meta name="description" content="All shows are contained in this directory/package …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.shows</code></h1>
+</header>
+<section id="section-intro">
+<p>All shows are contained in this directory/package.</p>
+<p>All shows should inherit from Show (below), which automatically registers
+shows and provides some default functionality.</p>
+</section>
+<section>
+<h2 class="section-title" id="header-submodules">Sub-modules</h2>
+<dl>
+<dt><code class="name"><a title="pyramidtriangles.shows.CenterColors" href="CenterColors.html">pyramidtriangles.shows.CenterColors</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.Waves" href="Waves.html">pyramidtriangles.shows.Waves</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.circling" href="circling.html">pyramidtriangles.shows.circling</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.color_pulse" href="color_pulse.html">pyramidtriangles.shows.color_pulse</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.cosmati" href="cosmati.html">pyramidtriangles.shows.cosmati</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.cycle_hsv" href="cycle_hsv.html">pyramidtriangles.shows.cycle_hsv</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.ember_arms" href="ember_arms.html">pyramidtriangles.shows.ember_arms</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.folded_beams_of_light" href="folded_beams_of_light.html">pyramidtriangles.shows.folded_beams_of_light</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.fuck_your_burn" href="fuck_your_burn.html">pyramidtriangles.shows.fuck_your_burn</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.gears" href="gears.html">pyramidtriangles.shows.gears</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.hemp_leaf" href="hemp_leaf.html">pyramidtriangles.shows.hemp_leaf</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.impossible_triangle" href="impossible_triangle.html">pyramidtriangles.shows.impossible_triangle</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.index_debug" href="index_debug.html">pyramidtriangles.shows.index_debug</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.lantern_around_the_mosaic" href="lantern_around_the_mosaic.html">pyramidtriangles.shows.lantern_around_the_mosaic</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.left_to_right" href="left_to_right.html">pyramidtriangles.shows.left_to_right</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.left_to_right_and_back" href="left_to_right_and_back.html">pyramidtriangles.shows.left_to_right_and_back</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.light_around_the_cut_triangle" href="light_around_the_cut_triangle.html">pyramidtriangles.shows.light_around_the_cut_triangle</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.marching_hexes" href="marching_hexes.html">pyramidtriangles.shows.marching_hexes</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.movingpyramids" href="movingpyramids.html">pyramidtriangles.shows.movingpyramids</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.nasrid_birds" href="nasrid_birds.html">pyramidtriangles.shows.nasrid_birds</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.one_by_one" href="one_by_one.html">pyramidtriangles.shows.one_by_one</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.opening_flower" href="opening_flower.html">pyramidtriangles.shows.opening_flower</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.petals_in_turn" href="petals_in_turn.html">pyramidtriangles.shows.petals_in_turn</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.rain" href="rain.html">pyramidtriangles.shows.rain</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.random_cells" href="random_cells.html">pyramidtriangles.shows.random_cells</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.reversible_cubes" href="reversible_cubes.html">pyramidtriangles.shows.reversible_cubes</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.roar" href="roar.html">pyramidtriangles.shows.roar</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.scales" href="scales.html">pyramidtriangles.shows.scales</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.snake_of_stars" href="snake_of_stars.html">pyramidtriangles.shows.snake_of_stars</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.sparkles" href="sparkles.html">pyramidtriangles.shows.sparkles</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.stargate" href="stargate.html">pyramidtriangles.shows.stargate</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.strobe" href="strobe.html">pyramidtriangles.shows.strobe</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.swaying_columns" href="swaying_columns.html">pyramidtriangles.shows.swaying_columns</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.tendrils" href="tendrils.html">pyramidtriangles.shows.tendrils</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.tetractys" href="tetractys.html">pyramidtriangles.shows.tetractys</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.three_color_cascade" href="three_color_cascade.html">pyramidtriangles.shows.three_color_cascade</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.three_commas" href="three_commas.html">pyramidtriangles.shows.three_commas</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.top_down" href="top_down.html">pyramidtriangles.shows.top_down</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.tortoiseshell" href="tortoiseshell.html">pyramidtriangles.shows.tortoiseshell</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.triple_spiral" href="triple_spiral.html">pyramidtriangles.shows.triple_spiral</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.tumbling_mosaic_spiral" href="tumbling_mosaic_spiral.html">pyramidtriangles.shows.tumbling_mosaic_spiral</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.tunnel_of_triangles" href="tunnel_of_triangles.html">pyramidtriangles.shows.tunnel_of_triangles</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.turning_comma" href="turning_comma.html">pyramidtriangles.shows.turning_comma</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.two_hexes" href="two_hexes.html">pyramidtriangles.shows.two_hexes</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.up_down" href="up_down.html">pyramidtriangles.shows.up_down</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.warp" href="warp.html">pyramidtriangles.shows.warp</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.wheel_of_stars" href="wheel_of_stars.html">pyramidtriangles.shows.wheel_of_stars</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+<dt><code class="name"><a title="pyramidtriangles.shows.zaphod" href="zaphod.html">pyramidtriangles.shows.zaphod</a></code></dt>
+<dd>
+<div class="desc"></div>
+</dd>
+</dl>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="pyramidtriangles.shows.load_shows"><code class="name flex">
+<span>def <span class="ident">load_shows</span></span>(<span>) ‑> list[tuple[str, type[<a title="pyramidtriangles.shows.Show" href="#pyramidtriangles.shows.Show">Show</a>]]]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@cache
+def load_shows() -&gt; list[tuple[str, type[Show]]]:
+    &#34;&#34;&#34;Return a sorted list of (name, class) tuples of all Show subclasses.&#34;&#34;&#34;
+    for name in Path(__file__).parent.glob(&#39;[!_]*.py&#39;):
+        try:
+            importlib.import_module(f&#39;pyramidtriangles.shows.{name.stem}&#39;)
+        except ImportError as e:
+            logger.warning(f&#39;failed to import {name}: {e}&#39;)
+
+    return sorted([(cls.__name__, cast(type[Show], cls)) for cls in registry])</code></pre>
+</details>
+<div class="desc"><p>Return a sorted list of (name, class) tuples of all Show subclasses.</p></div>
+</dd>
+<dt id="pyramidtriangles.shows.random_shows"><code class="name flex">
+<span>def <span class="ident">random_shows</span></span>(<span>no_repeat: float = 0.3333333333333333) ‑> Iterator[tuple[str, type[<a title="pyramidtriangles.shows.Show" href="#pyramidtriangles.shows.Show">Show</a>]]]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def random_shows(no_repeat: float = 1 / 3) -&gt; Iterator[tuple[str, type[Show]]]:
+    &#34;&#34;&#34;
+    Returns an infinite sequence of randomized shows.
+
+    It remembers the last `no_repeat` proportion of items to avoid replaying
+    shows too soon. `no_repeat` defaults to 1/3 of the number of shows.
+
+    Shows marked `debug=True` are not included in the sequence.
+    &#34;&#34;&#34;
+    seq = load_shows()  # sequence of tuples of (name, class)
+    seen = []
+
+    while True:
+        (name, cls) = choice(seq)
+        if name not in seen and cls not in debug_registry:
+            seen.append(name)
+            if len(seen) &gt;= no_repeat * len(seq):
+                seen.pop(0)
+            yield name, cls</code></pre>
+</details>
+<div class="desc"><p>Returns an infinite sequence of randomized shows.</p>
+<p>It remembers the last <code>no_repeat</code> proportion of items to avoid replaying
+shows too soon. <code>no_repeat</code> defaults to 1/3 of the number of shows.</p>
+<p>Shows marked <code>debug=True</code> are not included in the sequence.</p></div>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="pyramidtriangles.shows.Show"><code class="flex name class">
+<span>class <span class="ident">Show</span></span>
+<span>(</span><span>pyramid: <a title="pyramidtriangles.grid.pyramid.Pyramid" href="../grid/pyramid.html#pyramidtriangles.grid.pyramid.Pyramid">Pyramid</a>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Show(ABC):
+    &#34;&#34;&#34;
+    Abstract base class for all shows.
+
+    By inheriting from Show (e.g. `class AwesomeShow(Show):` the show will be
+    found and listed as a runnable show.
+
+    Shows can be disabled with a flag: `class UnfinishedShow(Show, disable=True):`
+    Shows can be marked debug with a flag: `class IndexDebug(Show, debug=True):`
+    The flags can be combined.
+
+    Shows MUST implement `next_frame()`.
+    Shows MAY override `description()` to give context about what the show does.
+    &#34;&#34;&#34;
+
+    # This is using the relatively new __init_subclass__() which is executed for
+    # every subclass of Show before __init__(). Each subclass of Show gets added
+    # to the module-level registry list.
+    # This could have used Show.__subclasses__() to find all shows, but this
+    # approach makes it easy and clear to label shows disabled or debug.
+    @classmethod
+    def __init_subclass__(cls, disable=False, debug=False, **kwargs):
+        # https://blog.yuo.be/2018/08/16/__init_subclass__-a-simpler-way-to-implement-class-registries-in-python/
+        super().__init_subclass__(**kwargs)
+        if not disable:
+            registry.add(cls)
+        if debug:
+            debug_registry.add(cls)
+
+    @abstractmethod
+    def __init__(self, pyramid: Pyramid): ...
+
+    @property
+    def name(self) -&gt; str:
+        &#34;&#34;&#34;Returns the name of the show.&#34;&#34;&#34;
+        return type(self).__name__
+
+    @staticmethod
+    def description() -&gt; str:
+        &#34;&#34;&#34;
+        Returns a show&#39;s description when overridden, or empty string.
+        &#34;&#34;&#34;
+        return &#39;&#39;
+
+    @cached_property
+    def knobs(self) -&gt; Knobs:
+        &#34;&#34;&#34;
+        The show&#39;s knobs. Created when first used, so that a show doesn&#39;t need to call `super().__init__()`.
+        &#34;&#34;&#34;
+        return Knobs()
+
+    # next_frame returns a generator of floats, so the function should `yield` float values.
+    @abstractmethod
+    def next_frame(self) -&gt; Generator[float]:
+        &#34;&#34;&#34;
+        Draw the next step of the animation.  This is the main loop of the show.  Set some pixels and then &#39;yield&#39; a
+        number to indicate how long you&#39;d like to wait before drawing the next frame.  Delay numbers are in seconds.
+        &#34;&#34;&#34;
+        ...</code></pre>
+</details>
+<div class="desc"><p>Abstract base class for all shows.</p>
+<p>By inheriting from Show (e.g. <code>class AwesomeShow(Show):</code> the show will be
+found and listed as a runnable show.</p>
+<p>Shows can be disabled with a flag: <code>class UnfinishedShow(Show, disable=True):</code>
+Shows can be marked debug with a flag: <code>class IndexDebug(Show, debug=True):</code>
+The flags can be combined.</p>
+<p>Shows MUST implement <code>next_frame()</code>.
+Shows MAY override <code>description()</code> to give context about what the show does.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>abc.ABC</li>
+</ul>
+<h3>Subclasses</h3>
+<ul class="hlist">
+<li><a title="pyramidtriangles.shows.CenterColors.CenterColors" href="CenterColors.html#pyramidtriangles.shows.CenterColors.CenterColors">CenterColors</a></li>
+<li><a title="pyramidtriangles.shows.Waves.Waves" href="Waves.html#pyramidtriangles.shows.Waves.Waves">Waves</a></li>
+<li>pyramidtriangles.shows._motif.MotifShow</li>
+<li><a title="pyramidtriangles.shows.circling.Circling" href="circling.html#pyramidtriangles.shows.circling.Circling">Circling</a></li>
+<li><a title="pyramidtriangles.shows.color_pulse.ColorPulse" href="color_pulse.html#pyramidtriangles.shows.color_pulse.ColorPulse">ColorPulse</a></li>
+<li><a title="pyramidtriangles.shows.cycle_hsv.CycleHSV" href="cycle_hsv.html#pyramidtriangles.shows.cycle_hsv.CycleHSV">CycleHSV</a></li>
+<li><a title="pyramidtriangles.shows.fuck_your_burn.FuckYourBurn" href="fuck_your_burn.html#pyramidtriangles.shows.fuck_your_burn.FuckYourBurn">FuckYourBurn</a></li>
+<li><a title="pyramidtriangles.shows.gears.Gears" href="gears.html#pyramidtriangles.shows.gears.Gears">Gears</a></li>
+<li><a title="pyramidtriangles.shows.index_debug.IndexDebug" href="index_debug.html#pyramidtriangles.shows.index_debug.IndexDebug">IndexDebug</a></li>
+<li><a title="pyramidtriangles.shows.left_to_right.LeftToRight" href="left_to_right.html#pyramidtriangles.shows.left_to_right.LeftToRight">LeftToRight</a></li>
+<li><a title="pyramidtriangles.shows.left_to_right_and_back.LeftToRightAndBack" href="left_to_right_and_back.html#pyramidtriangles.shows.left_to_right_and_back.LeftToRightAndBack">LeftToRightAndBack</a></li>
+<li><a title="pyramidtriangles.shows.marching_hexes.MarchingHexes" href="marching_hexes.html#pyramidtriangles.shows.marching_hexes.MarchingHexes">MarchingHexes</a></li>
+<li><a title="pyramidtriangles.shows.movingpyramids.MovingPyramids" href="movingpyramids.html#pyramidtriangles.shows.movingpyramids.MovingPyramids">MovingPyramids</a></li>
+<li><a title="pyramidtriangles.shows.one_by_one.OneByOne" href="one_by_one.html#pyramidtriangles.shows.one_by_one.OneByOne">OneByOne</a></li>
+<li><a title="pyramidtriangles.shows.rain.Rain" href="rain.html#pyramidtriangles.shows.rain.Rain">Rain</a></li>
+<li><a title="pyramidtriangles.shows.random_cells.Random" href="random_cells.html#pyramidtriangles.shows.random_cells.Random">Random</a></li>
+<li><a title="pyramidtriangles.shows.roar.Roar" href="roar.html#pyramidtriangles.shows.roar.Roar">Roar</a></li>
+<li><a title="pyramidtriangles.shows.sparkles.Sparkles" href="sparkles.html#pyramidtriangles.shows.sparkles.Sparkles">Sparkles</a></li>
+<li><a title="pyramidtriangles.shows.stargate.Stargate" href="stargate.html#pyramidtriangles.shows.stargate.Stargate">Stargate</a></li>
+<li><a title="pyramidtriangles.shows.strobe.Strobe" href="strobe.html#pyramidtriangles.shows.strobe.Strobe">Strobe</a></li>
+<li><a title="pyramidtriangles.shows.tendrils.Tendrils" href="tendrils.html#pyramidtriangles.shows.tendrils.Tendrils">Tendrils</a></li>
+<li><a title="pyramidtriangles.shows.top_down.TopDown" href="top_down.html#pyramidtriangles.shows.top_down.TopDown">TopDown</a></li>
+<li><a title="pyramidtriangles.shows.two_hexes.TwoHexes" href="two_hexes.html#pyramidtriangles.shows.two_hexes.TwoHexes">TwoHexes</a></li>
+<li><a title="pyramidtriangles.shows.up_down.UpDown" href="up_down.html#pyramidtriangles.shows.up_down.UpDown">UpDown</a></li>
+<li><a title="pyramidtriangles.shows.warp.Warp" href="warp.html#pyramidtriangles.shows.warp.Warp">Warp</a></li>
+<li><a title="pyramidtriangles.shows.zaphod.Zaphod" href="zaphod.html#pyramidtriangles.shows.zaphod.Zaphod">Zaphod</a></li>
+</ul>
+<h3>Static methods</h3>
+<dl>
+<dt id="pyramidtriangles.shows.Show.description"><code class="name flex">
+<span>def <span class="ident">description</span></span>(<span>) ‑> str</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@staticmethod
+def description() -&gt; str:
+    &#34;&#34;&#34;
+    Returns a show&#39;s description when overridden, or empty string.
+    &#34;&#34;&#34;
+    return &#39;&#39;</code></pre>
+</details>
+<div class="desc"><p>Returns a show's description when overridden, or empty string.</p></div>
+</dd>
+</dl>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.shows.Show.knobs"><code class="name">var <span class="ident">knobs</span> : <a title="pyramidtriangles.knobs.Knobs" href="../knobs.html#pyramidtriangles.knobs.Knobs">Knobs</a></code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@cached_property
+def knobs(self) -&gt; Knobs:
+    &#34;&#34;&#34;
+    The show&#39;s knobs. Created when first used, so that a show doesn&#39;t need to call `super().__init__()`.
+    &#34;&#34;&#34;
+    return Knobs()</code></pre>
+</details>
+<div class="desc"><p>The show's knobs. Created when first used, so that a show doesn't need to call <code>super().__init__()</code>.</p></div>
+</dd>
+<dt id="pyramidtriangles.shows.Show.name"><code class="name">prop <span class="ident">name</span> : str</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def name(self) -&gt; str:
+    &#34;&#34;&#34;Returns the name of the show.&#34;&#34;&#34;
+    return type(self).__name__</code></pre>
+</details>
+<div class="desc"><p>Returns the name of the show.</p></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.shows.Show.next_frame"><code class="name flex">
+<span>def <span class="ident">next_frame</span></span>(<span>self) ‑> Generator[float]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@abstractmethod
+def next_frame(self) -&gt; Generator[float]:
+    &#34;&#34;&#34;
+    Draw the next step of the animation.  This is the main loop of the show.  Set some pixels and then &#39;yield&#39; a
+    number to indicate how long you&#39;d like to wait before drawing the next frame.  Delay numbers are in seconds.
+    &#34;&#34;&#34;
+    ...</code></pre>
+</details>
+<div class="desc"><p>Draw the next step of the animation.
+This is the main loop of the show.
+Set some pixels and then 'yield' a
+number to indicate how long you'd like to wait before drawing the next frame.
+Delay numbers are in seconds.</p></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles" href="../index.html">pyramidtriangles</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-submodules">Sub-modules</a></h3>
+<ul>
+<li><code><a title="pyramidtriangles.shows.CenterColors" href="CenterColors.html">pyramidtriangles.shows.CenterColors</a></code></li>
+<li><code><a title="pyramidtriangles.shows.Waves" href="Waves.html">pyramidtriangles.shows.Waves</a></code></li>
+<li><code><a title="pyramidtriangles.shows.circling" href="circling.html">pyramidtriangles.shows.circling</a></code></li>
+<li><code><a title="pyramidtriangles.shows.color_pulse" href="color_pulse.html">pyramidtriangles.shows.color_pulse</a></code></li>
+<li><code><a title="pyramidtriangles.shows.cosmati" href="cosmati.html">pyramidtriangles.shows.cosmati</a></code></li>
+<li><code><a title="pyramidtriangles.shows.cycle_hsv" href="cycle_hsv.html">pyramidtriangles.shows.cycle_hsv</a></code></li>
+<li><code><a title="pyramidtriangles.shows.ember_arms" href="ember_arms.html">pyramidtriangles.shows.ember_arms</a></code></li>
+<li><code><a title="pyramidtriangles.shows.folded_beams_of_light" href="folded_beams_of_light.html">pyramidtriangles.shows.folded_beams_of_light</a></code></li>
+<li><code><a title="pyramidtriangles.shows.fuck_your_burn" href="fuck_your_burn.html">pyramidtriangles.shows.fuck_your_burn</a></code></li>
+<li><code><a title="pyramidtriangles.shows.gears" href="gears.html">pyramidtriangles.shows.gears</a></code></li>
+<li><code><a title="pyramidtriangles.shows.hemp_leaf" href="hemp_leaf.html">pyramidtriangles.shows.hemp_leaf</a></code></li>
+<li><code><a title="pyramidtriangles.shows.impossible_triangle" href="impossible_triangle.html">pyramidtriangles.shows.impossible_triangle</a></code></li>
+<li><code><a title="pyramidtriangles.shows.index_debug" href="index_debug.html">pyramidtriangles.shows.index_debug</a></code></li>
+<li><code><a title="pyramidtriangles.shows.lantern_around_the_mosaic" href="lantern_around_the_mosaic.html">pyramidtriangles.shows.lantern_around_the_mosaic</a></code></li>
+<li><code><a title="pyramidtriangles.shows.left_to_right" href="left_to_right.html">pyramidtriangles.shows.left_to_right</a></code></li>
+<li><code><a title="pyramidtriangles.shows.left_to_right_and_back" href="left_to_right_and_back.html">pyramidtriangles.shows.left_to_right_and_back</a></code></li>
+<li><code><a title="pyramidtriangles.shows.light_around_the_cut_triangle" href="light_around_the_cut_triangle.html">pyramidtriangles.shows.light_around_the_cut_triangle</a></code></li>
+<li><code><a title="pyramidtriangles.shows.marching_hexes" href="marching_hexes.html">pyramidtriangles.shows.marching_hexes</a></code></li>
+<li><code><a title="pyramidtriangles.shows.movingpyramids" href="movingpyramids.html">pyramidtriangles.shows.movingpyramids</a></code></li>
+<li><code><a title="pyramidtriangles.shows.nasrid_birds" href="nasrid_birds.html">pyramidtriangles.shows.nasrid_birds</a></code></li>
+<li><code><a title="pyramidtriangles.shows.one_by_one" href="one_by_one.html">pyramidtriangles.shows.one_by_one</a></code></li>
+<li><code><a title="pyramidtriangles.shows.opening_flower" href="opening_flower.html">pyramidtriangles.shows.opening_flower</a></code></li>
+<li><code><a title="pyramidtriangles.shows.petals_in_turn" href="petals_in_turn.html">pyramidtriangles.shows.petals_in_turn</a></code></li>
+<li><code><a title="pyramidtriangles.shows.rain" href="rain.html">pyramidtriangles.shows.rain</a></code></li>
+<li><code><a title="pyramidtriangles.shows.random_cells" href="random_cells.html">pyramidtriangles.shows.random_cells</a></code></li>
+<li><code><a title="pyramidtriangles.shows.reversible_cubes" href="reversible_cubes.html">pyramidtriangles.shows.reversible_cubes</a></code></li>
+<li><code><a title="pyramidtriangles.shows.roar" href="roar.html">pyramidtriangles.shows.roar</a></code></li>
+<li><code><a title="pyramidtriangles.shows.scales" href="scales.html">pyramidtriangles.shows.scales</a></code></li>
+<li><code><a title="pyramidtriangles.shows.snake_of_stars" href="snake_of_stars.html">pyramidtriangles.shows.snake_of_stars</a></code></li>
+<li><code><a title="pyramidtriangles.shows.sparkles" href="sparkles.html">pyramidtriangles.shows.sparkles</a></code></li>
+<li><code><a title="pyramidtriangles.shows.stargate" href="stargate.html">pyramidtriangles.shows.stargate</a></code></li>
+<li><code><a title="pyramidtriangles.shows.strobe" href="strobe.html">pyramidtriangles.shows.strobe</a></code></li>
+<li><code><a title="pyramidtriangles.shows.swaying_columns" href="swaying_columns.html">pyramidtriangles.shows.swaying_columns</a></code></li>
+<li><code><a title="pyramidtriangles.shows.tendrils" href="tendrils.html">pyramidtriangles.shows.tendrils</a></code></li>
+<li><code><a title="pyramidtriangles.shows.tetractys" href="tetractys.html">pyramidtriangles.shows.tetractys</a></code></li>
+<li><code><a title="pyramidtriangles.shows.three_color_cascade" href="three_color_cascade.html">pyramidtriangles.shows.three_color_cascade</a></code></li>
+<li><code><a title="pyramidtriangles.shows.three_commas" href="three_commas.html">pyramidtriangles.shows.three_commas</a></code></li>
+<li><code><a title="pyramidtriangles.shows.top_down" href="top_down.html">pyramidtriangles.shows.top_down</a></code></li>
+<li><code><a title="pyramidtriangles.shows.tortoiseshell" href="tortoiseshell.html">pyramidtriangles.shows.tortoiseshell</a></code></li>
+<li><code><a title="pyramidtriangles.shows.triple_spiral" href="triple_spiral.html">pyramidtriangles.shows.triple_spiral</a></code></li>
+<li><code><a title="pyramidtriangles.shows.tumbling_mosaic_spiral" href="tumbling_mosaic_spiral.html">pyramidtriangles.shows.tumbling_mosaic_spiral</a></code></li>
+<li><code><a title="pyramidtriangles.shows.tunnel_of_triangles" href="tunnel_of_triangles.html">pyramidtriangles.shows.tunnel_of_triangles</a></code></li>
+<li><code><a title="pyramidtriangles.shows.turning_comma" href="turning_comma.html">pyramidtriangles.shows.turning_comma</a></code></li>
+<li><code><a title="pyramidtriangles.shows.two_hexes" href="two_hexes.html">pyramidtriangles.shows.two_hexes</a></code></li>
+<li><code><a title="pyramidtriangles.shows.up_down" href="up_down.html">pyramidtriangles.shows.up_down</a></code></li>
+<li><code><a title="pyramidtriangles.shows.warp" href="warp.html">pyramidtriangles.shows.warp</a></code></li>
+<li><code><a title="pyramidtriangles.shows.wheel_of_stars" href="wheel_of_stars.html">pyramidtriangles.shows.wheel_of_stars</a></code></li>
+<li><code><a title="pyramidtriangles.shows.zaphod" href="zaphod.html">pyramidtriangles.shows.zaphod</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="pyramidtriangles.shows.load_shows" href="#pyramidtriangles.shows.load_shows">load_shows</a></code></li>
+<li><code><a title="pyramidtriangles.shows.random_shows" href="#pyramidtriangles.shows.random_shows">random_shows</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="pyramidtriangles.shows.Show" href="#pyramidtriangles.shows.Show">Show</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.shows.Show.description" href="#pyramidtriangles.shows.Show.description">description</a></code></li>
+<li><code><a title="pyramidtriangles.shows.Show.knobs" href="#pyramidtriangles.shows.Show.knobs">knobs</a></code></li>
+<li><code><a title="pyramidtriangles.shows.Show.name" href="#pyramidtriangles.shows.Show.name">name</a></code></li>
+<li><code><a title="pyramidtriangles.shows.Show.next_frame" href="#pyramidtriangles.shows.Show.next_frame">next_frame</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

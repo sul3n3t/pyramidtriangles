@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.dudek.triangle API documentation</title>
+<meta name="description" content="">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.dudek.triangle</code></h1>
+</header>
+<section id="section-intro">
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="pyramidtriangles.dudek.triangle.all_center_corners"><code class="name flex">
+<span>def <span class="ident">all_center_corners</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def all_center_corners():
+    return [center_corner(strip) for strip in range(NUM_BIG_TRI)]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.all_centers"><code class="name flex">
+<span>def <span class="ident">all_centers</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def all_centers():
+    return [center(strip) for strip in range(NUM_BIG_TRI)]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.all_corners"><code class="name flex">
+<span>def <span class="ident">all_corners</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def all_corners():
+    &#34;&#34;&#34;Return the corners of all triangles&#34;&#34;&#34;
+    return get_all_func(corners)</code></pre>
+</details>
+<div class="desc"><p>Return the corners of all triangles</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.all_left_corners"><code class="name flex">
+<span>def <span class="ident">all_left_corners</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def all_left_corners():
+    return [left_corner(strip) for strip in range(NUM_BIG_TRI)]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.center"><code class="name flex">
+<span>def <span class="ident">center</span></span>(<span>strip=0) ‑> <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def center(strip=0) -&gt; Coordinate:
+    &#34;&#34;&#34;Return a Triangle&#39;s center coordinate. Handles point-down triangles too&#34;&#34;&#34;
+    coeff = 0.4 if point_up(get_big_coord(strip)) else 0.6
+    return get_base(strip).adjust(x=TRI_GEN - 1, y=int(coeff * TRI_GEN))</code></pre>
+</details>
+<div class="desc"><p>Return a Triangle's center coordinate. Handles point-down triangles too</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.center_corner"><code class="name flex">
+<span>def <span class="ident">center_corner</span></span>(<span>strip=0)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def center_corner(strip=0):
+    return corners(strip)[1]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.corners"><code class="name flex">
+<span>def <span class="ident">corners</span></span>(<span>strip=0) ‑> list[<a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def corners(strip=0) -&gt; list[Coordinate]:
+    &#34;&#34;&#34;Return the 3 corner coordinates of a Triangle&#34;&#34;&#34;
+    pad = TRI_GEN - 1
+    base = get_base(strip)
+    if point_up(get_big_coord(strip)):
+        return [base, base.adjust(pad, pad), base.adjust(pad + pad, 0)]  # L,C,R
+    return [base.adjust(0, pad), base.adjust(pad, 0), base.adjust(pad + pad, pad)]  # L,C,R</code></pre>
+</details>
+<div class="desc"><p>Return the 3 corner coordinates of a Triangle</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.get_all_func"><code class="name flex">
+<span>def <span class="ident">get_all_func</span></span>(<span>get_func)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_all_func(get_func):
+    &#34;&#34;&#34;
+    Iterator over all Triangles
+    Function must return a list of coordinates
+    &#34;&#34;&#34;
+    return [coord for tri in range(NUM_BIG_TRI) for coord in get_func(tri)]</code></pre>
+</details>
+<div class="desc"><p>Iterator over all Triangles
+Function must return a list of coordinates</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.get_base"><code class="name flex">
+<span>def <span class="ident">get_base</span></span>(<span>strip) ‑> <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_base(strip) -&gt; Coordinate:
+    (big_x, big_y) = get_big_coord(strip)
+    return Coordinate(big_x * TRI_GEN, big_y * TRI_GEN)</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.get_big_coord"><code class="name flex">
+<span>def <span class="ident">get_big_coord</span></span>(<span>strip)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_big_coord(strip):
+    return BIG_COORD[strip]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.get_ring"><code class="name flex">
+<span>def <span class="ident">get_ring</span></span>(<span>center_coord: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>,<br>size: int) ‑> list[<a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_ring(center_coord: Coordinate, size: int) -&gt; list[Coordinate]:
+    &#34;&#34;&#34;Return a list of coordinates that make up a centered ring&#34;&#34;&#34;
+    size = 1 + (2 * size)  # For hex shape
+
+    t = tri_in_direction(center_coord, 4, size)
+    results = []
+    for i in range(6):
+        for _ in range(size):
+            results.append(t)
+            t = tri_nextdoor(t, i)
+    return results</code></pre>
+</details>
+<div class="desc"><p>Return a list of coordinates that make up a centered ring</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.inset_triangles"><code class="name flex">
+<span>def <span class="ident">inset_triangles</span></span>(<span>start: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>,<br>num_triangles: int = 12) ‑> list[list[<a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>]]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def inset_triangles(start: Coordinate, num_triangles: int = TRI_GEN) -&gt; list[list[Coordinate]]:
+    &#34;&#34;&#34;
+    Return a list of lists of coordinates,
+    A list of inset triangles with the largest first
+    with each triangle offset by &#39;direction&#39;
+    Triangle&#39;s left corner will be the &#39;start&#39; pixel
+    &#34;&#34;&#34;
+    left_corn = start
+
+    cells = []
+    for size in range(num_triangles, 0, -2):
+        cells.append(tri_shape(left_corn, size))
+        left_corn = tri_in_direction(left_corn, 0, 2)
+
+    return cells</code></pre>
+</details>
+<div class="desc"><p>Return a list of lists of coordinates,
+A list of inset triangles with the largest first
+with each triangle offset by 'direction'
+Triangle's left corner will be the 'start' pixel</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.left_corner"><code class="name flex">
+<span>def <span class="ident">left_corner</span></span>(<span>strip=0)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def left_corner(strip=0):
+    return corners(strip)[0]</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.min_max_column"><code class="name flex">
+<span>def <span class="ident">min_max_column</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def min_max_column():
+    &#34;&#34;&#34;Return the (minimum, maximum) column (x) values&#34;&#34;&#34;
+    big_xs = [big_x for (big_x, big_y) in BIG_COORD]
+    min_x, max_x = min(big_xs), max(big_xs)
+
+    return min_x * TRI_GEN, (max_x + 2) * TRI_GEN</code></pre>
+</details>
+<div class="desc"><p>Return the (minimum, maximum) column (x) values</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.min_max_row"><code class="name flex">
+<span>def <span class="ident">min_max_row</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def min_max_row():
+    &#34;&#34;&#34;Return the (minimum, maximum) row (y) values&#34;&#34;&#34;
+    big_ys = [big_y for (big_x, big_y) in BIG_COORD]
+    min_y, max_y = min(big_ys), max(big_ys)
+
+    return min_y * TRI_GEN, (max_y * TRI_GEN) + (TRI_GEN - 1)</code></pre>
+</details>
+<div class="desc"><p>Return the (minimum, maximum) row (y) values</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.near_neighbor"><code class="name flex">
+<span>def <span class="ident">near_neighbor</span></span>(<span>coord: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>,<br>center_coord: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>) ‑> <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def near_neighbor(coord: Coordinate, center_coord: Coordinate) -&gt; Coordinate:
+    &#34;&#34;&#34;Return the neighbor of coord that is closest to center&#34;&#34;&#34;
+    return sorted(neighbors(coord), key=lambda cell: distance(cell, center_coord))[0]</code></pre>
+</details>
+<div class="desc"><p>Return the neighbor of coord that is closest to center</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.neighbors"><code class="name flex">
+<span>def <span class="ident">neighbors</span></span>(<span>coord: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>) ‑> list[<a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def neighbors(coord: Coordinate) -&gt; list[Coordinate]:
+    &#34;&#34;&#34;Return a list of the three tris neighboring a given coordinate&#34;&#34;&#34;
+    (x, y) = coord
+
+    if (x + y) % 2 == 0:  # Even
+        _neighbors = [(1, 0), (0, -1), (-1, 0)]  # Point up
+    else:
+        _neighbors = [(1, 0), (0, 1), (-1, 0)]  # Point down
+
+    return [coord.adjust(dx, dy) for (dx, dy) in _neighbors]</code></pre>
+</details>
+<div class="desc"><p>Return a list of the three tris neighboring a given coordinate</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.nested_triangles"><code class="name flex">
+<span>def <span class="ident">nested_triangles</span></span>(<span>start: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>) ‑> list[list[<a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>]]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def nested_triangles(start: Coordinate) -&gt; list[list[Coordinate]]:
+    &#34;&#34;&#34;
+    Return a list of lists of coordinates,
+    A list of concentric triangles with the largest first
+    with each triangle centered in the middle
+    Triangle&#39;s left corner will be the &#39;start&#39; pixel
+    &#34;&#34;&#34;
+    left_corn = start
+    direction = 1 if point_up(start) else 5
+
+    cells = []
+    for size in range(TRI_GEN, 0, -3):
+        cells.append(tri_shape(left_corn, size))
+        left_corn = tri_in_direction(tri_in_direction(left_corn, direction, 2), 0, 2)
+
+    return cells</code></pre>
+</details>
+<div class="desc"><p>Return a list of lists of coordinates,
+A list of concentric triangles with the largest first
+with each triangle centered in the middle
+Triangle's left corner will be the 'start' pixel</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.point_up"><code class="name flex">
+<span>def <span class="ident">point_up</span></span>(<span>coord)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def point_up(coord):
+    (x, y) = coord
+    return (x + y) % 2 == 0</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.tri_in_direction"><code class="name flex">
+<span>def <span class="ident">tri_in_direction</span></span>(<span>coord: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>,<br>direction: int,<br>distance: int = 1) ‑> <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def tri_in_direction(coord: Coordinate, direction: int, distance: int = 1) -&gt; Coordinate:
+    r&#34;&#34;&#34;
+    Return the coordinates of the tri in a direction from a given tri.
+    Direction is indicated by an integer
+    There are 6 directions along hexagonal axes
+
+     2  /\  1
+     3 |  | 0
+     4  \/  5
+
+    &#34;&#34;&#34;
+    for _ in range(distance):
+        coord = tri_nextdoor(coord, direction)
+    return coord</code></pre>
+</details>
+<div class="desc"><p>Return the coordinates of the tri in a direction from a given tri.
+Direction is indicated by an integer
+There are 6 directions along hexagonal axes</p>
+<p>2
+/\
+1
+3 |
+| 0
+4
+\/
+5</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.tri_in_line"><code class="name flex">
+<span>def <span class="ident">tri_in_line</span></span>(<span>coord: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>,<br>direction: int,<br>distance: int = 0) ‑> list[<a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def tri_in_line(coord: Coordinate, direction: int, distance: int = 0) -&gt; list[Coordinate]:
+    &#34;&#34;&#34;
+    Return the coord and all pixels in the direction
+    along the distance
+    &#34;&#34;&#34;
+    cells = [coord]
+    for _ in range(distance):
+        coord = tri_nextdoor(coord, direction)
+        cells.append(coord)
+    return cells</code></pre>
+</details>
+<div class="desc"><p>Return the coord and all pixels in the direction
+along the distance</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.tri_nextdoor"><code class="name flex">
+<span>def <span class="ident">tri_nextdoor</span></span>(<span>coord: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>,<br>direction: int) ‑> <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a></span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def tri_nextdoor(coord: Coordinate, direction: int) -&gt; Coordinate:
+    &#34;&#34;&#34;
+    Return the coordinates of the adjacent tri in the given direction
+    Even (point up) and odd (point down) tri behave different
+    Coordinates determined from a lookup table
+    &#34;&#34;&#34;
+    _evens = [(1, 0), (1, 0), (-1, 0), (-1, 0), (0, -1), (0, -1)]
+    _odds = [(1, 0), (0, 1), (0, 1), (-1, 0), (-1, 0), (1, 0)]
+
+    (x, y) = coord
+
+    if (x + y) % 2 == 0:  # Even
+        (dx, dy) = _evens[direction % 6]
+    else:
+        (dx, dy) = _odds[direction % 6]
+
+    return coord.adjust(dx, dy)</code></pre>
+</details>
+<div class="desc"><p>Return the coordinates of the adjacent tri in the given direction
+Even (point up) and odd (point down) tri behave different
+Coordinates determined from a lookup table</p></div>
+</dd>
+<dt id="pyramidtriangles.dudek.triangle.tri_shape"><code class="name flex">
+<span>def <span class="ident">tri_shape</span></span>(<span>start: <a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>,<br>size: int) ‑> list[<a title="pyramidtriangles.grid.geom.Coordinate" href="../grid/geom.html#pyramidtriangles.grid.geom.Coordinate">Coordinate</a>]</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def tri_shape(start: Coordinate, size: int) -&gt; list[Coordinate]:
+    &#34;&#34;&#34;
+    Return a list of coordinates that make up a triangle
+    Triangle&#39;s left corner will be the &#39;start&#39; pixel
+    start&#39;s location will determine whether triangle points up or down
+    Update: rewritten so cells go around in a loop
+    &#34;&#34;&#34;
+    size = 2 * (size - 1)
+    x = 1 if point_up(start) else 0
+
+    return (
+        tri_in_line(start, x, size)
+        + tri_in_line(tri_in_direction(start, x, size), x + 4, size)
+        + tri_in_line(tri_in_direction(start, x - 1, size), x + 2, size)
+    )</code></pre>
+</details>
+<div class="desc"><p>Return a list of coordinates that make up a triangle
+Triangle's left corner will be the 'start' pixel
+start's location will determine whether triangle points up or down
+Update: rewritten so cells go around in a loop</p></div>
+</dd>
+</dl>
+</section>
+<section>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles.dudek" href="index.html">pyramidtriangles.dudek</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.dudek.triangle.all_center_corners" href="#pyramidtriangles.dudek.triangle.all_center_corners">all_center_corners</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.all_centers" href="#pyramidtriangles.dudek.triangle.all_centers">all_centers</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.all_corners" href="#pyramidtriangles.dudek.triangle.all_corners">all_corners</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.all_left_corners" href="#pyramidtriangles.dudek.triangle.all_left_corners">all_left_corners</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.center" href="#pyramidtriangles.dudek.triangle.center">center</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.center_corner" href="#pyramidtriangles.dudek.triangle.center_corner">center_corner</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.corners" href="#pyramidtriangles.dudek.triangle.corners">corners</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.get_all_func" href="#pyramidtriangles.dudek.triangle.get_all_func">get_all_func</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.get_base" href="#pyramidtriangles.dudek.triangle.get_base">get_base</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.get_big_coord" href="#pyramidtriangles.dudek.triangle.get_big_coord">get_big_coord</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.get_ring" href="#pyramidtriangles.dudek.triangle.get_ring">get_ring</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.inset_triangles" href="#pyramidtriangles.dudek.triangle.inset_triangles">inset_triangles</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.left_corner" href="#pyramidtriangles.dudek.triangle.left_corner">left_corner</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.min_max_column" href="#pyramidtriangles.dudek.triangle.min_max_column">min_max_column</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.min_max_row" href="#pyramidtriangles.dudek.triangle.min_max_row">min_max_row</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.near_neighbor" href="#pyramidtriangles.dudek.triangle.near_neighbor">near_neighbor</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.neighbors" href="#pyramidtriangles.dudek.triangle.neighbors">neighbors</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.nested_triangles" href="#pyramidtriangles.dudek.triangle.nested_triangles">nested_triangles</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.point_up" href="#pyramidtriangles.dudek.triangle.point_up">point_up</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.tri_in_direction" href="#pyramidtriangles.dudek.triangle.tri_in_direction">tri_in_direction</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.tri_in_line" href="#pyramidtriangles.dudek.triangle.tri_in_line">tri_in_line</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.tri_nextdoor" href="#pyramidtriangles.dudek.triangle.tri_nextdoor">tri_nextdoor</a></code></li>
+<li><code><a title="pyramidtriangles.dudek.triangle.tri_shape" href="#pyramidtriangles.dudek.triangle.tri_shape">tri_shape</a></code></li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>

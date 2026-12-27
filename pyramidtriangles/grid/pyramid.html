@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="generator" content="pdoc3 0.11.6">
+<title>pyramidtriangles.grid.pyramid API documentation</title>
+<meta name="description" content="Pyramid represents the whole pyramid …">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/sanitize.min.css" integrity="sha512-y1dtMcuvtTMJc1yPgEqF0ZjQbhnc/bFhyvIyVNb9Zk5mIGtqVaAB1Ttl28su8AvFMOY0EwRbAe+HCLqj6W7/KA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/13.0.0/typography.min.css" integrity="sha512-Y1DYSb995BAfxobCkKepB1BqJJTPrOp3zPL74AWFugHHmmdcvO+C48WLrUOlhGMc0QG7AE3f7gmvvcrmX2fDoA==" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:1.5em;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:2em 0 .50em 0}h3{font-size:1.4em;margin:1.6em 0 .7em 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .2s ease-in-out}a:visited{color:#503}a:hover{color:#b62}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900;font-weight:bold}pre code{font-size:.8em;line-height:1.4em;padding:1em;display:block}code{background:#f3f3f3;font-family:"DejaVu Sans Mono",monospace;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source > summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible;min-width:max-content}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em 1em;margin:1em 0}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul ul{padding-left:1em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => {
+hljs.configure({languages: ['bash', 'css', 'diff', 'graphql', 'ini', 'javascript', 'json', 'plaintext', 'python', 'python-repl', 'rust', 'shell', 'sql', 'typescript', 'xml', 'yaml']});
+hljs.highlightAll();
+/* Collapse source docstrings */
+setTimeout(() => {
+[...document.querySelectorAll('.hljs.language-python > .hljs-string')]
+.filter(el => el.innerHTML.length > 200 && ['"""', "'''"].includes(el.innerHTML.substring(0, 3)))
+.forEach(el => {
+let d = document.createElement('details');
+d.classList.add('hljs-string');
+d.innerHTML = '<summary>"""</summary>' + el.innerHTML.substring(3);
+el.replaceWith(d);
+});
+}, 100);
+})</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>pyramidtriangles.grid.pyramid</code></h1>
+</header>
+<section id="section-intro">
+<p>Pyramid represents the whole pyramid.</p>
+<p>Each show is given the pyramid in its constructor. From there, the show selects
+what "grid" of cells it wants to operate on.</p>
+<h1 id="one-panel-which-is-repeated-on-every-other-panel">One panel, which is repeated on every other panel</h1>
+<p>grid = pyramid.panel</p>
+<h1 id="a-side-of-the-pyramid-which-is-mirrored-on-the-other-side">A side of the pyramid, which is mirrored on the other side</h1>
+<p>grid = pyramid.face</p>
+<h1 id="the-actual-first-face-with-nothing-copied">The actual first face, with nothing copied</h1>
+<p>grid = pyramid.faces[0]</p>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.FaceMirror"><code class="flex name class">
+<span>class <span class="ident">FaceMirror</span></span>
+<span>(</span><span>faces: Iterable[<a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a>])</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class FaceMirror(FaceReplicator):
+    &#34;&#34;&#34;
+    Flips the x-coordinate and pixel enumeration direction on all mirror faces.
+
+    This is used in Pyramid and isn&#39;t expected to be used elsewhere.
+    &#34;&#34;&#34;
+
+    def pixels(self, sel: Selector, direction: Direction = Direction.NATURAL) -&gt; Iterator[Pixel]:
+        for cell in self.primary.select(sel):
+            yield from self.primary.pixels(cell, direction)
+
+            mirror_coord = Coordinate(self.geom.width - cell.x - 1, cell.y)
+            for face in self.replicas:
+                yield from face.pixels(mirror_coord, direction.invert())</code></pre>
+</details>
+<div class="desc"><p>Flips the x-coordinate and pixel enumeration direction on all mirror faces.</p>
+<p>This is used in Pyramid and isn't expected to be used elsewhere.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li><a title="pyramidtriangles.grid.pyramid.FaceReplicator" href="#pyramidtriangles.grid.pyramid.FaceReplicator">FaceReplicator</a></li>
+<li><a title="pyramidtriangles.grid.grid.Grid" href="grid.html#pyramidtriangles.grid.grid.Grid">Grid</a></li>
+<li>collections.abc.Mapping</li>
+<li>collections.abc.Collection</li>
+<li>collections.abc.Sized</li>
+<li>collections.abc.Iterable</li>
+<li>collections.abc.Container</li>
+</ul>
+<h3>Inherited members</h3>
+<ul class="hlist">
+<li><code><b><a title="pyramidtriangles.grid.pyramid.FaceReplicator" href="#pyramidtriangles.grid.pyramid.FaceReplicator">FaceReplicator</a></b></code>:
+<ul class="hlist">
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.clear" href="grid.html#pyramidtriangles.grid.grid.Grid.clear">clear</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.go" href="grid.html#pyramidtriangles.grid.grid.Grid.go">go</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.insets" href="grid.html#pyramidtriangles.grid.grid.Grid.insets">insets</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.pixels" href="grid.html#pyramidtriangles.grid.grid.Grid.pixels">pixels</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.primary" href="#pyramidtriangles.grid.pyramid.FaceReplicator.primary">primary</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.replicas" href="#pyramidtriangles.grid.pyramid.FaceReplicator.replicas">replicas</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.select" href="grid.html#pyramidtriangles.grid.grid.Grid.select">select</a></code></li>
+</ul>
+</li>
+<li><code><b><a title="pyramidtriangles.grid.grid.Grid" href="grid.html#pyramidtriangles.grid.grid.Grid">Grid</a></b></code>:
+<ul class="hlist">
+<li><code><a title="pyramidtriangles.grid.grid.Grid.geom" href="grid.html#pyramidtriangles.grid.grid.Grid.geom">geom</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.model" href="grid.html#pyramidtriangles.grid.grid.Grid.model">model</a></code></li>
+</ul>
+</li>
+</ul>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.FaceReplicator"><code class="flex name class">
+<span>class <span class="ident">FaceReplicator</span></span>
+<span>(</span><span>faces: Iterable[<a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a>])</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class FaceReplicator(Grid):
+    &#34;&#34;&#34;
+    Treats any number of identically-sized faces as one.
+
+    This is used in Pyramid and isn&#39;t expected to be used elsewhere.
+    &#34;&#34;&#34;
+
+    primary: Face
+    replicas: list[Face]
+
+    def __init__(self, faces: Iterable[Face]):
+        face_list = list(faces)
+
+        if len({face.geom.rows for face in face_list}) != 1:
+            raise ValueError(&#39;each replicated Face must have the same geometry&#39;)
+
+        self.primary = face_list[0]
+        self.replicas = face_list[1:]
+
+    @property
+    def geom(self):
+        return self.primary.geom
+
+    @property
+    def model(self) -&gt; Model:
+        return self.primary.model
+
+    @property
+    def cells(self) -&gt; list[Cell]:
+        return self.primary.cells
+
+    def _cell(self, coordinate: Coordinate) -&gt; Cell | None:
+        return self.primary._cell(coordinate)</code></pre>
+</details>
+<div class="desc"><p>Treats any number of identically-sized faces as one.</p>
+<p>This is used in Pyramid and isn't expected to be used elsewhere.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li><a title="pyramidtriangles.grid.grid.Grid" href="grid.html#pyramidtriangles.grid.grid.Grid">Grid</a></li>
+<li>collections.abc.Mapping</li>
+<li>collections.abc.Collection</li>
+<li>collections.abc.Sized</li>
+<li>collections.abc.Iterable</li>
+<li>collections.abc.Container</li>
+</ul>
+<h3>Subclasses</h3>
+<ul class="hlist">
+<li><a title="pyramidtriangles.grid.pyramid.FaceMirror" href="#pyramidtriangles.grid.pyramid.FaceMirror">FaceMirror</a></li>
+</ul>
+<h3>Class variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.FaceReplicator.primary"><code class="name">var <span class="ident">primary</span> : <a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a></code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.FaceReplicator.replicas"><code class="name">var <span class="ident">replicas</span> : list[<a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a>]</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+</dl>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.FaceReplicator.cells"><code class="name">prop <span class="ident">cells</span> : list[<a title="pyramidtriangles.grid.cell.Cell" href="cell.html#pyramidtriangles.grid.cell.Cell">Cell</a>]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def cells(self) -&gt; list[Cell]:
+    return self.primary.cells</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+<h3>Inherited members</h3>
+<ul class="hlist">
+<li><code><b><a title="pyramidtriangles.grid.grid.Grid" href="grid.html#pyramidtriangles.grid.grid.Grid">Grid</a></b></code>:
+<ul class="hlist">
+<li><code><a title="pyramidtriangles.grid.grid.Grid.clear" href="grid.html#pyramidtriangles.grid.grid.Grid.clear">clear</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.geom" href="grid.html#pyramidtriangles.grid.grid.Grid.geom">geom</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.go" href="grid.html#pyramidtriangles.grid.grid.Grid.go">go</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.insets" href="grid.html#pyramidtriangles.grid.grid.Grid.insets">insets</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.model" href="grid.html#pyramidtriangles.grid.grid.Grid.model">model</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.pixels" href="grid.html#pyramidtriangles.grid.grid.Grid.pixels">pixels</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.select" href="grid.html#pyramidtriangles.grid.grid.Grid.select">select</a></code></li>
+</ul>
+</li>
+</ul>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.PanelReplicator"><code class="flex name class">
+<span>class <span class="ident">PanelReplicator</span></span>
+<span>(</span><span>faces: Iterable[<a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a>])</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class PanelReplicator(Grid):
+    &#34;&#34;&#34;
+    Exposes a single panel as a grid, and replicates pixels on every panel of every face.
+
+    The picture turns with the panel, so it is upside down on a panel that points down.
+
+    This is used in Pyramid and isn&#39;t expected to be used elsewhere.
+    &#34;&#34;&#34;
+
+    faces: list[Face]
+
+    def __init__(self, faces: Iterable[Face]):
+        self.faces = list(faces)
+        if not self.faces:
+            raise ValueError(&#39;no faces provided to PanelReplicator&#39;)
+
+        # Coordinates on this panel are also its coordinates on the face, which makes it a simple one to copy from.
+        exemplar_panel = min(self.faces[0].panels, key=lambda panel: panel.corner)
+        if exemplar_panel.corner != Coordinate(0, 0):
+            raise ValueError(&#39;The first face must have a panel whose corner is &lt;0, 0&gt;&#39;)
+
+        self.model = self.faces[0].model
+        self.geom = exemplar_panel.geom
+
+        # The cells of the face can&#39;t be used here, because their rows and edges are those of the whole face.
+        self._cells = {cell.coordinate: cell for cell in exemplar_panel.cells(self.geom)}
+
+    @property
+    def cells(self) -&gt; list[Cell]:
+        return list(self._cells.values())
+
+    def _cell(self, coordinate: Coordinate) -&gt; Cell | None:
+        return self._cells.get(coordinate)
+
+    def pixels(self, sel: Selector, direction: Direction = Direction.NATURAL) -&gt; Iterator[Pixel]:
+        for cell in self.select(sel):
+            coord = cell.coordinate
+
+            for face in self.faces:
+                for panel in face.panels:
+                    # left to right on the picture is right to left on a panel that is upside down
+                    points_up = panel.orientation is Orientation.POINT_UP
+                    panel_direction = direction if points_up else direction.invert()
+                    yield from face.pixels(panel.on_face(coord), panel_direction)</code></pre>
+</details>
+<div class="desc"><p>Exposes a single panel as a grid, and replicates pixels on every panel of every face.</p>
+<p>The picture turns with the panel, so it is upside down on a panel that points down.</p>
+<p>This is used in Pyramid and isn't expected to be used elsewhere.</p></div>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li><a title="pyramidtriangles.grid.grid.Grid" href="grid.html#pyramidtriangles.grid.grid.Grid">Grid</a></li>
+<li>collections.abc.Mapping</li>
+<li>collections.abc.Collection</li>
+<li>collections.abc.Sized</li>
+<li>collections.abc.Iterable</li>
+<li>collections.abc.Container</li>
+</ul>
+<h3>Class variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.PanelReplicator.faces"><code class="name">var <span class="ident">faces</span> : list[<a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a>]</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+</dl>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.PanelReplicator.cells"><code class="name">prop <span class="ident">cells</span> : list[<a title="pyramidtriangles.grid.cell.Cell" href="cell.html#pyramidtriangles.grid.cell.Cell">Cell</a>]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def cells(self) -&gt; list[Cell]:
+    return list(self._cells.values())</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+<h3>Inherited members</h3>
+<ul class="hlist">
+<li><code><b><a title="pyramidtriangles.grid.grid.Grid" href="grid.html#pyramidtriangles.grid.grid.Grid">Grid</a></b></code>:
+<ul class="hlist">
+<li><code><a title="pyramidtriangles.grid.grid.Grid.clear" href="grid.html#pyramidtriangles.grid.grid.Grid.clear">clear</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.geom" href="grid.html#pyramidtriangles.grid.grid.Grid.geom">geom</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.go" href="grid.html#pyramidtriangles.grid.grid.Grid.go">go</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.insets" href="grid.html#pyramidtriangles.grid.grid.Grid.insets">insets</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.model" href="grid.html#pyramidtriangles.grid.grid.Grid.model">model</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.pixels" href="grid.html#pyramidtriangles.grid.grid.Grid.pixels">pixels</a></code></li>
+<li><code><a title="pyramidtriangles.grid.grid.Grid.select" href="grid.html#pyramidtriangles.grid.grid.Grid.select">select</a></code></li>
+</ul>
+</li>
+</ul>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid"><code class="flex name class">
+<span>class <span class="ident">Pyramid</span></span>
+<span>(</span><span>faces: Iterable[<a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a>])</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class Pyramid:
+    &#34;&#34;&#34;
+    Pyramid represents the whole pyramid. The top of this file shows how to choose a grid from it.
+    &#34;&#34;&#34;
+
+    faces: list[Face]
+
+    # synthesized grids
+    panel: Grid
+    face: Grid
+
+    @classmethod
+    def build_single(cls, model: Model, start: Address = Address(Universe(1, 1), 4)) -&gt; Pyramid:
+        &#34;&#34;&#34;Builds Pyramid with a single, repeated panel.&#34;&#34;&#34;
+        face = Face.build(model, [[0]], start)
+        return cls([face])
+
+    @classmethod
+    def build(cls, model: Model, start: Address = Address(Universe(1, 1), 4)) -&gt; Pyramid:
+        &#34;&#34;&#34;Builds Pyramid for the art car.&#34;&#34;&#34;
+        left_face = Face.build(model, FULL_FACE_SPEC, start)
+        right_face = Face.build(model, FULL_FACE_SPEC, left_face.next_address)
+        back_face = Face.build(model, [[0]], right_face.next_address)
+
+        return cls([left_face, right_face, back_face])
+
+    def __init__(self, faces: Iterable[Face]):
+        # faces: [left, right, back] on art car
+
+        self.faces = list(faces)
+
+        # Special case for using one mirrored panel, not on the art car.
+        if len(self.faces) == 1:
+            self.panel = PanelReplicator(self.faces)
+            self.face = self.faces[0]
+            return
+
+        if len(self.faces) != 3:
+            raise ValueError(&#34;don&#39;t you know a Pyramid has three sides&#34;)
+
+        self.panel = PanelReplicator(self.faces)
+        self.face = FaceMirror(self.faces[:2])
+
+    @property
+    def _model(self) -&gt; Model:
+        # there should only really be one model
+        return self.faces[0].model
+
+    @property
+    def cells(self) -&gt; list[Cell]:
+        cells = []
+        for face in self.faces:
+            cells.extend(face.cells)
+        return cells
+
+    @property
+    def brightness(self) -&gt; float:
+        &#34;&#34;&#34;
+        Getter for current brightness scale [0,1].
+        &#34;&#34;&#34;
+        return self._model.brightness
+
+    @brightness.setter
+    def brightness(self, value: float):
+        &#34;&#34;&#34;
+        Setter for current brightness scale [0,1].
+        &#34;&#34;&#34;
+        if value &lt; 0.0:
+            self._model.brightness = 0.0
+        elif value &gt; 1.0:
+            self._model.brightness = 1.0
+        else:
+            self._model.brightness = value
+
+    def go(self):
+        self._model.go()
+
+    def clear(self, color: DisplayColor = BLACK):
+        &#34;&#34;&#34;Set every cell of every face to one color, black by default, and send it.&#34;&#34;&#34;
+        for face in self.faces:
+            face.clear(color)
+        self.go()</code></pre>
+</details>
+<div class="desc"><p>Pyramid represents the whole pyramid. The top of this file shows how to choose a grid from it.</p></div>
+<h3>Class variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.face"><code class="name">var <span class="ident">face</span> : <a title="pyramidtriangles.grid.grid.Grid" href="grid.html#pyramidtriangles.grid.grid.Grid">Grid</a></code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.faces"><code class="name">var <span class="ident">faces</span> : list[<a title="pyramidtriangles.grid.face.Face" href="face.html#pyramidtriangles.grid.face.Face">Face</a>]</code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.panel"><code class="name">var <span class="ident">panel</span> : <a title="pyramidtriangles.grid.grid.Grid" href="grid.html#pyramidtriangles.grid.grid.Grid">Grid</a></code></dt>
+<dd>
+<div class="desc"><p>The type of the None singleton.</p></div>
+</dd>
+</dl>
+<h3>Static methods</h3>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.build"><code class="name flex">
+<span>def <span class="ident">build</span></span>(<span>model: <a title="pyramidtriangles.grid.model.Model" href="model.html#pyramidtriangles.grid.model.Model">Model</a>,<br>start: <a title="pyramidtriangles.grid.geom.Address" href="geom.html#pyramidtriangles.grid.geom.Address">Address</a> = Address(universe=Universe(base=1, id=1), offset=4)) ‑> <a title="pyramidtriangles.grid.pyramid.Pyramid" href="#pyramidtriangles.grid.pyramid.Pyramid">Pyramid</a></span>
+</code></dt>
+<dd>
+<div class="desc"><p>Builds Pyramid for the art car.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.build_single"><code class="name flex">
+<span>def <span class="ident">build_single</span></span>(<span>model: <a title="pyramidtriangles.grid.model.Model" href="model.html#pyramidtriangles.grid.model.Model">Model</a>,<br>start: <a title="pyramidtriangles.grid.geom.Address" href="geom.html#pyramidtriangles.grid.geom.Address">Address</a> = Address(universe=Universe(base=1, id=1), offset=4)) ‑> <a title="pyramidtriangles.grid.pyramid.Pyramid" href="#pyramidtriangles.grid.pyramid.Pyramid">Pyramid</a></span>
+</code></dt>
+<dd>
+<div class="desc"><p>Builds Pyramid with a single, repeated panel.</p></div>
+</dd>
+</dl>
+<h3>Instance variables</h3>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.brightness"><code class="name">prop <span class="ident">brightness</span> : float</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def brightness(self) -&gt; float:
+    &#34;&#34;&#34;
+    Getter for current brightness scale [0,1].
+    &#34;&#34;&#34;
+    return self._model.brightness</code></pre>
+</details>
+<div class="desc"><p>Getter for current brightness scale [0,1].</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.cells"><code class="name">prop <span class="ident">cells</span> : list[<a title="pyramidtriangles.grid.cell.Cell" href="cell.html#pyramidtriangles.grid.cell.Cell">Cell</a>]</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">@property
+def cells(self) -&gt; list[Cell]:
+    cells = []
+    for face in self.faces:
+        cells.extend(face.cells)
+    return cells</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.clear"><code class="name flex">
+<span>def <span class="ident">clear</span></span>(<span>self,<br>color: pyramidtriangles.color.DisplayColor = rgb=(0, 0, 0) hsv=(0.0, 0, 0))</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def clear(self, color: DisplayColor = BLACK):
+    &#34;&#34;&#34;Set every cell of every face to one color, black by default, and send it.&#34;&#34;&#34;
+    for face in self.faces:
+        face.clear(color)
+    self.go()</code></pre>
+</details>
+<div class="desc"><p>Set every cell of every face to one color, black by default, and send it.</p></div>
+</dd>
+<dt id="pyramidtriangles.grid.pyramid.Pyramid.go"><code class="name flex">
+<span>def <span class="ident">go</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def go(self):
+    self._model.go()</code></pre>
+</details>
+<div class="desc"></div>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<div class="toc">
+<ul>
+<li><a href="#one-panel-which-is-repeated-on-every-other-panel">One panel, which is repeated on every other panel</a></li>
+<li><a href="#a-side-of-the-pyramid-which-is-mirrored-on-the-other-side">A side of the pyramid, which is mirrored on the other side</a></li>
+<li><a href="#the-actual-first-face-with-nothing-copied">The actual first face, with nothing copied</a></li>
+</ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="pyramidtriangles.grid" href="index.html">pyramidtriangles.grid</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="pyramidtriangles.grid.pyramid.FaceMirror" href="#pyramidtriangles.grid.pyramid.FaceMirror">FaceMirror</a></code></h4>
+</li>
+<li>
+<h4><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator" href="#pyramidtriangles.grid.pyramid.FaceReplicator">FaceReplicator</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.cells" href="#pyramidtriangles.grid.pyramid.FaceReplicator.cells">cells</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.primary" href="#pyramidtriangles.grid.pyramid.FaceReplicator.primary">primary</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.FaceReplicator.replicas" href="#pyramidtriangles.grid.pyramid.FaceReplicator.replicas">replicas</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="pyramidtriangles.grid.pyramid.PanelReplicator" href="#pyramidtriangles.grid.pyramid.PanelReplicator">PanelReplicator</a></code></h4>
+<ul class="">
+<li><code><a title="pyramidtriangles.grid.pyramid.PanelReplicator.cells" href="#pyramidtriangles.grid.pyramid.PanelReplicator.cells">cells</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.PanelReplicator.faces" href="#pyramidtriangles.grid.pyramid.PanelReplicator.faces">faces</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="pyramidtriangles.grid.pyramid.Pyramid" href="#pyramidtriangles.grid.pyramid.Pyramid">Pyramid</a></code></h4>
+<ul class="two-column">
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.brightness" href="#pyramidtriangles.grid.pyramid.Pyramid.brightness">brightness</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.build" href="#pyramidtriangles.grid.pyramid.Pyramid.build">build</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.build_single" href="#pyramidtriangles.grid.pyramid.Pyramid.build_single">build_single</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.cells" href="#pyramidtriangles.grid.pyramid.Pyramid.cells">cells</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.clear" href="#pyramidtriangles.grid.pyramid.Pyramid.clear">clear</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.face" href="#pyramidtriangles.grid.pyramid.Pyramid.face">face</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.faces" href="#pyramidtriangles.grid.pyramid.Pyramid.faces">faces</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.go" href="#pyramidtriangles.grid.pyramid.Pyramid.go">go</a></code></li>
+<li><code><a title="pyramidtriangles.grid.pyramid.Pyramid.panel" href="#pyramidtriangles.grid.pyramid.Pyramid.panel">panel</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+</body>
+</html>
