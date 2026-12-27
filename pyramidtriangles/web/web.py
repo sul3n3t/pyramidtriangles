@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass, replace
 from pathlib import Path
 from queue import Empty, Queue
+from threading import Lock
 
 import cherrypy
 import orjson
@@ -394,15 +395,18 @@ class LatestStatus:
     def __init__(self, queue: Queue[Status]):
         self.queue = queue
         self.status: Status | None = None
+        # Each request has its own thread. If two took updates at once, the older one could be kept last.
+        self.lock = Lock()
 
     def latest(self) -> Status | None:
-        while True:
-            try:
-                self.status = self.queue.get_nowait()
-            except Empty:
-                break
+        with self.lock:
+            while True:
+                try:
+                    self.status = self.queue.get_nowait()
+                except Empty:
+                    break
+            status = self.status
 
-        status = self.status
         if status is None:
             return None
         elapsed = int(time.perf_counter() - status.show_start_time)
