@@ -1,0 +1,150 @@
+"""Checks the parts that patterns are made of, and the tools around the critic."""
+
+import json
+from functools import partial
+from itertools import product
+
+import numpy as np
+import pytest
+
+from pyramidtriangles.grid import Pyramid
+from pyramidtriangles.model.null import NullModel
+from pyramidtriangles.patterns import workshop
+from pyramidtriangles.patterns.design import Design, DesignShow, random_design
+from pyramidtriangles.patterns.measure import distance, measure, record, signature
+from pyramidtriangles.patterns.movements import FROM_MIDDLE, MOVEMENTS, Options
+from pyramidtriangles.patterns.palettes import TONES
+from pyramidtriangles.patterns.shapes import BACKGROUND, SHAPES, divide
+from pyramidtriangles.shows import load_shows
+from pyramidtriangles.shows._motif import spots
+from pyramidtriangles.shows.random_cells import Random
+from pyramidtriangles.shows.strobe import Strobe
+from pyramidtriangles.shows.top_down import TopDown
+
+SEEDS = range(20)
+PICKED_BY_JUSTIN = [
+    'Cosmati',
+    'HempLeaf',
+    'ImpossibleTriangle',
+    'NasridBirds',
+    'ReversibleCubes',
+    'Scales',
+    'Tetractys',
+    'ThreeCommas',
+    'Tortoiseshell',
+    'TripleSpiral',
+]
+GOOD_SCORES = dict.fromkeys(workshop.SCORES, workshop.LOWEST_AVERAGE)
+
+
+@pytest.fixture(scope='module')
+def panel_spots():
+    return spots(Pyramid.build_single(NullModel()).panel)
+
+
+@pytest.mark.parametrize('shape', SHAPES)
+def test_shapes_use_colors_of_the_palette(shape, panel_spots):
+    tones = {part.tone for part in divide(SHAPES[shape], panel_spots)}
+    assert tones <= {BACKGROUND, *range(TONES)}
+    assert tones != {BACKGROUND}
+
+
+@pytest.mark.parametrize('movement', MOVEMENTS)
+def test_movements_stay_between_dark_and_lit(movement, panel_spots):
+    parts = divide(SHAPES['hexagons'], panel_spots)
+    times = [n / 4 for n in range(80)]
+    options = [
+        Options(direction, turn, size)
+        for direction, turn, size in product((0, FROM_MIDDLE), (-1, 1), (0.6, 1.6))  # smallest and largest
+    ]
+    levels = [MOVEMENTS[movement](part, time, choice) for choice in options for time in times for part in parts]
+    assert min(levels) >= 0
+    assert max(levels) <= 1
+    assert max(levels) - min(levels) > 1 / 2
+
+
+@pytest.mark.parametrize('seed', SEEDS)
+def test_design_survives_json(seed):
+    design = random_design(seed)
+    assert design == random_design(seed)
+    assert Design.from_json(json.loads(json.dumps(design.to_json()))) == design
+
+
+def test_designs_are_not_shows():
+    assert 'DesignShow' not in dict(load_shows())
+
+
+@pytest.mark.parametrize('name', PICKED_BY_JUSTIN)
+def test_limits_allow_good_shows(name):
+    assert measure(record(dict(load_shows())[name])).problems() == []
+
+
+@pytest.mark.parametrize(('show_cls', 'problem'), [(Strobe, 'flicker'), (TopDown, 'speed'), (Random, 'brightness')])
+def test_limits_catch_bad_shows(show_cls, problem):
+    assert any(found.startswith(problem) for found in measure(record(show_cls)).problems())
+
+
+def signature_of(design: Design):
+    return signature(record(partial(DesignShow, design=design)))
+
+
+def test_distance_finds_variations_of_one_idea():
+    design = random_design(4)._replace(shape='hexagons', movement='slither')
+    first = signature_of(design)
+    assert distance(first, first) == pytest.approx(0)
+
+    turned = design._replace(options=design.options._replace(direction=(design.options.direction + 1) % 3))
+    assert distance(first, signature_of(turned)) < workshop.NEARLY_THE_SAME
+
+    other = design._replace(shape='rings', movement='whirl')
+    assert distance(first, signature_of(other)) > workshop.NEARLY_THE_SAME
+
+
+def test_distance_of_a_still_pattern_is_a_number():
+    still = signature(np.full((60, 121, 3), 0.5))
+    assert 0 <= distance(still, still) <= 1
+
+
+def write_run(directory, designs, reviews):
+    kept = [{'design': design.to_json()} for design in designs]
+    (directory / 'designs.json').write_text(json.dumps({'kept': kept, 'dropped': []}))
+    (directory / 'reviews.json').write_text(json.dumps(reviews))
+
+
+def review(approved=True, **changes):
+    return {'scores': GOOD_SCORES, 'approved': approved, 'title': 'Title', 'comment': 'Comment'} | changes
+
+
+def test_finish_collects_approved_designs(tmp_path):
+    good, bad = random_design(1), random_design(2)
+    write_run(tmp_path, [good, bad], {good.name: review(), bad.name: review(approved=False)})
+    workshop.finish(tmp_path)
+    approved = json.loads((tmp_path / 'approved.json').read_text())
+    assert [item['design']['name'] for item in approved] == [good.name]
+    assert (tmp_path / f'{good.name}.gif').exists()
+
+
+@pytest.mark.parametrize(
+    ('reviews', 'problem'),
+    [
+        ({}, 'has no review'),
+        ({'design-0001': review(), 'design-9999': review()}, 'is not one of the designs'),
+        ({'design-0001': review(scores=GOOD_SCORES | {'color': 11})}, 'whole number from 1 to 10'),
+        ({'design-0001': review(scores=GOOD_SCORES | {'color': workshop.LOWEST_SCORE - 1})}, 'score under'),
+        ({'design-0001': review(scores=GOOD_SCORES | {'color': workshop.LOWEST_SCORE})}, 'average under'),
+        ({'design-0001': review(comment='')}, 'needs a comment'),
+    ],
+)
+def test_finish_refuses_bad_reviews(tmp_path, reviews, problem):
+    write_run(tmp_path, [random_design(1)], reviews)
+    with pytest.raises(SystemExit, match=problem):
+        workshop.finish(tmp_path)
+    assert not (tmp_path / 'approved.json').exists()
+
+
+def test_finish_refuses_near_duplicates(tmp_path):
+    design = random_design(1)
+    copy = design._replace(name='copy', tempo=design.tempo + 0.01)
+    write_run(tmp_path, [design, copy], {design.name: review(), copy.name: review()})
+    with pytest.raises(SystemExit, match='pick a favorite'):
+        workshop.finish(tmp_path)

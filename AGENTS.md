@@ -23,6 +23,7 @@ uv run ruff check --fix                               # lint, and fix what can b
 uv run ruff format                                    # format
 uv run python go_tri.py --list                        # list the shows
 uv run python -m pyramidtriangles.preview Warp        # draw a show into previews/Warp.gif, without the simulator
+uv run python -m pyramidtriangles.patterns make out/  # make random designs, see "New designs" below
 uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the simulator to be running already
 ```
 
@@ -75,6 +76,7 @@ uv run python -X dev go_tri.py --simulator Warp       # run one show, needs the 
 | `shows/` | One file per show. `shows/__init__.py` has the `Show` base class, the registry and the knobs |
 | `grid/` | Cells, panels, faces, coordinates, and selectors such as `inset` and `hexagon` |
 | `model/` | Outputs: `sacn_model.py` (hardware), `simulator.py`, `null.py` (nothing) |
+| `patterns/` | Shapes, movements and palettes to combine into new designs, and tools for judging them |
 | `playlist.py` | Playlist in an in-memory SQLite database, which is lost on exit |
 | `color.py` | The main color type. `HSV(...)` and `RGB(...)` create a `Color` |
 | `ponzicolor/`, `randomcolor.py` | A second color library, and a random color generator. Few shows use them |
@@ -89,6 +91,20 @@ Behavior to rely on:
   something based on what you read, add a method that does both, rather than calling two.
 - A show from the playlist starts with the settings saved on its entry. Changing them while it runs takes effect the
   next time that entry starts.
+
+## New designs
+
+`pyramidtriangles/patterns/` keeps shapes, movements and palettes that can be reused, and combines them at random.
+
+1. `python -m pyramidtriangles.patterns make DIRECTORY --first-seed N` makes designs, and drops those that are plainly too
+   fast, too slow, too empty or too repetitive. The limits are in `measure.py`. Use seeds that no earlier run used, because
+   a design is named after its seed.
+2. The agent in `.claude/agents/show-critic.md` looks at pictures of the rest, scores them, and approves a few. Among
+   designs that are nearly the same, it picks a favorite.
+3. `python -m pyramidtriangles.patterns finish DIRECTORY` checks its reviews and writes `approved.json` and GIFs.
+
+When Justin judges a design or a show, add it to the table in the agent's file. Designs are not shows. Write a show for
+the ones that Justin likes.
 
 ## Writing a show
 
