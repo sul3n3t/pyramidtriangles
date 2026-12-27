@@ -103,8 +103,8 @@ Behavior to rely on:
    designs that are nearly the same, it picks a favorite.
 3. `python -m pyramidtriangles.patterns finish DIRECTORY` checks its reviews and writes `approved.json` and GIFs.
 
-When Justin judges a design or a show, add it to the table in the agent's file. Designs are not shows. Write a show for
-the ones that Justin likes.
+When the artist judges a design or a show, add the verdict to the table in the agent's file. Designs are not shows.
+Write a show for the ones that the artist likes.
 
 ## Writing a show
 

@@ -22,7 +22,7 @@ from pyramidtriangles.shows.strobe import Strobe
 from pyramidtriangles.shows.top_down import TopDown
 
 SEEDS = range(20)
-PICKED_BY_JUSTIN = [
+GOOD_SHOWS = [
     'Cosmati',
     'HempLeaf',
     'ImpossibleTriangle',
@@ -91,7 +91,7 @@ def test_designs_are_not_shows():
     assert 'DesignShow' not in dict(load_shows())
 
 
-@pytest.mark.parametrize('name', PICKED_BY_JUSTIN)
+@pytest.mark.parametrize('name', GOOD_SHOWS)
 def test_limits_allow_good_shows(name):
     assert measure(record(dict(load_shows())[name])).problems() == []
 

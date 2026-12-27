@@ -82,7 +82,7 @@ class Measurements(NamedTuple):
         return found
 
 
-# Set from shows that Justin has judged. The ten that he picked are inside all of these, with some room. Flying Geese
+# Set from shows that the artist has judged. The ten good ones are inside all of these, with some room. Flying Geese
 # had "too few unique frames" at 5.3 pictures a second, and Three Scales lacked movement at 4.3.
 LIMITS = {
     'speed': (0.06, 0.6),
