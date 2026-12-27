@@ -1,6 +1,6 @@
 from random import choice, randint
 
-from ..color import HSV, RGB
+from ..color import HSV
 from ..dudek.HelperFunctions import gradient_wheel, oneIn, randColorRange, upORdown
 from ..dudek.triangle import TRI_GEN, min_max_column, min_max_row, tri_nextdoor
 from ..grid import Coordinate, Pyramid, every
@@ -16,9 +16,9 @@ class RainDrop:
     #       from IPython import embed; embed()
 
     def draw(self):
-        if Coordinate(*self.coord) in self.tri:
+        if self.coord in self.tri:
             color = HSV(0.8, 1.0, 1.0)
-            self.tri.set(Coordinate(*self.coord), color)
+            self.tri.set(self.coord, color)
 
     def move(self, dir):
         for _ in range(2):  # Prevents back+forth flicker of drops
@@ -65,7 +65,7 @@ class Rain(Show, disable=True):
             yield self.speed
 
     def lightning(self):
-        self.tri.set(every, RGB(*gradient_wheel(300)))  # yellow
+        self.tri.set(every, gradient_wheel(300))  # yellow
 
     @staticmethod
     def get_random_rain_dir():
@@ -80,4 +80,4 @@ class Rain(Show, disable=True):
     def get_possible_starts():
         min_x, max_x = min_max_column()
         _min_y, max_y = min_max_row()
-        return [(x, max_y) for x in range(min_x - TRI_GEN, max_x + TRI_GEN)]
+        return [Coordinate(x, max_y) for x in range(min_x - TRI_GEN, max_x + TRI_GEN)]

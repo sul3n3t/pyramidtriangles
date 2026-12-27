@@ -1,6 +1,5 @@
 from ..color import HSV
 from ..dudek.triangle import all_center_corners, all_left_corners, inset_triangles, tri_in_direction
-from ..grid.cell import Coordinate
 from ..util import choose_random_hsv
 from . import Show
 
@@ -32,8 +31,8 @@ class MovingPyramids(Show, disable=True):
             for triangle in inset_triangles(corner, 12 - x):
                 for p in triangle:
                     color = HSV(0.2, 1, 1)
-                    self.tri.set(Coordinate(*p), color)
-                # self.tri.set(map(lambda pair: Coordinate(*pair), triangle), wheel(color))
+                    self.tri.set(p, color)
+                # self.tri.set(triangle, wheel(color))
 
         for center_corner in all_center_corners():
             x = self.get_offset(12, self.time * 2)
@@ -42,12 +41,11 @@ class MovingPyramids(Show, disable=True):
             for triangle in inset_triangles(corner, x):
                 color = self.color
                 color.s += 0.2
-                self.tri.set((Coordinate(*pair) for pair in triangle), color)
+                self.tri.set(triangle, color)
 
     @staticmethod
     def push_down_one(coord):
-        x, y = coord
-        return x - 1, y
+        return coord.adjust(x=-1)
 
     @staticmethod
     def get_offset(width, time):

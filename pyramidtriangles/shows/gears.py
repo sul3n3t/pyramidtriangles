@@ -1,6 +1,5 @@
 from random import choice, randint
 
-from ..color import RGB
 from ..dudek.HelperFunctions import gradient_wheel, maxColor, randColor, randColorRange, turn_left, turn_right
 from ..dudek.triangle import all_centers, all_corners, get_ring, tri_in_direction
 from ..grid import Coordinate, Grid, Pyramid
@@ -8,7 +7,7 @@ from . import Show
 
 
 class Gear:
-    def __init__(self, grid: Grid, pos: tuple[int, int]):
+    def __init__(self, grid: Grid, pos: Coordinate):
         self.grid = grid
         self.size = choice([1, 2])
         self.dir = 5
@@ -19,27 +18,26 @@ class Gear:
     def draw_gear(self, color, clock):
         color += self.size * 100
         wc = gradient_wheel(color)
-        if Coordinate(*self.pos) in self.grid:
-            self.grid.set(Coordinate(*self.pos), RGB(*wc))  # Draw the center
+        if self.pos in self.grid:
+            self.grid.set(self.pos, wc)  # Draw the center
 
         # Draw the rest of the rings
         for r in range(self.size):
             col = (color + (r * self.colorchurn)) % maxColor
+            wh = gradient_wheel(col)
             for coord in get_ring(self.pos, r):
-                wh = gradient_wheel(col)
-                if Coordinate(*coord) in self.grid:
-                    self.grid.set(Coordinate(*coord), RGB(*wh))
+                if coord in self.grid:
+                    self.grid.set(coord, wh)
 
         # Draw the outside gear
         ring_cells = get_ring(self.pos, self.size)
         num_cells = len(ring_cells)
+        wh = gradient_wheel((color + (self.size * self.colorchurn)) % maxColor)
         for i in range(num_cells):
-            col = (color + (self.size * self.colorchurn)) % maxColor
             if (i + clock) % 2 == 0:
-                wh = gradient_wheel(col)
                 c = ring_cells[i]
-                if Coordinate(*c) in self.grid:
-                    self.grid.set(Coordinate(*c), RGB(*wh))
+                if c in self.grid:
+                    self.grid.set(c, wh)
 
     def move_gear(self):
         self.pos = tri_in_direction(self.pos, self.dir, 2)
