@@ -11,6 +11,7 @@ from pyramidtriangles.shows.cycle_hsv import CycleHSV
 from pyramidtriangles.shows.fuck_your_burn import LETTERS_TIME, FuckYourBurn
 from pyramidtriangles.shows.gears import Gears
 from pyramidtriangles.shows.strobe import Strobe
+from pyramidtriangles.shows.top_down import TopDown
 from pyramidtriangles.shows.warp import Warp
 
 from .conftest import build_pyramid
@@ -58,6 +59,12 @@ def test_show_never_sends_a_black_frame(show_cls, pyramid, monkeypatch):
         pyramid.go()  # as the show runner does
     assert len(sent) >= FRAMES
     assert all(sent)
+
+
+def test_top_down_starts_at_the_first_row_with_lights(full_pyramid):
+    """The top third of a large face has no panels."""
+    next(TopDown(full_pyramid).next_frame())
+    assert full_pyramid.face.model.lit_by_universe()
 
 
 def test_cycle_hsv_reaches_second_half():

@@ -117,7 +117,8 @@ class Example(Show):
 - `next_frame` must yield a delay above zero. Zero or `None` means that the show is finished. Never call `time.sleep`.
 - A frame is sent when the show yields. `grid.clear()` only draws, so clear and redraw freely. Calling `grid.go()` before
   the frame is finished shows a half-drawn picture.
-- `pyramid.panel` repeats on every panel. `pyramid.face` covers one side and is mirrored to the other.
+- `pyramid.panel` repeats on every panel, upside down on the ones that point down. `pyramid.face` covers one side and is
+  mirrored to the other. A large face has a lot of empty space, including the whole top third.
 - `Coordinate(x, y)` counts from the bottom left. `Position(row, col)` counts from the top.
 - In `HSV`, a float hue is 0.0 to 1.0, but an int hue is in degrees. `HSV(1, 1, 1)` is one degree, not a full turn.
 - `Color` is mutable. Use `.copy()` before changing one that is shared, such as a knob value.
@@ -152,7 +153,7 @@ Ruff's rules are in `pyproject.toml`, each with a comment on what it is for. The
 Confirm these before relying on them, and delete each one when it is fixed.
 
 - `go_tri.py` always uses `Pyramid.build_single`, which is one panel's data. The full `Pyramid.build` has seven panels. It
-  gives them DMX universes in order, each face from the bottom up and from left to right. Nobody has checked that order
-  against the wiring of the real panels.
+  gives them DMX universes in order: left face, right face, back. A large face goes bottom left, bottom right, then the
+  panel above them, which points down. A photo of one lit face agrees with that, but it hasn't been tried on the real panels.
 - `Tendrils` stays dark on seven panels, because its size is written for one.
 - The back panel of the full pyramid stays dark in shows that use `pyramid.face`, which covers only the two large faces.

@@ -16,10 +16,25 @@ class Panel(NamedTuple):
     Panel represents an assembled panel in the pyramid frame.
 
     A Face contains a set of Panels. Panel isn't expected to be used often outside of that class.
+
+    Every panel is built and wired the same way. One that points down is turned half way around, so its first cell is at
+    the top right instead of the bottom left.
     """
 
-    geom: Geometry
+    corner: Coordinate  # of the panel's first cell, on the face
+    rows: int
     start: Address
+    orientation: Orientation = Orientation.POINT_UP
+
+    @property
+    def geom(self) -> Geometry:
+        """The panel's own shape, as if it stood alone and pointed up."""
+        return Geometry(origin=Coordinate(0, 0), rows=self.rows)
+
+    def on_face(self, coordinate: Coordinate) -> Coordinate:
+        """Finds where a cell of the panel is on the face. `coordinate` is within `geom`."""
+        # Turning the panel half way around reverses both directions, and an orientation is 1 or -1.
+        return self.corner.adjust(x=coordinate.x * self.orientation, y=coordinate.y * self.orientation)
 
     def cells(self, within: Geometry) -> list[Cell]:
         """
@@ -29,7 +44,7 @@ class Panel(NamedTuple):
         cells = []
         addr = self.start
 
-        for y in range(self.geom.rows):
+        for y in range(self.rows):
             row_cells = self._cells_in_row(within, y, addr)
             cells.extend(row_cells)
 
@@ -39,51 +54,39 @@ class Panel(NamedTuple):
         return cells
 
     def _cells_in_row(self, within: Geometry, y: int, start: Address) -> list[Cell]:
-        row = Coordinate(0, y).pos(self.geom).row
+        """
+        The cells `y` rows from the panel's wide edge, in the order they are wired.
 
-        cells = self._up_pointed_cells_in_row(within, row, y, start)
-        last_up_address = cells[-1].addresses[-1]
-        first_address_after_gap = last_up_address.range(PIXELS_IN_ROW_TURNAROUND)[-1]
-        cells.extend(self._down_pointed_cells_in_row(within, row, y, first_address_after_gap))
+        The lights run along the row through the cells that point the same way as the panel, turn around, and come back
+        through the others.
+        """
+        first, last = y, self.geom.width - 1 - y
+        cells = self._run_of_cells(within, range(first, last + 1, 2), y, self.orientation, start)
 
-        return cells
-
-    def _up_pointed_cells_in_row(self, within: Geometry, row: int, y: int, start: Address) -> list[Cell]:
-        cells = []
-        addr = start
-
-        offset = int((self.geom.width - self.geom.row_length(row)) / 2)
-        for i in range(row + 1):
-            coord = Coordinate(self.geom.origin.x + offset + i * 2, self.geom.origin.y + y)
-            addrs = addr.range(PIXELS_PER_CELL)
-
-            cells.append(Cell(coord, Orientation.POINT_UP, addrs, within, real=True))
-
-            addr = addrs[-1].next
+        last_address = cells[-1].addresses[-1]
+        first_address_after_gap = last_address.range(PIXELS_IN_ROW_TURNAROUND)[-1]
+        way_back = range(last - 1, first, -2)
+        cells.extend(self._run_of_cells(within, way_back, y, self.orientation.invert(), first_address_after_gap))
 
         return cells
 
-    def _down_pointed_cells_in_row(self, within: Geometry, row: int, y: int, start: Address) -> list[Cell]:
+    def _run_of_cells(
+        self, within: Geometry, xs: Iterable[int], y: int, orientation: Orientation, start: Address
+    ) -> list[Cell]:
         cells = []
         addr = start
 
-        offset = int((self.geom.width - self.geom.row_length(row)) / 2)
-        x = offset + self.geom.row_length(row) - 2
-        for _ in range(row):
-            coord = Coordinate(self.geom.origin.x + x, self.geom.origin.y + y)
+        for x in xs:
             addrs = addr.range(PIXELS_PER_CELL)
-
-            cells.append(Cell(coord, Orientation.POINT_DOWN, addrs, within, real=True))
-
-            x -= 2
+            cells.append(Cell(self.on_face(Coordinate(x, y)), orientation, addrs, within, real=True))
             addr = addrs[-1].next
 
         return cells
 
 
 # a spec for Face.build() corresponding to our real full pyramid sides
-# [0] one panel at the top, [] nothing in the middle, [0, 2] the first and last places of the bottom row
-FULL_FACE_SPEC = [[0], [], [0, 2]]
+# [] nothing at the top, [1] one panel that points down in the middle, [0, 4] one in each bottom corner
+FULL_FACE_SPEC = [[], [1], [0, 4]]
 
 
 class Face(Grid):
@@ -107,9 +110,9 @@ class Face(Grid):
         Each item in the spec is a list representing a row (of panels), starting from the top.
         [[], [], []]  # represents 3 empty rows
 
-        Adding a position to the list places a panel there. Positions count the panels that would fit side by side,
-        point up, from left to right. So the top row has room for one panel, the next for two, and so on.
-        [[0], [], [2]]  # represents 3 rows, with a panel at the top and one in the bottom right corner
+        Adding a position to the list places a panel there. Positions count the places for panels from left to right.
+        Even ones point up and odd ones point down, so the rows have 1, 3, 5... places, just like the cells in a panel.
+        [[0], [], [4]]  # represents 3 rows, with a panel at the top and one in the bottom right corner
 
         The spec also decides the addresses. Panels take their universes in order, from `start`, row by row from the
         bottom up and from left to right. Empty places use no universes.
@@ -121,11 +124,11 @@ class Face(Grid):
 
         for r in reversed(range(len(spec))):
             for position in sorted(set(spec[r])):
-                if not 0 <= position <= r:
-                    raise ValueError(f'panel position {position} does not fit in row {r}, which has room for {r + 1}')
+                last = 2 * r
+                if not 0 <= position <= last:
+                    raise ValueError(f'panel position {position} does not fit in row {r}, which ends at {last}')
 
-                origin = cls._panel_origin(len(spec) - 1 - r, position, rows_per_panel)
-                panel = Panel(geom=Geometry(origin=origin, rows=rows_per_panel), start=addr)
+                panel = cls._place_panel(len(spec) - 1 - r, position, rows_per_panel, addr)
                 panel_rows[r].append(panel)
 
                 highest_universe = max(cell.highest_universe for cell in panel.cells(overall_geom))
@@ -135,15 +138,21 @@ class Face(Grid):
         return cls(model, overall_geom, chain.from_iterable(panel_rows))
 
     @staticmethod
-    def _panel_origin(rows_below: int, position: int, rows_per_panel: int) -> Coordinate:
+    def _place_panel(rows_below: int, position: int, rows: int, start: Address) -> Panel:
         """
-        The bottom left cell of a panel, given how many rows of panels are below it and its position in its own row.
+        Works out where a panel is, given how many rows of panels are below it and its position in its own row.
 
-        Each row of cells starts one cell further right than the row below it, so each row of panels starts
-        `rows_per_panel` cells further right. Neighbors in a row are twice that far apart, because a panel is
-        2 * rows_per_panel - 1 cells wide at the bottom, and one cell that points down fits between their corners.
+        `rows` is the number of rows of cells in each panel.
         """
-        return Coordinate(x=(rows_below + 2 * position) * rows_per_panel, y=rows_below * rows_per_panel)
+        # Each row of cells starts one cell further right than the row below it, so each row of panels starts `rows`
+        # cells further right. The bottom left corners of panels that point up are 2 * rows apart: 2 * rows - 1 cells in
+        # the bottom row of a panel, and the tip of the panel between them that points down.
+        bottom = rows_below * rows
+        if position % 2 == 0:
+            return Panel(Coordinate((rows_below + position) * rows, bottom), rows, start)
+
+        tip = Coordinate((rows_below + position + 1) * rows - 1, bottom)
+        return Panel(tip.adjust(x=rows - 1, y=rows - 1), rows, start, Orientation.POINT_DOWN)
 
     def __init__(self, model: Model, geom: Geometry, panels: Iterable[Panel]):
         self.model = model

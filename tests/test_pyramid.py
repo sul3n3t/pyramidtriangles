@@ -1,7 +1,7 @@
 import pytest
 
 from pyramidtriangles.color import RGB
-from pyramidtriangles.grid import Coordinate, Position, edge_neighbors, hexagon, inset
+from pyramidtriangles.grid import Coordinate, Direction, Orientation, Position, edge_neighbors, hexagon, inset
 from pyramidtriangles.grid.face import PIXELS_PER_CELL
 from pyramidtriangles.grid.grid import BLACK
 
@@ -20,9 +20,11 @@ TOTAL_PANELS = sum(PANELS_PER_FACE)
 PANEL_WIDTH = 2 * ROWS_PER_PANEL - 1
 UNIVERSES_PER_PANEL = 11  # a universe only ever holds cells of one panel
 
-# A large face is three panels tall, with nothing in the middle. So its top panel starts two panels up, and is
-# indented by one cell for each row below it.
-TOP_PANEL_LEFT_CORNER = Coordinate(2 * ROWS_PER_PANEL, 2 * ROWS_PER_PANEL)
+# A large face has room for three rows of panels, with the top row empty. In the middle row, one panel points down
+# between two empty places.
+FACE_WIDTH = 2 * (3 * ROWS_PER_PANEL) - 1
+MIDDLE = FACE_WIDTH // 2
+DOWN_PANEL_TIP = Coordinate(MIDDLE, ROWS_PER_PANEL)
 
 CELLS_IN_HEXAGON = 6
 
@@ -44,36 +46,66 @@ def test_addresses_are_unique(full_pyramid):
 
 
 def test_panel_is_replicated_to_every_panel(full_pyramid):
-    full_pyramid.panel.set(Coordinate(0, 0), RED)
-
+    """The same light, counted along the wiring, is lit on every panel. One that points down is upside down."""
     model = full_pyramid.panel.model
-    for face in full_pyramid.faces:
-        for panel in face.panels:
-            cell = face[panel.geom.origin]
-            assert {model.at(addr) for addr in cell.addresses} == {RED_RGBW}
+    panels = [(face, panel) for face in full_pyramid.faces for panel in face.panels]
+    wiring = [[cell.addresses for cell in panel.cells(face.geom)] for face, panel in panels]
+
+    first_panel = min(full_pyramid.faces[0].panels, key=lambda panel: panel.corner)
+    for i, cell in enumerate(first_panel.cells(full_pyramid.faces[0].geom)):
+        for direction in Direction:
+            pixels = list(full_pyramid.panel.pixels(cell.coordinate, direction))
+            expected = [addr for addresses in wiring for addr in addresses[i]]
+            if not direction.natural_for(cell.orientation):
+                expected = [addr for addresses in wiring for addr in reversed(addresses[i])]
+            assert [pixel.address for pixel in pixels] == expected
+
+    full_pyramid.panel.set(Coordinate(0, 0), RED)
     # one cell is lit on each panel, and each of its pixels uses only the red channel
     assert sum(model.lit_by_universe().values()) == TOTAL_PANELS * PIXELS_PER_CELL
 
 
-def test_full_face_panels_sit_in_its_corners(full_pyramid):
+def test_large_faces_match_the_real_frame(full_pyramid):
+    """A panel in each bottom corner, and one that points down right above the middle of them."""
     for face in full_pyramid.faces[:2]:
+        assert face.geom.width == FACE_WIDTH
         assert all(cell.coordinate in face.geom for cell in face.cells)
-        assert {panel.geom.origin for panel in face.panels} == {
-            Coordinate(0, 0),
-            Coordinate(face.geom.width - PANEL_WIDTH, 0),
-            TOP_PANEL_LEFT_CORNER,
+        assert {(panel.corner, panel.orientation) for panel in face.panels} == {
+            (Coordinate(0, 0), Orientation.POINT_UP),
+            (Coordinate(FACE_WIDTH - PANEL_WIDTH, 0), Orientation.POINT_UP),
+            (DOWN_PANEL_TIP.adjust(x=ROWS_PER_PANEL - 1, y=ROWS_PER_PANEL - 1), Orientation.POINT_DOWN),
         }
-        # the tips of the three panels are the tips of the face
-        assert sum(cell.is_left_corner for cell in face.cells) == 1
-        assert sum(cell.is_right_corner for cell in face.cells) == 1
-        assert sum(cell.is_top_corner for cell in face.cells) == 1
+
+        middle_row = [cell for cell in face.cells if cell.y >= ROWS_PER_PANEL]
+        for height in range(ROWS_PER_PANEL):  # from the tip up, each row reaches one cell further to both sides
+            columns = sorted(cell.x for cell in middle_row if cell.y == DOWN_PANEL_TIP.y + height)
+            assert columns == list(range(MIDDLE - height, MIDDLE + height + 1))
+
+
+def test_wiring_of_a_panel_that_points_down(full_pyramid):
+    """It is a normal panel turned half way around, so its lights start at the top right."""
+    face = full_pyramid.faces[0]
+    (panel,) = (panel for panel in face.panels if panel.orientation is Orientation.POINT_DOWN)
+    cells = panel.cells(face.geom)
+    top = DOWN_PANEL_TIP.y + ROWS_PER_PANEL - 1
+
+    assert cells[0].addresses[0] == panel.start
+    assert cells[0].coordinate == Coordinate(MIDDLE + ROWS_PER_PANEL - 1, top)
+    assert cells[-1].coordinate == DOWN_PANEL_TIP
+    # the lights cross the top row to the left through the cells that point down, and come back through the others
+    across, back = cells[:ROWS_PER_PANEL], cells[ROWS_PER_PANEL:PANEL_WIDTH]
+    assert {cell.y for cell in across + back} == {top}
+    assert all(cell.is_down for cell in across)
+    assert all(cell.is_up for cell in back)
+    assert [cell.x for cell in across] == sorted((cell.x for cell in across), reverse=True)
+    assert [cell.x for cell in back] == sorted(cell.x for cell in back)
 
 
 def test_panels_take_universes_from_the_bottom_up(full_pyramid):
-    """This is the order the panels have to be wired in. Moving a panel in the geometry must not change it."""
+    """On a large face: bottom left, bottom right, then the panel above them."""
     starts = []
     for face in full_pyramid.faces:
-        panels = sorted(face.panels, key=lambda panel: (panel.geom.origin.y, panel.geom.origin.x))
+        panels = sorted(face.panels, key=lambda panel: (panel.corner.y, panel.corner.x))
         starts.extend(panel.start.universe.id for panel in panels)
     assert starts == [1 + i * UNIVERSES_PER_PANEL for i in range(TOTAL_PANELS)]
 

@@ -8,7 +8,7 @@ import cherrypy
 import netifaces
 
 from pyramidtriangles import shows
-from pyramidtriangles.grid import Pyramid
+from pyramidtriangles.grid import Orientation, Pyramid
 from pyramidtriangles.model import Model
 from pyramidtriangles.model.sacn_model import DEFAULT_FPS, sACN
 from pyramidtriangles.model.simulator import SimulatorModel
@@ -120,7 +120,8 @@ def dump_panels(pyramid: Pyramid):
 
         for j, panel in enumerate(sorted(face.panels, key=lambda panel: panel.start)):
             print(f'  Panel {j + 1}:')
-            print(f'    origin: {panel.geom.origin}')
+            print(f'    corner: {panel.corner}')
+            print(f'    points: {"up" if panel.orientation is Orientation.POINT_UP else "down"}')
             print(f'    start:  {panel.start}')
 
         print()

@@ -20,9 +20,9 @@ first_panel = first_face.panels[0]
 from collections.abc import Iterable, Iterator
 
 from ..model import DisplayColor, Model
-from .cell import Cell, Direction
+from .cell import Cell, Direction, Orientation
 from .face import FULL_FACE_SPEC, Face
-from .geom import Address, Coordinate, Geometry, Universe
+from .geom import Address, Coordinate, Universe
 from .grid import BLACK, Grid, Pixel, Selector
 
 
@@ -130,29 +130,30 @@ class PanelReplicator(Grid):
     """
     Exposes a single panel as a grid, and replicates pixels on every panel of every face.
 
+    The picture turns with the panel, so it is upside down on a panel that points down.
+
     This is used in Pyramid and isn't expected to be used elsewhere.
     """
 
     faces: list[Face]
 
     _exemplar_face: Face
-    _exemplar_panel_geom: Geometry
 
     def __init__(self, faces: Iterable[Face]):
         self.faces = list(faces)
         if not self.faces:
             raise ValueError('no faces provided to PanelReplicator')
 
-        # TODO(lyra): assumes each face has a panel at <0, 0>
+        # Coordinates on this panel are also its coordinates on the face, which makes it a simple one to copy from.
         self._exemplar_face = self.faces[0]
-        self._exemplar_panel_geom = min(self._exemplar_face.panels, key=lambda panel: panel.geom.origin).geom
-        if self._exemplar_panel_geom.origin != Coordinate(0, 0):
-            raise ValueError('Each face must have a panel whose origin is <0, 0>')
+        exemplar_panel = min(self._exemplar_face.panels, key=lambda panel: panel.corner)
+        if exemplar_panel.corner != Coordinate(0, 0):
+            raise ValueError('The first face must have a panel whose corner is <0, 0>')
 
         self.model = self._exemplar_face.model
-        self.geom = Geometry(origin=Coordinate(0, 0), rows=self._exemplar_panel_geom.rows)
+        self.geom = exemplar_panel.geom
 
-        self._cells = [cell for cell in self._exemplar_face.cells if cell.coordinate in self._exemplar_panel_geom]
+        self._cells = [cell for cell in self._exemplar_face.cells if cell.coordinate in self.geom]
 
     @property
     def cells(self) -> list[Cell]:
@@ -170,7 +171,10 @@ class PanelReplicator(Grid):
 
             for face in self.faces:
                 for panel in face.panels:
-                    yield from face.pixels(coord.adjust(*panel.geom.origin), direction)
+                    # left to right on the picture is right to left on a panel that is upside down
+                    points_up = panel.orientation is Orientation.POINT_UP
+                    panel_direction = direction if points_up else direction.invert()
+                    yield from face.pixels(panel.on_face(coord), panel_direction)
 
 
 class FaceReplicator(Grid):
