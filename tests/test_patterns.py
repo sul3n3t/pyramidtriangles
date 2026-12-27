@@ -11,15 +11,15 @@ from pyramidtriangles.color import HSV
 from pyramidtriangles.grid import Pyramid
 from pyramidtriangles.model.null import NullModel
 from pyramidtriangles.patterns import workshop
-from pyramidtriangles.patterns.design import Design, DesignShow, random_design
+from pyramidtriangles.patterns.design import Design, random_design
 from pyramidtriangles.patterns.measure import distance, measure, record, signature
 from pyramidtriangles.patterns.movements import FROM_MIDDLE, MOVEMENTS, Options
 from pyramidtriangles.patterns.palettes import TONES
 from pyramidtriangles.patterns.shapes import BACKGROUND, SHAPES, divide
+from pyramidtriangles.patterns.spots import spots
 from pyramidtriangles.preview import play
 from pyramidtriangles.shows import HSVKnob, load_shows, random_shows
-from pyramidtriangles.shows._motif import spots
-from pyramidtriangles.shows._pattern import PatternShow
+from pyramidtriangles.shows._pattern import DesignShow, PatternShow
 from pyramidtriangles.shows.random_cells import Random
 from pyramidtriangles.shows.strobe import Strobe
 from pyramidtriangles.shows.three_color_cascade import ThreeColorCascade

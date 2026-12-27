@@ -2,8 +2,9 @@ from math import tau
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.blending import blend, ease
 from . import HSVKnob
-from ._motif import MotifShow, blend, ease
+from ._motif import MotifShow
 
 TURN_SPEED = 0.9  # radians a second
 BEND = 0.42  # radians that a comma bends for each cell away from the middle

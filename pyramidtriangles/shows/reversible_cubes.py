@@ -1,27 +1,13 @@
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.blending import blend, ease
+from ..patterns.motifs import sides
 from . import HSVKnob, ValueKnob
-from ._motif import MotifShow, Spot, blend, ease
+from ._motif import MotifShow
 
 CYCLE = 6.0  # seconds to flip and flip back
 FLIP_SPEED = 2.2  # a flip takes about half a second
 COLORS = ('Light Side Color', 'Middle Side Color', 'Dark Side Color')
-
-
-def sides(spot: Spot) -> tuple[int, int]:
-    """
-    Tells which side of a cube a cell is on, before and after the flip.
-
-    A cube is a hexagon of six cells, and each of its three sides is two cells. Up cells stay on the same side. Down
-    cells move to the side next to it, which turns the cube inside out.
-    """
-    middle = spot.hexagon
-    offsets = [middle[edge] - spot.rows[edge] for edge in range(3)]
-    if spot.is_up:
-        side = offsets.index(1)
-        return side, side
-    edge = offsets.index(0)
-    return (edge + 2) % 3, (edge + 1) % 3
 
 
 class ReversibleCubes(MotifShow):

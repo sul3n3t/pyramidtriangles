@@ -14,8 +14,8 @@ from math import atan2, cos, exp, hypot, sin, sqrt, tau
 from random import Random
 from typing import NamedTuple
 
-from ..shows._motif import ease
-from ..shows.cosmati import cut
+from .blending import ease
+from .motifs import cut
 from .shapes import PANEL_ROWS, Part
 
 HEIGHT = PANEL_ROWS * sqrt(3) / 2  # of the panel, where a cell is 1 wide

@@ -1,44 +1,14 @@
 from math import exp
 from random import uniform
-from typing import NamedTuple
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.motifs import color_index, place
 from . import HSVKnob
-from ._motif import MotifShow, Rows
+from ._motif import MotifShow
 
 COLORS = ('First Color', 'Second Color', 'Third Color')
 HEXAGONS_PER_SECOND = 1.5
-
-
-class Place(NamedTuple):
-    group: tuple[int, int]
-    member: int  # 0 to 2, the place of the hexagon in its group
-
-
-def place(hexagon: Rows) -> Place:
-    """
-    Puts a hexagon, given by its middle, in a group of three that touch each other.
-    """
-    # Count the hexagons in two directions from one near the middle of the panel. The directions are 60 degrees apart.
-    bottom, left = hexagon.bottom - 3, hexagon.left - 4
-    up = (left - bottom) // 3
-    across = bottom + up
-
-    # A group is a hexagon and its next neighbor in each direction.
-    match (across - up) % 3:
-        case 1:
-            return Place((across - 1, up), 1)
-        case 2:
-            return Place((across, up - 1), 2)
-        case _:
-            return Place((across, up), 0)
-
-
-def color_index(group: tuple[int, int]) -> int:
-    """Picks one of three colors for a group, so that groups that touch have different ones."""
-    across, _ = group  # enough, because going from a group to one it touches never changes this by a multiple of 3
-    return across % 3
 
 
 class Tortoiseshell(MotifShow):

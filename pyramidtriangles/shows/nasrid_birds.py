@@ -2,27 +2,10 @@ from math import dist, sin
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.blending import blend, ease
+from ..patterns.motifs import bird
 from . import HSVKnob
-from ._motif import MotifShow, Rows, Spot, blend, ease
-
-
-def bird(spot: Spot) -> Rows:
-    """
-    Finds the middle cell of the bird that a cell belongs to.
-
-    A bird is a pinwheel of seven cells: one in the middle, the three around it, and one more on the same side of each
-    of those. Birds that point up and birds that point down fill the panel together, without gaps.
-    """
-
-    def is_middle(rows: Rows) -> bool:
-        # The middles repeat every seven cells. These weights are what makes the pinwheels fit together.
-        return (rows.bottom + 2 * rows.left + 4 * rows.right) % 7 == 0
-
-    # Crossing a side of an up cell takes one row off, and crossing a side of a down cell adds one.
-    step = 1 if spot.is_up else -1
-    neighbors = [spot.rows.move(edge, -step) for edge in range(3)]
-    arms = [neighbor.move((edge + 1) % 3, step) for edge, neighbor in enumerate(neighbors)]
-    return next(rows for rows in (spot.rows, *neighbors, *arms) if is_middle(rows))
+from ._motif import MotifShow
 
 
 class NasridBirds(MotifShow):

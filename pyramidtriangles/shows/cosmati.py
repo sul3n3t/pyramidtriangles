@@ -2,40 +2,15 @@ from math import sin
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.blending import blend, ease
+from ..patterns.motifs import FRAME, SOLID, cut
 from . import HSVKnob
-from ._motif import MotifShow, Rows, blend, ease
+from ._motif import MotifShow
 
 CYCLE = 12.0  # seconds from one solid triangle to the next
 CUT_EVERY = 1.1  # seconds between one size of hole and the next
 SLIDE_AFTER = 5.0  # seconds until the colors start to move inwards
 SLIDE_EVERY = 1.4  # seconds for each color to reach the next size of hole
-
-FRAME = 0  # the cells around the edge
-SOLID = 4  # the cells that are never cut out
-
-
-def cut(rows: Rows, height: int) -> int:
-    """
-    Tells which cut removes a cell from the triangle inside a frame one cell wide.
-
-    A cut takes the middle out of a triangle and leaves three of half the height, which are cut next. The triangle in
-    the frame is 8 rows high, so there are three cuts: 4, 2 and 1 rows. Returns 1 to 3, or FRAME or SOLID.
-    """
-    if min(rows) == 0:
-        return FRAME
-    rows = Rows(*(n - 1 for n in rows))
-
-    level = 1
-    half = (height - 3) // 2  # the frame takes a row from each of the three sides
-    while half:
-        # A cell in one of the three corner triangles is at least half the height from the edge opposite.
-        corner = next((edge for edge in range(3) if rows[edge] >= half), None)
-        if corner is None:
-            return level
-        rows = rows.move(corner, -half)
-        half //= 2
-        level += 1
-    return SOLID
 
 
 class Cosmati(MotifShow):

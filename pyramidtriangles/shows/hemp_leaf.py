@@ -1,43 +1,14 @@
 from math import hypot, sin, tau
-from typing import NamedTuple
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.blending import blend, ease
+from ..patterns.motifs import leaf
 from . import HSVKnob
-from ._motif import MotifShow, Rows, Spot, blend, ease
+from ._motif import MotifShow
 
 CYCLE = 8.0  # seconds from one opening of a star to the next
 SPREAD = 0.4  # seconds for the opening to spread by one row
-
-
-class Leaf(NamedTuple):
-    star: Rows  # the middle of the star
-    is_tip: bool
-
-
-def leaf(spot: Spot) -> Leaf | None:
-    """
-    Finds the star that a cell belongs to, or None if it is between the stars.
-
-    A star has 12 cells: six around the middle, and a tip on each of those.
-    """
-
-    def is_star(point: Rows) -> bool:
-        return point.bottom % 3 == 1 and point.left % 3 == 2
-
-    for point in spot.points:
-        if is_star(point):
-            return Leaf(point, is_tip=False)
-
-    for edge in range(3):
-        # A tip points away from the middle of its star, which is past the opposite side of the cell.
-        if spot.is_up:
-            middle = Rows(*(n + 1 for n in spot.rows)).move(edge, -2)
-        else:
-            middle = spot.rows.move(edge, 2)
-        if is_star(middle):
-            return Leaf(middle, is_tip=True)
-    return None
 
 
 class HempLeaf(MotifShow):

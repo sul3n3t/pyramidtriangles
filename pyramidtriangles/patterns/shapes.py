@@ -9,15 +9,8 @@ from collections.abc import Callable, Hashable
 from math import atan2, hypot, tau
 from typing import NamedTuple
 
-from ..shows._motif import Spot
-from ..shows.cosmati import cut
-from ..shows.hemp_leaf import leaf
-from ..shows.impossible_triangle import beam
-from ..shows.nasrid_birds import bird
-from ..shows.reversible_cubes import sides
-from ..shows.scales import on_scale
-from ..shows.tetractys import SPACING, triangle
-from ..shows.tortoiseshell import color_index, place
+from .motifs import SPACING, beam, bird, color_index, cut, leaf, on_scale, place, sides, triangle
+from .spots import Spot
 
 PANEL_ROWS = 11
 BACKGROUND = None  # the tone of a cell that isn't part of the shape

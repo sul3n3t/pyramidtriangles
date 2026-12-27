@@ -2,8 +2,10 @@ from math import atan2, cos, hypot, sin, tau
 
 from ..color import Hex
 from ..grid import Pyramid
+from ..patterns.blending import blend, ease
+from ..patterns.spots import Spot
 from . import HSVKnob
-from ._motif import MotifShow, Spot, blend, ease
+from ._motif import MotifShow
 
 FROM_MIDDLE = 2.75  # cells from the middle of the panel to the middle of each spiral
 ARM_SPACING = 2.5  # cells from one turn of a spiral to the next
